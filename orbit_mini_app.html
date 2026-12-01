@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101116">
+<title>ORBIT — Arcade</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#101116;--panel:#191b24;--panel2:#20232e;--line:#2b2e3a;--muted:#85899b;--text:#f4f5fb;--purple:#9b7bff;--purple2:#7655ed;--green:#68e0ad;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29213f 0%,var(--bg) 48%);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;margin:auto;padding:20px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}.brand{font-weight:900;letter-spacing:4px;font-size:21px}.brand span{color:var(--purple)}.avatar{width:38px;height:38px;border-radius:13px;background:#29243a;display:grid;place-items:center;color:#c9baff;font-weight:800}
+.balance{background:linear-gradient(135deg,#252033,#1a1b25 72%);border:1px solid #393149;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 16px 50px #0003}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase}.amount{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0 16px}.coin{color:#bba7ff;font-size:24px;margin-right:7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{padding:12px;border-radius:12px;background:#302a43;color:#d5caff;font-weight:650}.action:disabled{opacity:.6;cursor:not-allowed}.action.secondary{background:#242630;color:#aeb1c0}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-head h2{font-size:17px;margin:0}.tag{font-size:11px;color:#bcaaff;background:#302747;padding:6px 9px;border-radius:20px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}.arena{height:210px;border-radius:16px;background-color:#151720;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px),radial-gradient(ellipse at 50% 100%,#29213e,#151720 68%);background-size:24px 24px,24px 24px,100% 100%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #292b38}.stars{position:absolute;inset:0;background-image:radial-gradient(#777 1px,transparent 1px);background-size:37px 37px;opacity:.22}.mult{position:relative;font-size:42px;font-weight:850;letter-spacing:-2px;text-shadow:0 0 28px #9b7bff55}.mult small{display:block;text-align:center;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}.flight-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}.flight-path path{fill:none;stroke:#b9a5ff;stroke-width:2.5;stroke-dasharray:5 8;stroke-linecap:round;filter:drop-shadow(0 0 5px #9b7bff)}.flight-path.active{opacity:.9}.rocket{position:absolute;font-size:37px;left:50%;bottom:25px;transform:translateX(-50%);filter:drop-shadow(0 0 15px #a88aff);transition:all .15s;z-index:2}
+.controls{padding-top:14px}.labelrow{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}.betrow{display:flex;gap:8px}.betrow input{min-width:0;flex:1;background:#11131a;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font-size:16px;outline:none}.betrow input:focus{border-color:var(--purple)}.step{width:44px;border-radius:12px;background:var(--panel2);font-weight:700}.play{width:100%;padding:15px;border-radius:13px;margin-top:10px;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:800;box-shadow:0 8px 24px #7655ed35}.play:disabled{opacity:.45;cursor:not-allowed}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 0;line-height:1.5}.countdown{font-size:12px;color:#c8baff;text-align:center;margin:0 0 10px;letter-spacing:.5px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.tab{background:var(--panel);border:1px solid var(--line);padding:12px 6px;border-radius:13px;color:#aeb1c0;font-size:12px}.tab.active{color:#d7ccff;border-color:#67529e;background:#282238}.panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-height:90px}.panel h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.history-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.footer{text-align:center;color:#65697a;font-size:10px;margin-top:20px}
+@keyframes fly{0%{transform:translate(-50%,0) rotate(-8deg)}100%{transform:translate(75px,-125px) rotate(8deg)}}
+@media(min-height:800px){.app{padding-top:28px}.arena{height:250px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div class="brand">OR<span>BIT</span></div><div class="avatar" id="avatar">O</div></header>
+ <section class="balance">
+  <div class="eyebrow">ТВОЙ БАЛАНС</div>
+  <div class="amount"><span class="coin">◈</span><span id="balance">1 000</span> <span style="font-size:13px;color:#aaa">ORBIT</span></div>
+  <div class="actions"><button class="action" disabled title="Пока недоступно">＋ Пополнить</button><button class="action secondary" disabled title="Пока недоступно">↗ Вывести</button></div>
+ </section>
+ <div class="section-head"><h2>Ракетка</h2><span class="tag">DEMO GAME</span></div>
+ <section class="game">
+  <div class="arena"><div class="stars"></div><svg class="flight-path" id="flightPath" viewBox="0 0 400 210" preserveAspectRatio="none"><path d="M200 185 C225 155 240 130 270 105 S330 55 370 28"/></svg><div class="mult" id="mult">1.00x<small id="status">ОЖИДАНИЕ ЗАПУСКА</small></div><div class="rocket" id="rocket">🚀</div></div>
+  <div class="controls">
+   <div class="countdown" id="countdown">Следующий раунд через <b>15</b> сек.</div>
+   <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ◈</span></div>
+   <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
+   <div class="labelrow" style="margin-top:13px"><span>АВТОВЫВОД</span><span>КОЭФФИЦИЕНТ</span></div>
+   <div class="betrow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px">x</span></div>
+   <button class="play" id="play">ПОСТАВИТЬ СТАВКУ</button>
+   <p class="hint">Тестовая игра на виртуальные монеты. Пополнение и вывод отключены.</p>
+  </div>
+ </section>
+ <nav class="tabs"><button class="tab active" data-tab="game">Игра</button><button class="tab" data-tab="history">История</button><button class="tab" data-tab="profile">Профиль</button></nav>
+ <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Запусти ракету и забери выигрыш до того, как раунд закончится. Чем выше коэффициент, тем больше награда.</div></section>
+ <div class="footer">ORBIT ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ · НЕ ДЕНЬГИ</div>
+</div>
+<script>
+(()=> {
+ const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#101116');tg.setBackgroundColor('#101116')}catch(e){}}
+ const $=id=>document.getElementById(id);
+ let balance=Number(localStorage.getItem('orbit_demo_balance')||1000),phase='cooldown',cashed=false,multiplier=1,crashAt=0,timer=null,countdownTimer=null,startTime=0,queuedBet=0,autoTarget=2,history=JSON.parse(localStorage.getItem('orbit_demo_history')||'[]'),secondsLeft=15;
+ const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+ function render(){ $('balance').textContent=fmt(balance);localStorage.setItem('orbit_demo_balance',balance); }
+ function saveHistory(item){history.unshift(item);history=history.slice(0,12);localStorage.setItem('orbit_demo_history',JSON.stringify(history));}
+ function setStatus(text){$('status').textContent=text;}
+ function updateCountdown(){ $('countdown').innerHTML=phase==='cooldown'?'Следующий раунд через <b>'+secondsLeft+'</b> сек.':phase==='running'?'РАУНД УЖЕ ИДЁТ':'РАУНД ЗАВЕРШЁН'; }
+ function setBetEnabled(enabled){$('bet').disabled=!enabled;$('plus').disabled=!enabled;$('minus').disabled=!enabled;}
+ function beginCooldown(){
+   phase='cooldown';secondsLeft=15;queuedBet=0;setBetEnabled(true);$('play').disabled=false;$('play').textContent='ПОСТАВИТЬ СТАВКУ';$('rocket').textContent='🚀';$('rocket').style.animation='none';$('flightPath').classList.remove('active');updateCountdown();
+   clearInterval(countdownTimer);
+   countdownTimer=setInterval(()=>{secondsLeft--;updateCountdown();if(secondsLeft<=0){clearInterval(countdownTimer);if(queuedBet>0)launchRound();else{setStatus('СТАВКИ НЕТ');beginCooldown();}}},1000);
+ }
+ function launchRound(){
+   clearInterval(countdownTimer);phase='running';cashed=false;multiplier=1;crashAt=1.12+Math.random()*4.8;startTime=Date.now();balance-=queuedBet;render();setBetEnabled(false);$('play').disabled=false;$('play').textContent='ЗАБРАТЬ';$('rocket').textContent='🚀';$('rocket').style.animation='fly 2.5s ease-in forwards';$('flightPath').classList.add('active');setStatus('РАУНД ИДЁТ');$('mult').firstChild.textContent='1.00x';updateCountdown();
+   timer=setInterval(()=>{const elapsed=(Date.now()-startTime)/1000;multiplier=1+elapsed*.22+Math.pow(elapsed,1.35)*.08;$('mult').firstChild.textContent=multiplier.toFixed(2)+'x';if(multiplier>=crashAt){endRound();return;}if(!cashed&&multiplier>=autoTarget){cashout(true);}},80);
+ }
+ function endRound(){
+   clearInterval(timer);phase='crashed';$('play').disabled=true;$('play').textContent='ОЖИДАЙТЕ СЛЕДУЮЩИЙ РАУНД';$('rocket').style.animation='none';$('rocket').textContent='💥';$('flightPath').classList.remove('active');setStatus('РАКЕТА УПАЛА');
+   if(!cashed)saveHistory({m:multiplier.toFixed(2),result:'−'+fmt(queuedBet),win:false});
+   render();setBetEnabled(false);setTimeout(beginCooldown,900);
+ }
+ function cashout(automatic=false){if(phase!=='running'||cashed)return;const win=Math.floor(queuedBet*multiplier);balance+=win;cashed=true;saveHistory({m:multiplier.toFixed(2),result:'+'+fmt(win),win:true});render();setStatus((automatic?'АВТОВЫВОД':'ЗАБРАНО')+': +'+fmt(win));$('play').textContent=automatic?'АВТОВЫВОД ВЫПОЛНЕН':'ВЫИГРЫШ ЗАБРАН';$('play').disabled=true;}
+ function placeBet(){
+   if(phase==='running'){cashout();return;}if(phase!=='cooldown')return;
+   const bet=Math.floor(Number($('bet').value));const target=Number($('autoTarget').value);if(!Number.isFinite(bet)||bet<10){setStatus('МИНИМУМ 10 МОНЕТ');return;}if(!Number.isFinite(target)||target<1.01){setStatus('АВТОВЫВОД: МИНИМУМ 1.01x');return;}if(bet>balance){setStatus('НЕДОСТАТОЧНО МОНЕТ');return;}
+   autoTarget=target;queuedBet=bet;$('play').textContent='СТАВКА ПРИНЯТА · '+fmt(bet)+' ◈';$('play').disabled=true;setStatus('ОЖИДАНИЕ РАУНДА');
+ }
+ $('play').addEventListener('click',placeBet);$('plus').onclick=()=>{$('bet').value=Math.max(10,Number($('bet').value||0)+10)};$('minus').onclick=()=>{$('bet').value=Math.max(10,Number($('bet').value||0)-10)};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));const tab=b.dataset.tab;if(tab==='game')$('panel').innerHTML='<h3>Как играть</h3><div class="muted">Сделай ставку во время 15-секундного ожидания. Когда раунд начнётся, забери выигрыш до падения ракеты.</div>';if(tab==='history')$('panel').innerHTML='<h3>Последние раунды</h3>'+(history.length?history.map(h=>`<div class="history-item"><span>${h.m}x</span><b class="${h.win?'positive':'negative'}">${h.result}</b></div>`).join(''):'<div class="muted">Пока раундов нет.</div>');if(tab==='profile')$('panel').innerHTML='<h3>Профиль</h3><div class="muted">Игрок Telegram · демо-аккаунт<br>Баланс: '+fmt(balance)+' ORBIT<br>Данные сохраняются на этом устройстве.</div>';});
+ if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user;$('avatar').textContent=(u.first_name||'O').slice(0,1).toUpperCase();}
+ render();beginCooldown();
+})();
+</script>
+</body>
+</html>
