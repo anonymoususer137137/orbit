@@ -206,10 +206,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let currentBetAmt = 0;
  let hasActiveBet = false;
  
- // Переменные для плавной траектории
- let lastT = 0;
- let loopDuration = 4000; // 4 секунды на полный цикл
+ let currentX = 20;
+ let currentY = 185;
  let cachedHistoryHTML = '';
+ let explosionEndTime = 0;
 
  const starsBg = $('starsBg');
  for(let i=0; i<30; i++) {
@@ -257,12 +257,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  function renderBalance(){ $('balance').textContent = fmt(balance); }
 
  function resetArena(){
-   lastT = 0;
+   currentX = 20;
+   currentY = 185;
    $('rocketWrapper').className = 'rocket-wrapper';
+   $('rocketWrapper').style.transform = `translate(${currentX}px, ${currentY}px) rotate(-45deg)`;
    $('rocketWrapper').style.opacity = '1';
-   $('rocketWrapper').style.transform = 'translate(0px, 0px) rotate(0deg)';
    $('explosion').classList.remove('active');
-   $('flightPathLine').setAttribute('d', 'M 0 0 L 0 0');
+   $('flightPathLine').setAttribute('d', 'M 20 185 L 20 185');
    $('mult').className = 'mult';
    $('starsBg').classList.remove('active');
  }
@@ -285,6 +286,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  }
 
  function renderWaiting(r, b){
+   if (Date.now() < explosionEndTime) {
+       return;
+   }
    isRunning = false;
    if (lastStatus !== 'waiting') {
        resetArena();
@@ -341,10 +345,11 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    if (lastStatus === 'crashed') return;
    isRunning = false;
    lastStatus = 'crashed';
+   explosionEndTime = Date.now() + 2500; // Держим взрыв на экране 2.5 сек
    
    $('rocketWrapper').classList.add('explode');
-   $('explosion').style.left = x + 'px';
-   $('explosion').style.top = y + 'px';
+   $('explosion').style.left = (x + 20) + 'px'; // Центрируем взрыв по ракете
+   $('explosion').style.top = (y + 20) + 'px';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
    
@@ -363,7 +368,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    if (!historyData.length) return;
    $('historyStrip').innerHTML = historyData.slice(0, 10).map(h => {
      let cls = '';
-     if (h.status === 'crashed') cls = h.mult >= 10 ? 'high' : 'crashed';
+     if (h.status === 'crashed' || h.status === 'lost') cls = h.mult >= 10 ? 'high' : 'crashed';
      else cls = 'win'; 
      const val = isNaN(h.mult) ? 1.00 : Number(h.mult);
      return `<div class="history-badge ${cls}">${val.toFixed(2)}x</div>`;
@@ -413,55 +418,41 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    } catch(e) {}
  }
 
- // ФИЗИКА ПОЛЕТА
  function animate() {
    if (isRunning) {
-     const now = Date.now();
-     const elapsed = (now - localStartTime) / 1000;
+     const elapsed = (Date.now() - localStartTime) / 1000;
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     // Параметр t от 0 до 1 (циклический)
-     let t = ((now - localStartTime) % loopDuration) / loopDuration;
-     if (t < lastT) {
-        // Цикл завершился, очищаем след
-        $('flightPathLine').setAttribute('d', '');
-     }
-     lastT = t;
-
-     const w = $('arena').clientWidth;
-     const h = $('arena').clientHeight;
-     const pad = 45;
-
-     const cx = w / 2;
-     const cy = h - pad;
-     const rx = cx - pad;
-     const ry = h - pad * 2;
-
-     const getPos = (tt) => {
-         const x = cx - rx * Math.cos(Math.PI * tt);
-         const y = cy - ry * Math.sin(Math.PI * tt);
-         const dx = rx * Math.PI * Math.sin(Math.PI * tt);
-         const dy = -ry * Math.PI * Math.cos(Math.PI * tt);
-         const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-         return { x, y, angle };
-     };
-
-     const pos = getPos(t);
+     // Идеальная дуга
+     const progress = Math.min(1, Math.log2(Math.max(1, m)) / 5.64); 
      
-     // Тряска
+     const startX = 20, startY = 185;
+     const maxX = 320, maxY = 45;
+     
+     const targetX = startX + (maxX - startX) * progress;
+     const targetY = startY - (startY - maxY) * Math.pow(progress, 0.65);
+     
+     currentX += (targetX - currentX) * 0.15;
+     currentY += (targetY - currentY) * 0.15;
+     
+     const angle = -45 + (progress * 45);
+     
      const shakeX = (Math.random() - 0.5) * 1.5;
      const shakeY = (Math.random() - 0.5) * 1.5;
 
-     $('rocketWrapper').style.transform = `translate(${pos.x - 20 + shakeX}px, ${pos.y - 20 + shakeY}px) rotate(${pos.angle + 45}deg)`;
-
-     // Строим пунктир с шагом 0.01
-     let d = `M ${getPos(0).x} ${getPos(0).y} `;
-     for (let i = 0.01; i <= t; i += 0.01) {
-         const p = getPos(i);
-         d += `L ${p.x} ${p.y} `;
+     $('rocketWrapper').style.transform = `translate(${currentX + shakeX}px, ${currentY + shakeY}px) rotate(${angle}deg)`;
+     
+     // Рисуем след строго за ракетой
+     let d = `M 20 185 `;
+     const steps = 30;
+     for (let i = 1; i <= steps; i++) {
+         const p = (i / steps) * progress;
+         const px = startX + (maxX - startX) * p;
+         const py = startY - (startY - maxY) * Math.pow(p, 0.65);
+         d += `L ${px} ${py} `;
      }
-     d += `L ${pos.x} ${pos.y}`;
+     d += `L ${currentX} ${currentY}`;
      $('flightPathLine').setAttribute('d', d);
      
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
@@ -472,23 +463,26 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    requestAnimationFrame(animate);
  }
 
- // ФИКС ИСТОРИИ
  async function loadHistory() {
    try {
      const me = await api('/api/me');
      const rows = (me.history||[]).map(h => {
-       const cls = h.status==='cashed' ? 'positive' : h.status==='crashed' || h.status==='lost' ? 'negative' : '';
+       const isWin = h.status === 'cashed';
+       const isLoss = h.status === 'lost' || h.status === 'crashed';
+       const cls = isWin ? 'positive' : isLoss ? 'negative' : '';
        const m = h.cashout_multiplier || h.crash_point || '';
        
        let res = '';
-       if (h.status === 'cashed') {
+       if (isWin) {
            let payoutAmt = h.payout;
            if (!payoutAmt && h.cashout_multiplier) {
                payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
            }
            res = '+' + fmt(payoutAmt);
-       } else {
+       } else if (isLoss) {
            res = '−' + fmt(h.bet);
+       } else {
+           res = h.status;
        }
        
        return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;
@@ -526,19 +520,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
            historyData.unshift({ mult: r.crash_point, status: 'crashed' });
            historyData = historyData.slice(0, 20);
            updateHistoryStrip();
-           
-           // Обновляем историю после краша
            loadHistory();
        }
-       
-       // Фикс позиции взрыва
-       let t = ((Date.now() - localStartTime) % loopDuration) / loopDuration;
-       const w = $('arena').clientWidth, h = $('arena').clientHeight, pad = 45;
-       const cx = w/2, cy = h-pad, rx = cx-pad, ry = h-pad*2;
-       const ex = cx - rx * Math.cos(Math.PI * t);
-       const ey = cy - ry * Math.sin(Math.PI * t);
-       
-       triggerExplosion(r.crash_point, ex, ey);
+       triggerExplosion(r.crash_point, currentX, currentY);
      }
      
    } catch(e) {
@@ -629,7 +613,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    }
  });
 
- // Модалки
  const modal = $('depositModal');
  $('depositBtn').onclick = async () => { modal.classList.add('open'); await loadRates(); };
  $('depositClose').onclick = () => modal.classList.remove('open');
@@ -758,10 +741,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    try { const me = await api('/api/me'); balance = me.balance; } catch(e){}
    renderBalance();
    
-   // Загружаем историю сразу
    await loadHistory();
 
-   // Загружаем старые краши для ленты
    try {
        const res = await fetch(API_BASE + '/api/recent-crashes');
        const data = await res.json();
