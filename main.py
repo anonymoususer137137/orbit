@@ -29,41 +29,6 @@ MIN_CRYPTO_ORBIT = 100
 MAX_CRYPTO_ORBIT = 1_000_000
 MIN_WITHDRAW_ORBIT = 500
 
-# ЭКОНОМИКА БОКСОВ (House Edge заложен в вероятности)
-# Бокс 1: Цена 100. EV = 92.5 (7.5% профит)
-BOX_1_CHANCES = [
-    {"reward": 0, "chance": 0.25},
-    {"reward": 50, "chance": 0.30},
-    {"reward": 100, "chance": 0.25},
-    {"reward": 150, "chance": 0.15},
-    {"reward": 500, "chance": 0.04},
-    {"reward": 1000, "chance": 0.01}
-]
-# Бокс 2: Цена 500. EV = 465 (7% профит)
-BOX_2_CHANCES = [
-    {"reward": 0, "chance": 0.30},
-    {"reward": 200, "chance": 0.30},
-    {"reward": 500, "chance": 0.25},
-    {"reward": 800, "chance": 0.10},
-    {"reward": 2500, "chance": 0.04},
-    {"reward": 10000, "chance": 0.01}
-]
-# Бокс 3: Цена 2000. EV = 1925 (3.75% профит)
-BOX_3_CHANCES = [
-    {"reward": 0, "chance": 0.40},
-    {"reward": 500, "chance": 0.25},
-    {"reward": 2000, "chance": 0.20},
-    {"reward": 5000, "chance": 0.10},
-    {"reward": 10000, "chance": 0.04},
-    {"reward": 50000, "chance": 0.01}
-]
-
-BOXES_CONFIG = {
-    1: {"cost": 100, "chances": BOX_1_CHANCES},
-    2: {"cost": 500, "chances": BOX_2_CHANCES},
-    3: {"cost": 2000, "chances": BOX_3_CHANCES}
-}
-
 app = FastAPI(title="ORBIT API")
 app.add_middleware(
     CORSMiddleware,
@@ -203,8 +168,6 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS bets (id BIGSERIAL PRIMARY KEY, round_id BIGINT NOT NULL REFERENCES rounds(id), telegram_id BIGINT NOT NULL, amount BIGINT NOT NULL, auto_cashout NUMERIC(8,2), status TEXT NOT NULL CHECK(status IN ('pending','active','cashed','lost')), cashout_multiplier NUMERIC(8,2), payout BIGINT, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS deposits (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), provider TEXT NOT NULL, external_id TEXT UNIQUE NOT NULL, amount_in NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, rate_snapshot NUMERIC(20,8) NOT NULL, amount_credit BIGINT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','failed')), raw JSONB, paid_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS withdrawals (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), amount_debit BIGINT NOT NULL, amount_out NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','rejected')), admin_comment TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ)")
-        # ТАБЛИЦА ДЛЯ ИСТОРИИ БОКСОВ
-        conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
     
     asyncio.create_task(game_loop())
 
@@ -287,25 +250,18 @@ def me(authorization: str | None = Header(default=None)):
         ensure_user(conn, user)
         player = conn.execute("SELECT balance, username, first_name FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         
+        # ИСПРАВЛЕНО: Берем историю из bets, чтобы payout никогда не был null
         rounds = conn.execute("""
             SELECT b.id, b.amount as bet, b.status, b.cashout_multiplier, b.payout, r.crash_point
             FROM bets b
             JOIN rounds r ON b.round_id = r.id
-            WHERE b.telegram_id = %s AND b.status IN ('cashed', 'lost')
+            WHERE b.telegram_id = %s AND b.status IN ('cashed', 'crashed')
             ORDER BY b.id DESC LIMIT 20
-        """, (user["id"],)).fetchall()
-
-        # Добавляем историю открытия боксов
-        boxes = conn.execute("""
-            SELECT id, box_type, cost, reward, created_at
-            FROM box_openings
-            WHERE telegram_id = %s
-            ORDER BY id DESC LIMIT 20
         """, (user["id"],)).fetchall()
         
         deposits = conn.execute("SELECT id, provider, amount_in, currency, amount_credit, status, created_at, paid_at FROM deposits WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
         withdrawals = conn.execute("SELECT id, amount_debit, amount_out, currency, address, status, admin_comment, created_at, completed_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
-    return {"telegram_id": user["id"], "balance": player["balance"], "username": player["username"], "first_name": player["first_name"], "history": rounds, "boxes": boxes, "deposits": deposits, "withdrawals": withdrawals}
+    return {"telegram_id": user["id"], "balance": player["balance"], "username": player["username"], "first_name": player["first_name"], "history": rounds, "deposits": deposits, "withdrawals": withdrawals}
 
 class BetIn(BaseModel):
     amount: int = Field(ge=MIN_BET, le=MAX_BET)
@@ -360,60 +316,6 @@ def cashout(authorization: str | None = Header(default=None)):
         
         b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         return {"ok": True, "balance": b["balance"], "payout": payout, "multiplier": mult}
-
-# НОВЫЙ ЭНДПОИНТ: ИНФОРМАЦИЯ О БОКСАХ (ДЛЯ UI)
-@app.get("/api/boxes/info")
-def boxes_info():
-    return {"boxes": [
-        {"id": 1, "cost": 100, "max_reward": 1000},
-        {"id": 2, "cost": 500, "max_reward": 10000},
-        {"id": 3, "cost": 2000, "max_reward": 50000}
-    ]}
-
-# НОВЫЙ ЭНДПОИНТ: ОТКРЫТИЕ БОКСА
-class BoxSpinIn(BaseModel):
-    box_id: int = Field(ge=1, le=3)
-
-@app.post("/api/boxes/spin")
-def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    box_config = BOXES_CONFIG.get(data.box_id)
-    if not box_config:
-        raise HTTPException(400, "Неверный ID бокса")
-        
-    cost = box_config["cost"]
-    chances = box_config["chances"]
-    
-    with db() as conn:
-        ensure_user(conn, user)
-        # Лочим строку игрока
-        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
-        if p["balance"] < cost:
-            raise HTTPException(400, "Недостаточно ◈")
-            
-        # Списываем стоимость
-        conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (cost, user["id"]))
-        
-        # Определяем выигрыш на основе шансов
-        rewards = [c["reward"] for c in chances]
-        probabilities = [c["chance"] for c in chances]
-        
-        # Функция random.choices выберет выигрыш согласно вероятностям
-        result = random.choices(rewards, weights=probabilities, k=1)[0]
-        
-        # Начисляем выигрыш
-        if result > 0:
-            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (result, user["id"]))
-            
-        # Сохраняем историю
-        conn.execute("""
-            INSERT INTO box_openings (telegram_id, box_type, cost, reward)
-            VALUES (%s, %s, %s, %s)
-        """, (user["id"], data.box_id, cost, result))
-        
-        new_balance = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
-        
-    return {"ok": True, "reward": result, "balance": new_balance}
 
 class StarsIn(BaseModel):
     amount_stars: int = Field(ge=MIN_STARS, le=MAX_STARS)
