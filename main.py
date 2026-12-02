@@ -250,12 +250,12 @@ def me(authorization: str | None = Header(default=None)):
         ensure_user(conn, user)
         player = conn.execute("SELECT balance, username, first_name FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         
-        # ИСПРАВЛЕНО: Берем историю из bets, чтобы payout никогда не был null
+        # ИСПРАВЛЕНО: Берем историю из bets, чтобы payout никогда не был null, и включаем проигрыши
         rounds = conn.execute("""
             SELECT b.id, b.amount as bet, b.status, b.cashout_multiplier, b.payout, r.crash_point
             FROM bets b
             JOIN rounds r ON b.round_id = r.id
-            WHERE b.telegram_id = %s AND b.status IN ('cashed', 'crashed')
+            WHERE b.telegram_id = %s AND b.status IN ('cashed', 'lost')
             ORDER BY b.id DESC LIMIT 20
         """, (user["id"],)).fetchall()
         
