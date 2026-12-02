@@ -113,17 +113,14 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
   <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
  </section>
 
- <!-- ПЕРЕКЛЮЧАТЕЛЬ ИГР -->
  <div class="game-switcher">
      <button class="game-tab active" id="tab-rocket">Ракетка</button>
      <button class="game-tab" id="tab-boxes">Боксы</button>
  </div>
 
- <!-- КОНТЕЙНЕР ДЛЯ СВАЙПА -->
  <div class="games-container">
      <div class="games-track" id="gamesTrack">
          
-         <!-- ИГРА 1: РАКЕТКА -->
          <div class="game-screen">
              <div class="section-head"><h2>Космос</h2><span class="tag">DEMO GAME</span></div>
              <section class="game">
@@ -160,7 +157,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
              </section>
          </div>
 
-         <!-- ИГРА 2: БОКСЫ -->
          <div class="game-screen">
              <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
              <section class="game" style="min-height:310px;">
@@ -180,7 +176,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  <div class="footer">ORBIT ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
 </div>
 
-<!-- МОДАЛКА РУЛЕТКИ -->
 <div class="modal" id="rouletteModal">
     <div class="modal-content" style="text-align:center; padding-top:30px;">
         <h2 id="rouletteTitle">Открытие бокса</h2>
@@ -194,7 +189,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
     </div>
 </div>
 
-<!-- МОДАЛКА ШАНСОВ -->
 <div class="modal" id="chancesModal">
   <div class="modal-content">
     <button class="modal-close" id="chancesClose">×</button>
@@ -211,7 +205,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
   </div>
 </div>
 
-<!-- Модалки пополнения и вывода (без изменений) -->
 <div class="modal" id="depositModal">
   <div class="modal-content">
     <button class="modal-close" id="depositClose">×</button>
@@ -301,7 +294,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  const P2 = { x: 200, y: 30 };
  const P3 = { x: 370, y: 30 };
 
- // Данные боксов для UI
  let boxesData = [];
 
  const starsBg = $('starsBg');
@@ -569,7 +561,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  async function loadHistory() {
    try {
      const me = await api('/api/me');
-     // История ракетки
      const rows = (me.history||[]).map(h => {
        const isWin = h.status === 'cashed';
        const isLoss = h.status === 'lost' || h.status === 'crashed';
@@ -591,7 +582,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
        return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;
      }).join('');
 
-     // История боксов
      const boxRows = (me.boxes||[]).map(b => {
          if (b.reward > 0) {
              return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ◈</b></div>`;
@@ -713,6 +703,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let spinning = false;
  let currentBoxId = 1;
  let currentBoxCost = 100;
+ let spinTimeout1 = null;
+ let spinTimeout2 = null;
 
  window.openRoulette = (boxId, cost) => {
      if (spinning) return;
@@ -720,6 +712,11 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          alert('Недостаточно средств!');
          return;
      }
+     
+     clearTimeout(spinTimeout1);
+     clearTimeout(spinTimeout2);
+     spinning = false;
+     
      currentBoxId = boxId;
      currentBoxCost = cost;
      
@@ -732,14 +729,34 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' ◈';
      
      $('closeRouletteBtn').style.display = 'none';
+     
+     // Заполняем ленту статичными призами для этого бокса
+     const pool = boxId === 1 ? [0, 50, 100, 150, 500, 1000] : boxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
+     let initialHtml = '';
+     for(let i=0; i<30; i++) {
+         let fake = pool[Math.floor(Math.random() * pool.length)];
+         initialHtml += `<div class="roulette-item">${fake} ◈</div>`;
+     }
+     $('rouletteTrack').innerHTML = initialHtml;
+     
      $('rouletteTrack').style.transition = 'none';
      $('rouletteTrack').style.transform = 'translateX(0px)';
-     $('rouletteTrack').innerHTML = '';
      
      $('rouletteModal').classList.add('open');
+     
+     // Центрируем статичную ленту, чтобы пользователь видел подарки сразу при входе
+     setTimeout(() => {
+         const itemWidth = 80;
+         const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
+         const centerOffset = containerWidth / 2 - itemWidth / 2;
+         $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
+     }, 10);
  };
 
  $('closeRouletteBtn').onclick = () => {
+     spinning = false;
+     clearTimeout(spinTimeout1);
+     clearTimeout(spinTimeout2);
      $('rouletteModal').classList.remove('open');
  };
 
@@ -755,38 +772,34 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          renderBalance();
          const winAmount = res.reward;
          
-         // Генерируем ленту (50 элементов)
          const itemsCount = 50;
-         const winIndex = 45; // Выигрыш на 45 позиции
+         const winIndex = 45;
          
          let html = '';
-         // Заполняем случайными призами из пула (или фейковыми)
-         // Чтобы было красиво, суем туда разные суммы
-         const pool = [0, 50, 100, 150, 500, 1000];
+         const pool = currentBoxId === 1 ? [0, 50, 100, 150, 500, 1000] : currentBoxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
          
          for (let i = 0; i < itemsCount; i++) {
              if (i === winIndex) {
                  html += `<div class="roulette-item" style="color:var(--green);">${winAmount} ◈</div>`;
              } else {
-                 // Случайный приз для фона
                  const fake = pool[Math.floor(Math.random() * pool.length)];
                  html += `<div class="roulette-item">${fake} ◈</div>`;
              }
          }
          
+         $('rouletteTrack').style.transition = 'none';
+         $('rouletteTrack').style.transform = 'translateX(0px)';
          $('rouletteTrack').innerHTML = html;
          
-         // Ждем немного, чтобы DOM обновился
-         setTimeout(() => {
+         spinTimeout1 = setTimeout(() => {
              const itemWidth = 80;
              const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
-             const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20); // Небольшой рандом чтоб не в центр пиксель в пиксель
+             const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20);
              
              $('rouletteTrack').style.transition = 'transform 3.5s cubic-bezier(0.15, 0.85, 0.15, 1)';
              $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
              
-             // Через 3.5 секунды показываем результат
-             setTimeout(() => {
+             spinTimeout2 = setTimeout(() => {
                  spinning = false;
                  $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} ◈` : `Пусто`;
                  $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
@@ -802,23 +815,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      } catch(e) {
          alert('Ошибка: ' + e.message);
          spinning = false;
-         $('spinBtn').disabled = false;
-         $('spinBtn').textContent = 'Открыть за ' + fmt(currentBoxCost) + ' ◈';
+         $('spinBtn').style.display = 'none';
+         $('closeRouletteBtn').style.display = 'block';
      }
  };
 
  // ШАНСЫ
- let chancesData = null;
  $('showChancesBtn').onclick = async () => {
-     if (!chancesData) {
-         try {
-             // Запрашиваем инфу
-             const res = await fetch(API_BASE + '/api/boxes/info');
-             const info = await res.json();
-             // Для отображения шансов мы можем дернуть бэк или захардкодить (т.к. шансы статичны)
-             // Но лучше пусть бэк отдает
-         } catch(e){}
-     }
      $('chancesModal').classList.add('open');
      updateChancesUI(1);
  };
@@ -1021,7 +1024,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    }
    await loadRates();
    
-   // Загружаем инфу о боксах
    try {
        const res = await fetch(API_BASE + '/api/boxes/info');
        const data = await res.json();
