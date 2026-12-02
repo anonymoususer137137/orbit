@@ -26,11 +26,13 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
 .rocket-wrapper { 
     position: absolute; 
     top: 0; left: 0; 
-    width: 40px; height: 40px; 
     z-index: 3; 
     display: flex; align-items: center; justify-content: center;
+    /* Центрируем спрайт по его середине */
+    transform-origin: center center;
+    transform: translate(-50%, -50%);
 }
-.rocket-icon { font-size: 32px; }
+.rocket-icon { font-size: 32px; transform: rotate(45deg); }
 .flame { position: absolute; bottom: 0px; right: 4px; width: 6px; height: 15px; background: orange; border-radius: 50% 50% 20% 20%; box-shadow: 0 0 10px yellow; animation: flicker 0.1s infinite alternate; transform: rotate(-45deg); }
 @keyframes flicker { 0% { transform: rotate(-45deg) scaleY(0.8); opacity: 0.8; } 100% { transform: rotate(-45deg) scaleY(1.2); opacity: 1; } }
 .rocket-wrapper.explode { display: none; }
@@ -89,7 +91,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
   <div class="arena" id="arena">
     <div class="stars-bg" id="starsBg"></div>
     
-    <svg class="flight-line" viewBox="0 0 400 210" preserveAspectRatio="none">
+    <svg class="flight-line" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
         <path id="flightPathLine" d="M 20 185 L 20 185"/>
     </svg>
 
@@ -205,11 +207,19 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let isRunning = false;
  let currentBetAmt = 0;
  let hasActiveBet = false;
- 
- let currentX = 20;
- let currentY = 185;
  let cachedHistoryHTML = '';
  let explosionEndTime = 0;
+ 
+ // Последние координаты для взрыва
+ let lastPtX = 30;
+ let lastPtY = 180;
+
+ // Константы для кривой Безье (относительные координаты)
+ // Старт: левый низ, Конец: правый верх.
+ const P0 = { x: 30, y: 190 };
+ const P1 = { x: 150, y: 190 };
+ const P2 = { x: 200, y: 30 };
+ const P3 = { x: 370, y: 30 };
 
  const starsBg = $('starsBg');
  for(let i=0; i<30; i++) {
@@ -256,15 +266,39 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
  function renderBalance(){ $('balance').textContent = fmt(balance); }
 
+ // Функция для расчета точки на кривой Безье (t от 0 до 1)
+ function getBezierPoint(t) {
+     const mt = 1 - t;
+     const x = mt*mt*mt*P0.x + 3*mt*mt*t*P1.x + 3*mt*t*t*P2.x + t*t*t*P3.x;
+     const y = mt*mt*mt*P0.y + 3*mt*mt*t*P1.y + 3*mt*t*t*P2.y + t*t*t*P3.y;
+     return { x, y };
+ }
+
+ // Функция для расчета угла наклона (касательной) в точке t
+ function getBezierAngle(t) {
+     const mt = 1 - t;
+     const dx = 3*mt*mt*(P1.x - P0.x) + 6*mt*t*(P2.x - P1.x) + 3*t*t*(P3.x - P2.x);
+     const dy = 3*mt*mt*(P1.y - P0.y) + 6*mt*t*(P2.y - P1.y) + 3*t*t*(P3.y - P2.y);
+     // atan2 возвращает радианы, переводим в градусы
+     let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+     // Корректировка для эмодзи 🚀 (он изначально смотрит вправо-вверх)
+     return angle + 45; 
+ }
+
  function resetArena(){
-   currentX = 20;
-   currentY = 185;
+   const startPt = getBezierPoint(0);
+   lastPtX = startPt.x;
+   lastPtY = startPt.y;
+   
    $('rocketWrapper').className = 'rocket-wrapper';
-   // Центрируем ракету (отнимаем половину ширины/высоты 40px/2 = 20px)
-   $('rocketWrapper').style.transform = `translate(${currentX - 20}px, ${currentY - 20}px) rotate(-45deg)`;
+   // Центрируем через translate(-50%, -50%) и ставим в начальную точку
+   $('rocketWrapper').style.left = startPt.x + 'px';
+   $('rocketWrapper').style.top = startPt.y + 'px';
+   $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${getBezierAngle(0)}deg)`;
    $('rocketWrapper').style.opacity = '1';
+   
    $('explosion').classList.remove('active');
-   $('flightPathLine').setAttribute('d', 'M 20 185 L 20 185');
+   $('flightPathLine').setAttribute('d', `M ${startPt.x} ${startPt.y}`);
    $('mult').className = 'mult';
    $('starsBg').classList.remove('active');
  }
@@ -287,9 +321,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  }
 
  function renderWaiting(r, b){
-   if (Date.now() < explosionEndTime) {
-       return;
-   }
+   if (Date.now() < explosionEndTime) return;
+   
    isRunning = false;
    if (lastStatus !== 'waiting') {
        resetArena();
@@ -346,12 +379,11 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    if (lastStatus === 'crashed') return;
    isRunning = false;
    lastStatus = 'crashed';
-   explosionEndTime = Date.now() + 2500;
+   explosionEndTime = Date.now() + 2500; // Держим взрыв на экране 2.5 сек
    
    $('rocketWrapper').classList.add('explode');
    
-   // Взрыв центрируется точно по центру ракеты
-   $('explosion').style.left = x + 'px'; 
+   $('explosion').style.left = x + 'px';
    $('explosion').style.top = y + 'px';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
@@ -427,34 +459,32 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     const progress = Math.min(1, Math.log2(Math.max(1, m)) / 5.64); 
+     // t от 0 до 1 (зависит от множителя, макс t=1 при m=32)
+     const t = Math.min(1, Math.log2(Math.max(1, m)) / 5);
      
-     const startX = 20, startY = 185;
-     const maxX = 320, maxY = 45;
+     const pt = getBezierPoint(t);
+     lastPtX = pt.x;
+     lastPtY = pt.y;
      
-     const targetX = startX + (maxX - startX) * progress;
-     const targetY = startY - (startY - maxY) * Math.pow(progress, 0.65);
+     const angle = getBezierAngle(t);
      
-     currentX += (targetX - currentX) * 0.15;
-     currentY += (targetY - currentY) * 0.15;
-     
-     const angle = -45 + (progress * 45);
-     
+     // Легкая тряска
      const shakeX = (Math.random() - 0.5) * 1.5;
      const shakeY = (Math.random() - 0.5) * 1.5;
 
-     // ВАЖНО: Отнимаем 20px (половину размера ракеты 40x40), чтобы отцентрировать её
-     $('rocketWrapper').style.transform = `translate(${currentX + shakeX - 20}px, ${currentY + shakeY - 20}px) rotate(${angle}deg)`;
+     // Центрируем ракету и поворачиваем по касательной
+     $('rocketWrapper').style.left = (pt.x + shakeX) + 'px';
+     $('rocketWrapper').style.top = (pt.y + shakeY) + 'px';
+     $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
      
-     let d = `M 20 185 `;
-     const steps = 30;
+     // Рисуем след ровно до текущей точки
+     let d = `M ${P0.x} ${P0.y} `;
+     const steps = 50;
      for (let i = 1; i <= steps; i++) {
-         const p = (i / steps) * progress;
-         const px = startX + (maxX - startX) * p;
-         const py = startY - (startY - maxY) * Math.pow(p, 0.65);
-         d += `L ${px} ${py} `;
+         const tt = (i / steps) * t;
+         const p = getBezierPoint(tt);
+         d += `L ${p.x} ${p.y} `;
      }
-     d += `L ${currentX} ${currentY}`;
      $('flightPathLine').setAttribute('d', d);
      
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
@@ -524,7 +554,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
            updateHistoryStrip();
            loadHistory();
        }
-       triggerExplosion(r.crash_point, currentX, currentY);
+       triggerExplosion(r.crash_point, lastPtX, lastPtY);
      }
      
    } catch(e) {
