@@ -14,7 +14,6 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-head h2{font-size:17px;margin:0}.tag{font-size:11px;color:#bcaaff;background:#302747;padding:6px 9px;border-radius:20px}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}
 
-/* НОВЫЙ ВИЗУАЛ АРЕНЫ */
 .arena{height:210px;border-radius:16px;background-color:#151720;background-image:radial-gradient(ellipse at 50% 100%,#29213e,#151720 68%);position:relative;overflow:hidden;border:1px solid #292b38}
 .stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
 .stars-bg.active { opacity: 1; }
@@ -30,7 +29,6 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
     width: 40px; height: 40px; 
     z-index: 3; 
     transform-origin: center center;
-    transition: transform 0.1s linear;
     display: flex; align-items: center; justify-content: center;
 }
 .rocket-icon { font-size: 32px; }
@@ -208,10 +206,11 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let isRunning = false;
  let currentBetAmt = 0;
  let hasActiveBet = false;
- let lastX = 20;
- let lastY = 185;
+ 
+ // Координаты ракеты для дуги
+ let currentX = 20;
+ let currentY = 185;
 
- // ГЕНЕРАЦИЯ ЗВЕЗД
  const starsBg = $('starsBg');
  for(let i=0; i<30; i++) {
      let star = document.createElement('div');
@@ -258,9 +257,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  function renderBalance(){ $('balance').textContent = fmt(balance); }
 
  function resetArena(){
-   lastX = 20; lastY = 185;
+   currentX = 20;
+   currentY = 185;
    $('rocketWrapper').className = 'rocket-wrapper';
-   $('rocketWrapper').style.transform = `translate(${lastX}px, ${lastY}px) rotate(0deg)`;
+   $('rocketWrapper').style.transform = `translate(${currentX}px, ${currentY}px) rotate(-45deg)`;
    $('rocketWrapper').style.opacity = '1';
    $('explosion').classList.remove('active');
    $('flightPathLine').setAttribute('d', 'M 20 185 L 20 185');
@@ -343,8 +343,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    lastStatus = 'crashed';
    
    $('rocketWrapper').classList.add('explode');
-   $('explosion').style.left = lastX + 'px';
-   $('explosion').style.top = lastY + 'px';
+   $('explosion').style.left = currentX + 'px';
+   $('explosion').style.top = currentY + 'px';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
    
@@ -413,34 +413,42 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    } catch(e) {}
  }
 
+ // ФИКС ФИЗИКИ: ДУГА (ЭЛЛИПС)
  function animate() {
    if (isRunning) {
      const elapsed = (Date.now() - localStartTime) / 1000;
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     // Физика полета (логарифмическая шкала, чтобы не улетала за экран)
-     const progress = Math.min(1, Math.log2(Math.max(1, m)) / 6); // 6 = 64x (макс ширина)
+     // Прогресс от 0 до 1 (до 50x)
+     const progress = Math.min(1, Math.log2(Math.max(1, m)) / 5.64); 
      
-     // Ограничиваем X и Y чтобы влезало в арену (ширина ~ 400, высота ~ 210)
-     const targetX = 20 + (progress * 300); // От 20 до 320
-     const targetY = 185 - (progress * 140); // От 185 до 45
-
-     // Плавно интерполируем текущие координаты
-     lastX += (targetX - lastX) * 0.2;
-     lastY += (targetY - lastY) * 0.2;
+     // Координаты по дуге (эллипсу)
+     // Ширина арены ~ 400, высота ~ 210
+     // Старт: x=20, y=185. Финиш: x=320, y=45
+     const startX = 20, startY = 185;
+     const maxX = 320, maxY = 45;
      
-     // Угол наклона: от -45 (старт) до -15 (полет)
-     const angle = -45 + (progress * 20);
+     // Плавное движение по X
+     const targetX = startX + (maxX - startX) * progress;
+     // Красивая дуга по Y (логарифмическая)
+     const targetY = startY - (startY - maxY) * Math.sin(progress * Math.PI / 2); 
+     
+     // Интерполяция, чтобы не дергалось
+     currentX += (targetX - currentX) * 0.15;
+     currentY += (targetY - currentY) * 0.15;
+     
+     // Угол наклона (от -45 до -15)
+     const angle = -45 + (progress * 30);
      
      // Тряска
-     const shakeX = (Math.random() - 0.5) * 2;
-     const shakeY = (Math.random() - 0.5) * 2;
+     const shakeX = (Math.random() - 0.5) * 1.5;
+     const shakeY = (Math.random() - 0.5) * 1.5;
 
-     $('rocketWrapper').style.transform = `translate(${lastX + shakeX}px, ${lastY + shakeY}px) rotate(${angle}deg)`;
+     $('rocketWrapper').style.transform = `translate(${currentX + shakeX}px, ${currentY + shakeY}px) rotate(${angle}deg)`;
      
-     // Рисуем линию от старта до ракеты
-     $('flightPathLine').setAttribute('d', `M 20 185 L ${lastX} ${lastY}`);
+     // Линия летит ровно за ракетой
+     $('flightPathLine').setAttribute('d', `M 20 185 L ${currentX} ${currentY}`);
      
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
        const winAmount = Math.floor(currentBetAmt * m);
@@ -525,6 +533,35 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    }
  }
 
+ // ФИКС ИСТОРИИ: Загружаем сразу
+ async function loadHistory() {
+   try {
+     const me = await api('/api/me');
+     const rows = (me.history||[]).map(h => {
+       const cls = h.status==='cashed' ? 'positive' : h.status==='crashed' ? 'negative' : '';
+       const m = h.cashout_multiplier || h.crash_point || '';
+       
+       let res = '';
+       if (h.status === 'cashed') {
+           let payoutAmt = h.payout;
+           if (!payoutAmt && h.cashout_multiplier) {
+               payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
+           }
+           res = '+' + fmt(payoutAmt);
+       } else if (h.status === 'crashed') {
+           res = '−' + fmt(h.bet);
+       } else {
+           res = h.status;
+       }
+       
+       return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;
+     }).join('');
+     return rows || '<div class="muted">Пока раундов нет.</div>';
+   } catch(e) {
+     return '<div class="muted">Ошибка загрузки</div>';
+   }
+ }
+
  $('play').addEventListener('click', () => {
    const btnText = $('play').textContent;
    if (lastStatus === 'running' && btnText.includes('ЗАБРАТЬ')) {
@@ -544,29 +581,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      $('panel').innerHTML = '<h3>Как играть</h3><div class="muted">Сделай ставку во время ожидания. Когда раунд начнётся — забери до краша.</div>';
    } 
    else if (tab === 'history') {
-     try {
-       const me = await api('/api/me');
-       const rows = (me.history||[]).map(h => {
-         const cls = h.status==='cashed' ? 'positive' : h.status==='crashed' ? 'negative' : '';
-         const m = h.cashout_multiplier || h.crash_point || '';
-         
-         let res = '';
-         if (h.status === 'cashed') {
-             let payoutAmt = h.payout;
-             if (!payoutAmt && h.cashout_multiplier) {
-                 payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
-             }
-             res = '+' + fmt(payoutAmt);
-         } else if (h.status === 'crashed') {
-             res = '−' + fmt(h.bet);
-         } else {
-             res = h.status;
-         }
-         
-         return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;
-       }).join('');
-       $('panel').innerHTML = '<h3>Последние раунды</h3>' + (rows || '<div class="muted">Пока раундов нет.</div>');
-     } catch(e) { $('panel').innerHTML = '<h3>История</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
+     $('panel').innerHTML = '<h3>Последние раунды</h3><div id="histContent">Загрузка...</div>';
+     $('histContent').innerHTML = await loadHistory();
    } 
    else {
      try {
@@ -585,7 +601,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    }
  });
 
- // Модалки
  const modal = $('depositModal');
  $('depositBtn').onclick = async () => { modal.classList.add('open'); await loadRates(); };
  $('depositClose').onclick = () => modal.classList.remove('open');
@@ -714,7 +729,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    try { const me = await api('/api/me'); balance = me.balance; } catch(e){}
    renderBalance();
    
-   // ЗАГРУЗКА СТАРЫХ КРАШЕЙ
    try {
        const res = await fetch(API_BASE + '/api/recent-crashes');
        const data = await res.json();
@@ -722,7 +736,14 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
            historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' }));
            updateHistoryStrip();
        }
-   } catch(e) { console.error('History error', e); }
+   } catch(e) {}
+
+   // Загружаем историю сразу при старте в скрытую вкладку
+   const defaultHist = await loadHistory();
+   const panel = $('panel');
+   if (panel.innerHTML.includes('Как играть') || panel.innerHTML.includes('Загрузка')) {
+       // Ничего не меняем, если мы на главном экране
+   }
 
    poll();
    fetchLiveFeed();
