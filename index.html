@@ -20,18 +20,30 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
 .stars-bg.active { opacity: 1; }
 .star-dot { position: absolute; background: #fff; border-radius: 50%; opacity: 0.6; }
 @keyframes fly-left { 0% { transform: translateX(0); } 100% { transform: translateX(-150vw); } }
-.flight-line { position: absolute; bottom: 30px; left: 20px; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+.flight-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .flight-line path { fill: none; stroke: #9b7bff; stroke-width: 2; stroke-dasharray: 4 4; filter: drop-shadow(0 0 4px #9b7bff); }
+
+.rocket-wrapper { 
+    position: absolute; 
+    top: 0; left: 0; 
+    width: 40px; height: 40px; 
+    z-index: 3; 
+    transform-origin: center center;
+    transition: transform 0.1s linear;
+    display: flex; align-items: center; justify-content: center;
+}
+.rocket-icon { font-size: 32px; }
+.flame { position: absolute; bottom: 0px; right: 4px; width: 6px; height: 15px; background: orange; border-radius: 50% 50% 20% 20%; box-shadow: 0 0 10px yellow; animation: flicker 0.1s infinite alternate; transform: rotate(-45deg); }
+@keyframes flicker { 0% { transform: rotate(-45deg) scaleY(0.8); opacity: 0.8; } 100% { transform: rotate(-45deg) scaleY(1.2); opacity: 1; } }
+.rocket-wrapper.explode { display: none; }
+
+.explosion { position: absolute; font-size: 60px; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); }
+.explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+
 .mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:42px; font-weight:850; letter-spacing:-2px; text-shadow:0 0 28px #9b7bff55; z-index: 10; text-align: center;}
 .mult.crashed{color:var(--red); text-shadow:0 0 28px #ff718555}.mult.cashed{color:var(--green); text-shadow:0 0 28px #68e0ad55}
 .mult small{display:block; text-align:center; font-size:10px; letter-spacing:2px; color:var(--muted); margin-top:3px; font-weight: normal;}
-.rocket-wrapper { position: absolute; bottom: 25px; left: 20px; z-index: 3; transition: transform 0.1s linear; display: flex; flex-direction: column; align-items: center; }
-.rocket-icon { font-size: 32px; transform: rotate(45deg); filter: drop-shadow(0 0 10px #a88aff); }
-.flame { width: 8px; height: 15px; background: orange; border-radius: 50% 50% 20% 20%; margin-top: -5px; box-shadow: 0 0 10px yellow; animation: flicker 0.1s infinite alternate; margin-left: 10px; }
-@keyframes flicker { 0% { transform: scaleY(0.8); opacity: 0.8; } 100% { transform: scaleY(1.2); opacity: 1; } }
-.rocket-wrapper.explode { display: none; }
-.explosion { position: absolute; font-size: 60px; bottom: 25px; left: 20px; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, 50%) scale(0.5); }
-.explosion.active { opacity: 1; transform: translate(-50%, 50%) scale(1.5); }
 
 .controls{padding-top:14px}.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px}.betrow{display:flex;gap:8px}.betrow input{min-width:0;flex:1;background:#11131a;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font-size:16px;outline:none}.betrow input:focus{border-color:var(--purple)}.betrow input:disabled{opacity:0.5;cursor:not-allowed}.step{width:44px;border-radius:12px;background:var(--panel2);font-weight:700}.play{width:100%;padding:15px;border-radius:13px;margin-top:10px;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:800;box-shadow:0 8px 24px #7655ed35;transition:transform .1s}.play:active{transform:scale(.98)}.play:disabled{opacity:.45;cursor:not-allowed}.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 8px 24px #4adf9f35}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 0;line-height:1.5}.countdown{font-size:12px;color:#c8baff;text-align:center;margin:0 0 10px;letter-spacing:.5px;min-height:16px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.tab{background:var(--panel);border:1px solid var(--line);padding:12px 6px;border-radius:13px;color:#aeb1c0;font-size:12px}.tab.active{color:#d7ccff;border-color:#67529e;background:#282238}.panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-height:90px}.panel h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.history-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.footer{text-align:center;color:#65697a;font-size:10px;margin-top:20px}
@@ -86,7 +98,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
     <div class="rocket-wrapper" id="rocketWrapper">
         <div class="rocket-icon">🚀</div>
-        <div class="flame"></div>
+        <div class="flame" id="rocketFlame"></div>
     </div>
     
     <div class="explosion" id="explosion">💥</div>
@@ -118,7 +130,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  <div class="footer">ORBIT ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
 </div>
 
-<!-- Модалки оставляем без изменений -->
 <div class="modal" id="depositModal">
   <div class="modal-content">
     <button class="modal-close" id="depositClose">×</button>
@@ -197,6 +208,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let isRunning = false;
  let currentBetAmt = 0;
  let hasActiveBet = false;
+ let lastX = 20;
+ let lastY = 185;
 
  // ГЕНЕРАЦИЯ ЗВЕЗД
  const starsBg = $('starsBg');
@@ -245,8 +258,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  function renderBalance(){ $('balance').textContent = fmt(balance); }
 
  function resetArena(){
+   lastX = 20; lastY = 185;
    $('rocketWrapper').className = 'rocket-wrapper';
-   $('rocketWrapper').style.transform = `translate(0px, 0px)`;
+   $('rocketWrapper').style.transform = `translate(${lastX}px, ${lastY}px) rotate(0deg)`;
    $('rocketWrapper').style.opacity = '1';
    $('explosion').classList.remove('active');
    $('flightPathLine').setAttribute('d', 'M 20 185 L 20 185');
@@ -329,6 +343,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    lastStatus = 'crashed';
    
    $('rocketWrapper').classList.add('explode');
+   $('explosion').style.left = lastX + 'px';
+   $('explosion').style.top = lastY + 'px';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
    
@@ -403,25 +419,28 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     // Движение ракеты
-     const t = Math.log2(Math.max(1, m));
-     const x = t * 40; // Скорость по X
-     const y = t * 50; // Скорость по Y
+     // Физика полета (логарифмическая шкала, чтобы не улетала за экран)
+     const progress = Math.min(1, Math.log2(Math.max(1, m)) / 6); // 6 = 64x (макс ширина)
      
-     // Ограничиваем, чтобы не улетала за экран (примерно)
-     const maxX = 300;
-     const maxY = 160;
-     const moveX = Math.min(maxX, x);
-     const moveY = Math.min(maxY, y);
+     // Ограничиваем X и Y чтобы влезало в арену (ширина ~ 400, высота ~ 210)
+     const targetX = 20 + (progress * 300); // От 20 до 320
+     const targetY = 185 - (progress * 140); // От 185 до 45
+
+     // Плавно интерполируем текущие координаты
+     lastX += (targetX - lastX) * 0.2;
+     lastY += (targetY - lastY) * 0.2;
      
-     // Тряска ракеты при полете
+     // Угол наклона: от -45 (старт) до -15 (полет)
+     const angle = -45 + (progress * 20);
+     
+     // Тряска
      const shakeX = (Math.random() - 0.5) * 2;
      const shakeY = (Math.random() - 0.5) * 2;
 
-     $('rocketWrapper').style.transform = `translate(${20 + moveX + shakeX}px, ${-moveY + shakeY}px)`;
+     $('rocketWrapper').style.transform = `translate(${lastX + shakeX}px, ${lastY + shakeY}px) rotate(${angle}deg)`;
      
-     // Рисуем линию от начала (20, 185) до текущей позиции ракеты
-     $('flightPathLine').setAttribute('d', `M 20 185 L ${20 + moveX} ${185 - moveY}`);
+     // Рисуем линию от старта до ракеты
+     $('flightPathLine').setAttribute('d', `M 20 185 L ${lastX} ${lastY}`);
      
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
        const winAmount = Math.floor(currentBetAmt * m);
@@ -531,7 +550,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          const cls = h.status==='cashed' ? 'positive' : h.status==='crashed' ? 'negative' : '';
          const m = h.cashout_multiplier || h.crash_point || '';
          
-         // ТУТ ФИКС БАГА: если payout есть, берем его. Иначе ставку.
          let res = '';
          if (h.status === 'cashed') {
              let payoutAmt = h.payout;
