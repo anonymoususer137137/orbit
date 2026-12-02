@@ -11,7 +11,18 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29213f 0%,var(--bg) 48%);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
 button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;margin:auto;padding:20px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}.brand{font-weight:900;letter-spacing:4px;font-size:21px}.brand span{color:var(--purple)}.avatar{width:38px;height:38px;border-radius:13px;background:#29243a;display:grid;place-items:center;color:#c9baff;font-weight:800}
 .balance{background:linear-gradient(135deg,#252033,#1a1b25 72%);border:1px solid #393149;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 16px 50px #0003}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase}.amount{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0 16px}.coin{color:#bba7ff;font-size:24px;margin-right:7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{padding:12px;border-radius:12px;background:#302a43;color:#d5caff;font-weight:650}.action:disabled{opacity:.6;cursor:not-allowed}.action.secondary{background:#242630;color:#aeb1c0}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-head h2{font-size:17px;margin:0}.tag{font-size:11px;color:#bcaaff;background:#302747;padding:6px 9px;border-radius:20px}
+
+/* Переключатель игр */
+.game-switcher{display:flex; gap:8px; margin-bottom:16px; background:var(--panel); padding:6px; border-radius:16px; border:1px solid var(--line);}
+.game-tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:14px; color:var(--muted); background:transparent; transition:0.3s;}
+.game-tab.active{background:var(--purple2); color:white;}
+
+/* Свайп контейнер */
+.games-container{overflow:hidden; width:100%; position:relative;}
+.games-track{display:flex; width:200%; transition:transform 0.3s ease;}
+.game-screen{width:50%; flex-shrink:0; padding:0 4px;}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 12px}.section-head h2{font-size:17px;margin:0}.tag{font-size:11px;color:#bcaaff;background:#302747;padding:6px 9px;border-radius:20px}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}
 
 .arena{height:210px;border-radius:16px;background-color:#151720;background-image:radial-gradient(ellipse at 50% 100%,#29213e,#151720 68%);position:relative;overflow:hidden;border:1px solid #292b38}
@@ -28,7 +39,6 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
     top: 0; left: 0; 
     z-index: 3; 
     display: flex; align-items: center; justify-content: center;
-    /* Центрируем спрайт по его середине */
     transform-origin: center center;
     transform: translate(-50%, -50%);
 }
@@ -43,6 +53,24 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;m
 .mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:42px; font-weight:850; letter-spacing:-2px; text-shadow:0 0 28px #9b7bff55; z-index: 10; text-align: center;}
 .mult.crashed{color:var(--red); text-shadow:0 0 28px #ff718555}.mult.cashed{color:var(--green); text-shadow:0 0 28px #68e0ad55}
 .mult small{display:block; text-align:center; font-size:10px; letter-spacing:2px; color:var(--muted); margin-top:3px; font-weight: normal;}
+
+/* БОКСЫ */
+.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
+.box-card{background:linear-gradient(180deg, #2b233a 0%, #191b24 100%); border:1px solid #4b3b69; border-radius:16px; padding:15px 10px; text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s;}
+.box-card:active{transform:scale(0.95);}
+.box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(155,123,255,0.2) 0%, transparent 100%); pointer-events:none;}
+.box-img{font-size:40px; margin-bottom:8px; display:inline-block; filter:drop-shadow(0 5px 10px rgba(0,0,0,0.5));}
+.box-reward{font-size:12px; color:var(--green); font-weight:700; margin-bottom:4px;}
+.box-cost{font-size:11px; color:var(--muted); background:#101116; padding:4px 8px; border-radius:8px; display:inline-block;}
+
+/* РУЛЕТКА */
+.roulette-container{width:100%; height:100px; background:#101116; border-radius:16px; border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:16px;}
+.roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center;}
+.roulette-item{width:80px; height:80px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid #2b2e3a; font-weight:800; font-size:14px; color:var(--text);}
+.roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--purple); transform:translateX(-50%); z-index:10; box-shadow:0 0 10px var(--purple);}
+.roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:6px solid transparent; border-right:6px solid transparent;}
+.roulette-pointer::before{top:-2px; border-top:8px solid var(--purple);}
+.roulette-pointer::after{bottom:-2px; border-bottom:8px solid var(--purple);}
 
 .controls{padding-top:14px}.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px}.betrow{display:flex;gap:8px}.betrow input{min-width:0;flex:1;background:#11131a;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font-size:16px;outline:none}.betrow input:focus{border-color:var(--purple)}.betrow input:disabled{opacity:0.5;cursor:not-allowed}.step{width:44px;border-radius:12px;background:var(--panel2);font-weight:700}.play{width:100%;padding:15px;border-radius:13px;margin-top:10px;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:800;box-shadow:0 8px 24px #7655ed35;transition:transform .1s}.play:active{transform:scale(.98)}.play:disabled{opacity:.45;cursor:not-allowed}.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 8px 24px #4adf9f35}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 0;line-height:1.5}.countdown{font-size:12px;color:#c8baff;text-align:center;margin:0 0 10px;letter-spacing:.5px;min-height:16px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.tab{background:var(--panel);border:1px solid var(--line);padding:12px 6px;border-radius:13px;color:#aeb1c0;font-size:12px}.tab.active{color:#d7ccff;border-color:#67529e;background:#282238}.panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-height:90px}.panel h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.history-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.footer{text-align:center;color:#65697a;font-size:10px;margin-top:20px}
@@ -84,51 +112,106 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
   <div class="amount"><span class="coin">◈</span><span id="balance">1 000</span> <span style="font-size:13px;color:#aaa">ORBIT</span></div>
   <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
  </section>
- <div class="section-head"><h2>Ракетка</h2><span class="tag">DEMO GAME</span></div>
- <section class="game">
-  <div class="history-strip" id="historyStrip"></div>
-  
-  <div class="arena" id="arena">
-    <div class="stars-bg" id="starsBg"></div>
-    
-    <svg class="flight-line" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
-        <path id="flightPathLine" d="M 20 185 L 20 185"/>
-    </svg>
 
-    <div class="rocket-wrapper" id="rocketWrapper">
-        <div class="rocket-icon">🚀</div>
-        <div class="flame" id="rocketFlame"></div>
-    </div>
-    
-    <div class="explosion" id="explosion">💥</div>
-    
-    <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
-  </div>
-  
-  <div class="controls">
-   <div class="countdown" id="countdown"></div>
-   <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ◈</span></div>
-   <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
-   
-   <div class="labelrow" style="margin-top:13px">
-     <span style="display:flex;align-items:center">АВТОВЫВОД
-       <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
-     </span>
-     <span>КОЭФФИЦИЕНТ</span>
-   </div>
-   <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
-   
-   <button class="play" id="play">ПОСТАВИТЬ СТАВКУ</button>
-  </div>
- </section>
+ <!-- ПЕРЕКЛЮЧАТЕЛЬ ИГР -->
+ <div class="game-switcher">
+     <button class="game-tab active" id="tab-rocket">Ракетка</button>
+     <button class="game-tab" id="tab-boxes">Боксы</button>
+ </div>
+
+ <!-- КОНТЕЙНЕР ДЛЯ СВАЙПА -->
+ <div class="games-container">
+     <div class="games-track" id="gamesTrack">
+         
+         <!-- ИГРА 1: РАКЕТКА -->
+         <div class="game-screen">
+             <div class="section-head"><h2>Космос</h2><span class="tag">DEMO GAME</span></div>
+             <section class="game">
+              <div class="history-strip" id="historyStrip"></div>
+              
+              <div class="arena" id="arena">
+                <div class="stars-bg" id="starsBg"></div>
+                <svg class="flight-line" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
+                    <path id="flightPathLine" d="M 30 190"/>
+                </svg>
+                <div class="rocket-wrapper" id="rocketWrapper">
+                    <div class="rocket-icon">🚀</div>
+                    <div class="flame" id="rocketFlame"></div>
+                </div>
+                <div class="explosion" id="explosion">💥</div>
+                <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
+              </div>
+              
+              <div class="controls">
+               <div class="countdown" id="countdown"></div>
+               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ◈</span></div>
+               <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
+               
+               <div class="labelrow" style="margin-top:13px">
+                 <span style="display:flex;align-items:center">АВТОВЫВОД
+                   <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
+                 </span>
+                 <span>КОЭФФИЦИЕНТ</span>
+               </div>
+               <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
+               
+               <button class="play" id="play">ПОСТАВИТЬ СТАВКУ</button>
+              </div>
+             </section>
+         </div>
+
+         <!-- ИГРА 2: БОКСЫ -->
+         <div class="game-screen">
+             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
+             <section class="game" style="min-height:310px;">
+                 <div class="boxes-grid" id="boxesGrid">
+                     <!-- Заполняется через JS -->
+                 </div>
+             </section>
+         </div>
+
+     </div>
+ </div>
  
  <div class="live-feed" id="liveFeed"></div>
  
  <nav class="tabs"><button class="tab active" data-tab="game">Игра</button><button class="tab" data-tab="history">История</button><button class="tab" data-tab="profile">Профиль</button></nav>
- <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Сделай ставку, дождись запуска и забери выигрыш до падения ракеты.</div></section>
+ <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div></section>
  <div class="footer">ORBIT ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
 </div>
 
+<!-- МОДАЛКА РУЛЕТКИ -->
+<div class="modal" id="rouletteModal">
+    <div class="modal-content" style="text-align:center; padding-top:30px;">
+        <h2 id="rouletteTitle">Открытие бокса</h2>
+        <div class="roulette-container" style="margin-top:20px;">
+            <div class="roulette-pointer"></div>
+            <div class="roulette-track" id="rouletteTrack"></div>
+        </div>
+        <h1 id="rouletteResult" style="font-size:36px; margin:0 0 10px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 ◈</h1>
+        <button class="dep-btn" id="spinBtn" style="margin-top:10px;">Открыть за <span id="spinCost">100</span> ◈</button>
+        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:10px; background:var(--panel2); display:none;">Забрать</button>
+    </div>
+</div>
+
+<!-- МОДАЛКА ШАНСОВ -->
+<div class="modal" id="chancesModal">
+  <div class="modal-content">
+    <button class="modal-close" id="chancesClose">×</button>
+    <h2>Шансы выпадения</h2>
+    <div class="modal-sub">Информация о призах</div>
+    <div class="dep-tabs" id="chancesTabs">
+        <button class="dep-tab active" data-cbox="1">Бокс 1</button>
+        <button class="dep-tab" data-cbox="2">Бокс 2</button>
+        <button class="dep-tab" data-cbox="3">Бокс 3</button>
+    </div>
+    <div id="chancesList" style="display:flex; flex-direction:column; gap:8px;">
+        <!-- Заполняется через JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Модалки пополнения и вывода (без изменений) -->
 <div class="modal" id="depositModal">
   <div class="modal-content">
     <button class="modal-close" id="depositClose">×</button>
@@ -210,16 +293,16 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let cachedHistoryHTML = '';
  let explosionEndTime = 0;
  
- // Последние координаты для взрыва
  let lastPtX = 30;
- let lastPtY = 180;
+ let lastPtY = 190;
 
- // Константы для кривой Безье (относительные координаты)
- // Старт: левый низ, Конец: правый верх.
  const P0 = { x: 30, y: 190 };
  const P1 = { x: 150, y: 190 };
  const P2 = { x: 200, y: 30 };
  const P3 = { x: 370, y: 30 };
+
+ // Данные боксов для UI
+ let boxesData = [];
 
  const starsBg = $('starsBg');
  for(let i=0; i<30; i++) {
@@ -266,7 +349,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
  function renderBalance(){ $('balance').textContent = fmt(balance); }
 
- // Функция для расчета точки на кривой Безье (t от 0 до 1)
  function getBezierPoint(t) {
      const mt = 1 - t;
      const x = mt*mt*mt*P0.x + 3*mt*mt*t*P1.x + 3*mt*t*t*P2.x + t*t*t*P3.x;
@@ -274,14 +356,11 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      return { x, y };
  }
 
- // Функция для расчета угла наклона (касательной) в точке t
  function getBezierAngle(t) {
      const mt = 1 - t;
      const dx = 3*mt*mt*(P1.x - P0.x) + 6*mt*t*(P2.x - P1.x) + 3*t*t*(P3.x - P2.x);
      const dy = 3*mt*mt*(P1.y - P0.y) + 6*mt*t*(P2.y - P1.y) + 3*t*t*(P3.y - P2.y);
-     // atan2 возвращает радианы, переводим в градусы
      let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-     // Корректировка для эмодзи 🚀 (он изначально смотрит вправо-вверх)
      return angle + 45; 
  }
 
@@ -291,7 +370,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    lastPtY = startPt.y;
    
    $('rocketWrapper').className = 'rocket-wrapper';
-   // Центрируем через translate(-50%, -50%) и ставим в начальную точку
    $('rocketWrapper').style.left = startPt.x + 'px';
    $('rocketWrapper').style.top = startPt.y + 'px';
    $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${getBezierAngle(0)}deg)`;
@@ -379,10 +457,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    if (lastStatus === 'crashed') return;
    isRunning = false;
    lastStatus = 'crashed';
-   explosionEndTime = Date.now() + 2500; // Держим взрыв на экране 2.5 сек
+   explosionEndTime = Date.now() + 2500;
    
    $('rocketWrapper').classList.add('explode');
-   
    $('explosion').style.left = x + 'px';
    $('explosion').style.top = y + 'px';
    $('explosion').classList.add('active');
@@ -459,25 +536,19 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     // t от 0 до 1 (зависит от множителя, макс t=1 при m=32)
      const t = Math.min(1, Math.log2(Math.max(1, m)) / 5);
-     
      const pt = getBezierPoint(t);
      lastPtX = pt.x;
      lastPtY = pt.y;
      
      const angle = getBezierAngle(t);
-     
-     // Легкая тряска
      const shakeX = (Math.random() - 0.5) * 1.5;
      const shakeY = (Math.random() - 0.5) * 1.5;
 
-     // Центрируем ракету и поворачиваем по касательной
      $('rocketWrapper').style.left = (pt.x + shakeX) + 'px';
      $('rocketWrapper').style.top = (pt.y + shakeY) + 'px';
      $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
      
-     // Рисуем след ровно до текущей точки
      let d = `M ${P0.x} ${P0.y} `;
      const steps = 50;
      for (let i = 1; i <= steps; i++) {
@@ -498,6 +569,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  async function loadHistory() {
    try {
      const me = await api('/api/me');
+     // История ракетки
      const rows = (me.history||[]).map(h => {
        const isWin = h.status === 'cashed';
        const isLoss = h.status === 'lost' || h.status === 'crashed';
@@ -516,10 +588,24 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
        } else {
            res = h.status;
        }
-       
        return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;
      }).join('');
-     cachedHistoryHTML = rows || '<div class="muted">Пока раундов нет.</div>';
+
+     // История боксов
+     const boxRows = (me.boxes||[]).map(b => {
+         if (b.reward > 0) {
+             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ◈</b></div>`;
+         } else {
+             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ◈</b></div>`;
+         }
+     }).join('');
+
+     cachedHistoryHTML = `
+        <h3 style="font-size:13px;margin-bottom:8px;color:#aaa;">Ракетка</h3>
+        ${rows || '<div class="muted">Нет ставок</div>'}
+        <h3 style="font-size:13px;margin:16px 0 8px;color:#aaa;">Боксы</h3>
+        ${boxRows || '<div class="muted">Нет открытий</div>'}
+     `;
      return cachedHistoryHTML;
    } catch(e) {
      return '<div class="muted">Ошибка загрузки</div>';
@@ -613,6 +699,170 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  $('plus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)+10); };
  $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)-10); };
 
+ // --- ЛОГИКА БОКСОВ ---
+ function renderBoxes() {
+     $('boxesGrid').innerHTML = boxesData.map(b => `
+        <div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">
+            <div class="box-img">📦</div>
+            <div class="box-reward">До ${fmt(b.max_reward)} ◈</div>
+            <div class="box-cost">${fmt(b.cost)} ◈</div>
+        </div>
+     `).join('');
+ }
+
+ let spinning = false;
+ let currentBoxId = 1;
+ let currentBoxCost = 100;
+
+ window.openRoulette = (boxId, cost) => {
+     if (spinning) return;
+     if (balance < cost) {
+         alert('Недостаточно средств!');
+         return;
+     }
+     currentBoxId = boxId;
+     currentBoxCost = cost;
+     
+     $('rouletteTitle').textContent = 'Открытие бокса';
+     $('rouletteResult').style.opacity = '0';
+     $('spinCost').textContent = fmt(cost);
+     
+     $('spinBtn').style.display = 'block';
+     $('spinBtn').disabled = false;
+     $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' ◈';
+     
+     $('closeRouletteBtn').style.display = 'none';
+     $('rouletteTrack').style.transition = 'none';
+     $('rouletteTrack').style.transform = 'translateX(0px)';
+     $('rouletteTrack').innerHTML = '';
+     
+     $('rouletteModal').classList.add('open');
+ };
+
+ $('closeRouletteBtn').onclick = () => {
+     $('rouletteModal').classList.remove('open');
+ };
+
+ $('spinBtn').onclick = async () => {
+     if (spinning) return;
+     spinning = true;
+     $('spinBtn').disabled = true;
+     $('spinBtn').textContent = 'Крутим...';
+     
+     try {
+         const res = await api('/api/boxes/spin', { method: 'POST', body: JSON.stringify({ box_id: currentBoxId }) });
+         balance = res.balance;
+         renderBalance();
+         const winAmount = res.reward;
+         
+         // Генерируем ленту (50 элементов)
+         const itemsCount = 50;
+         const winIndex = 45; // Выигрыш на 45 позиции
+         
+         let html = '';
+         // Заполняем случайными призами из пула (или фейковыми)
+         // Чтобы было красиво, суем туда разные суммы
+         const pool = [0, 50, 100, 150, 500, 1000];
+         
+         for (let i = 0; i < itemsCount; i++) {
+             if (i === winIndex) {
+                 html += `<div class="roulette-item" style="color:var(--green);">${winAmount} ◈</div>`;
+             } else {
+                 // Случайный приз для фона
+                 const fake = pool[Math.floor(Math.random() * pool.length)];
+                 html += `<div class="roulette-item">${fake} ◈</div>`;
+             }
+         }
+         
+         $('rouletteTrack').innerHTML = html;
+         
+         // Ждем немного, чтобы DOM обновился
+         setTimeout(() => {
+             const itemWidth = 80;
+             const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
+             const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20); // Небольшой рандом чтоб не в центр пиксель в пиксель
+             
+             $('rouletteTrack').style.transition = 'transform 3.5s cubic-bezier(0.15, 0.85, 0.15, 1)';
+             $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
+             
+             // Через 3.5 секунды показываем результат
+             setTimeout(() => {
+                 spinning = false;
+                 $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} ◈` : `Пусто`;
+                 $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
+                 $('rouletteResult').style.opacity = '1';
+                 
+                 $('spinBtn').style.display = 'none';
+                 $('closeRouletteBtn').style.display = 'block';
+                 loadHistory();
+             }, 3600);
+             
+         }, 50);
+         
+     } catch(e) {
+         alert('Ошибка: ' + e.message);
+         spinning = false;
+         $('spinBtn').disabled = false;
+         $('spinBtn').textContent = 'Открыть за ' + fmt(currentBoxCost) + ' ◈';
+     }
+ };
+
+ // ШАНСЫ
+ let chancesData = null;
+ $('showChancesBtn').onclick = async () => {
+     if (!chancesData) {
+         try {
+             // Запрашиваем инфу
+             const res = await fetch(API_BASE + '/api/boxes/info');
+             const info = await res.json();
+             // Для отображения шансов мы можем дернуть бэк или захардкодить (т.к. шансы статичны)
+             // Но лучше пусть бэк отдает
+         } catch(e){}
+     }
+     $('chancesModal').classList.add('open');
+     updateChancesUI(1);
+ };
+ $('chancesClose').onclick = () => $('chancesModal').classList.remove('open');
+
+ function updateChancesUI(boxId) {
+     const chancesMap = {
+         1: [
+             {r: 0, c: '25%'}, {r: 50, c: '30%'}, {r: 100, c: '25%'}, {r: 150, c: '15%'}, {r: 500, c: '4%'}, {r: 1000, c: '1%'}
+         ],
+         2: [
+             {r: 0, c: '30%'}, {r: 200, c: '30%'}, {r: 500, c: '25%'}, {r: 800, c: '10%'}, {r: 2500, c: '4%'}, {r: 10000, c: '1%'}
+         ],
+         3: [
+             {r: 0, c: '40%'}, {r: 500, c: '25%'}, {r: 2000, c: '20%'}, {r: 5000, c: '10%'}, {r: 10000, c: '4%'}, {r: 50000, c: '1%'}
+         ]
+     };
+     
+     $('chancesList').innerHTML = chancesMap[boxId].map(item => `
+         <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--panel2); border-radius:8px;">
+             <span>${item.r} ◈</span>
+             <b style="color:var(--purple);">${item.c}</b>
+         </div>
+     `).join('');
+ }
+ document.querySelectorAll('[data-cbox]').forEach(b => b.onclick = () => {
+     document.querySelectorAll('[data-cbox]').forEach(x => x.classList.toggle('active', x === b));
+     updateChancesUI(Number(b.dataset.cbox));
+ });
+
+
+ // СВАЙП МЕЖДУ ИГРАМИ
+ $('tab-rocket').onclick = () => {
+     $('tab-rocket').classList.add('active');
+     $('tab-boxes').classList.remove('active');
+     $('gamesTrack').style.transform = 'translateX(0%)';
+ };
+ $('tab-boxes').onclick = () => {
+     $('tab-boxes').classList.add('active');
+     $('tab-rocket').classList.remove('active');
+     $('gamesTrack').style.transform = 'translateX(-50%)';
+ };
+
+
  document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
    const tab = b.dataset.tab;
@@ -622,9 +872,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    } 
    else if (tab === 'history') {
      if (cachedHistoryHTML) {
-         $('panel').innerHTML = '<h3>Последние раунды</h3>' + cachedHistoryHTML;
+         $('panel').innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
      } else {
-         $('panel').innerHTML = '<h3>Последние раунды</h3><div id="histContent">Загрузка...</div>';
+         $('panel').innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>';
          $('histContent').innerHTML = await loadHistory();
      }
    } 
@@ -770,6 +1020,15 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      $('avatar').textContent = (u.first_name || 'O').slice(0,1).toUpperCase();
    }
    await loadRates();
+   
+   // Загружаем инфу о боксах
+   try {
+       const res = await fetch(API_BASE + '/api/boxes/info');
+       const data = await res.json();
+       boxesData = data.boxes;
+       renderBoxes();
+   } catch(e) { console.error('Boxes info error', e); }
+
    try { const me = await api('/api/me'); balance = me.balance; } catch(e){}
    renderBalance();
    
