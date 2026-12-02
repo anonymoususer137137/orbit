@@ -260,7 +260,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    currentX = 20;
    currentY = 185;
    $('rocketWrapper').className = 'rocket-wrapper';
-   $('rocketWrapper').style.transform = `translate(${currentX}px, ${currentY}px) rotate(-45deg)`;
+   // Центрируем ракету (отнимаем половину ширины/высоты 40px/2 = 20px)
+   $('rocketWrapper').style.transform = `translate(${currentX - 20}px, ${currentY - 20}px) rotate(-45deg)`;
    $('rocketWrapper').style.opacity = '1';
    $('explosion').classList.remove('active');
    $('flightPathLine').setAttribute('d', 'M 20 185 L 20 185');
@@ -345,11 +346,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    if (lastStatus === 'crashed') return;
    isRunning = false;
    lastStatus = 'crashed';
-   explosionEndTime = Date.now() + 2500; // Держим взрыв на экране 2.5 сек
+   explosionEndTime = Date.now() + 2500;
    
    $('rocketWrapper').classList.add('explode');
-   $('explosion').style.left = (x + 20) + 'px'; // Центрируем взрыв по ракете
-   $('explosion').style.top = (y + 20) + 'px';
+   
+   // Взрыв центрируется точно по центру ракеты
+   $('explosion').style.left = x + 'px'; 
+   $('explosion').style.top = y + 'px';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
    
@@ -424,7 +427,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
      $('mult').firstChild.textContent = m.toFixed(2) + 'x';
      
-     // Идеальная дуга
      const progress = Math.min(1, Math.log2(Math.max(1, m)) / 5.64); 
      
      const startX = 20, startY = 185;
@@ -441,9 +443,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const shakeX = (Math.random() - 0.5) * 1.5;
      const shakeY = (Math.random() - 0.5) * 1.5;
 
-     $('rocketWrapper').style.transform = `translate(${currentX + shakeX}px, ${currentY + shakeY}px) rotate(${angle}deg)`;
+     // ВАЖНО: Отнимаем 20px (половину размера ракеты 40x40), чтобы отцентрировать её
+     $('rocketWrapper').style.transform = `translate(${currentX + shakeX - 20}px, ${currentY + shakeY - 20}px) rotate(${angle}deg)`;
      
-     // Рисуем след строго за ракетой
      let d = `M 20 185 `;
      const steps = 30;
      for (let i = 1; i <= steps; i++) {
