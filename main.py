@@ -49,7 +49,6 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False,
 def db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
-# ФУНКЦИЯ ОТПРАВКИ С ЛОГАМИ ОШИБОК
 def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
     if not ids:
@@ -447,7 +446,6 @@ def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=No
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.amount_orbit, user["id"]))
         wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status) VALUES (%s,%s,%s,%s,%s,'pending') RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address)).fetchone()["id"]
     
-    # ОТПРАВЛЯЕМ УВЕДОМЛЕНИЕ
     send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
     
     return {"withdrawal_id": wid, "status": "pending"}
@@ -519,7 +517,73 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
         user_id = msg["from"]["id"]
         
         if text.startswith("/start"):
-            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
+            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/check — диагностика\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
+            
+        elif text == "/check":
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+            
+            msg_parts = ["⚙️ <b>ДИАГНОСТИКА СИСТЕМЫ</b>\n"]
+            
+            # 1. ADMIN_ID
+            if ADMIN_ID == 0 and not ADMIN_IDS:
+                msg_parts.append("❌ <b>ADMIN_ID:</b> Не задан (уведомления не придут).")
+            else:
+                msg_parts.append(f"✅ <b>ADMIN_ID:</b> Настроен ({user_id}).")
+
+            # 2. DB
+            try:
+                with db() as conn:
+                    conn.execute("SELECT 1")
+                msg_parts.append("✅ <b>База данных:</b> Подключена.")
+            except Exception as e:
+                msg_parts.append(f"❌ <b>База данных:</b> Ошибка! ({e})")
+
+            # 3. Webhook
+            try:
+                r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=5).json()
+                if r.get("ok"):
+                    url = r["result"].get("url")
+                    if url:
+                        msg_parts.append(f"✅ <b>Webhook:</b> Установлен.")
+                    else:
+                        msg_parts.append("❌ <b>Webhook:</b> Не установлен!")
+                    if r["result"].get("last_error_message"):
+                        msg_parts.append(f"⚠️ <b>Ошибка Webhook:</b> <code>{r['result']['last_error_message']}</code>")
+            except:
+                msg_parts.append("⚠️ <b>Webhook:</b> Ошибка проверки.")
+
+            # 4. CryptoPay
+            if not CRYPTOPAY_TOKEN:
+                msg_parts.append("⚠️ <b>CryptoPay:</b> Токен не задан.")
+            else:
+                msg_parts.append("✅ <b>CryptoPay:</b> Токен задан.")
+
+            # 5. Test Notification
+            msg_parts.append("\n🔔 <b>Тест уведомления:</b>")
+            try:
+                test_msg = "🔔 Это тестовое уведомление от бота SOLANA.\nЕсли ты видишь его, значит уведомления о выводе будут приходить сюда!"
+                res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
+                                    json={"chat_id": ADMIN_ID or user_id, "text": test_msg, "parse_mode": "HTML"}, timeout=5)
+                if res.ok:
+                    msg_parts.append("✅ Тестовое уведомление отправлено (проверь чат выше).")
+                else:
+                    msg_parts.append(f"❌ Ошибка отправки: {res.text}")
+            except Exception as e:
+                msg_parts.append(f"❌ Ошибка отправки: {e}")
+
+            # 6. Pending withdrawals
+            try:
+                with db() as conn:
+                    pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
+                msg_parts.append(f"\n⏳ <b>Заявок на вывод в ожидании:</b> {pending}")
+            except:
+                pass
+
+            send_user_msg(chat_id, "\n".join(msg_parts))
+            return {"ok": True}
+
         elif text.startswith("/add ") or text.startswith("/set "):
             if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
                 send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
