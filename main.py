@@ -1,1489 +1,774 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0a0506">
-<title>SOLANA — Arcade</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{
-    --bg:#0a0506;
-    --panel:#14090b;
-    --panel2:#1f0d12;
-    --line:#3a1215;
-    --muted:#a6887c;
-    --text:#fdf0d5;
-    --gold:#d4af37;
-    --gold-light:#f5d77b;
-    --gold-dark:#8a5a19;
-    --burgundy:#4a1010;
-    --green:#68e0ad;
-    --red:#ff7185;
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:clamp(13px, 3vw, 15px) Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
-button{font:inherit;border:0;cursor:pointer;color:inherit}
-
-.app{max-width:520px;margin:auto;padding:clamp(12px, 4vw, 20px);position:relative;z-index:1}
-
-/* Водяной знак на фоне */
-.app::before {
-    content: "";
-    position: fixed;
-    top: 50%; left: 50%;
-    width: clamp(300px, 80vw, 600px); 
-    height: clamp(300px, 80vw, 600px);
-    transform: translate(-50%, -50%);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.03' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    pointer-events: none;
-    z-index: -1;
-}
-
-.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
-.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); display:flex; align-items:center; gap:clamp(4px, 1vw, 6px); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
-.brand span{color:var(--text)}
-.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:clamp(8px, 2vw, 13px);background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 14px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
-
-.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--gold-dark);border-radius:clamp(14px, 4vw, 22px);padding:clamp(12px, 3vw, 20px);margin-bottom:clamp(12px, 3vw, 16px);box-shadow:0 8px 24px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05); position: relative; overflow: hidden;}
-.balance::after { content: "⚜"; position: absolute; right: -5px; bottom: -15px; font-size: clamp(60px, 20vw, 100px); color: rgba(212,175,55,0.05); pointer-events: none; z-index: 0;}
-.balance > * { position: relative; z-index: 1; }
-.eyebrow{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
-.amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
-.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; }
-.coin{color:var(--gold);font-size:clamp(18px, 5vw, 24px); display:flex; align-items:center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
-.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
-.action:hover { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
-.action:active{transform: scale(0.98);}
-.action:disabled{opacity:.6;cursor:not-allowed}
-.action.secondary{background:var(--panel);color:var(--muted);border-color:var(--line)}
-
-/* Переключатель игр */
-.game-switcher{display:flex; gap:clamp(4px, 1.5vw, 8px); margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); padding:clamp(3px, 1vw, 6px); border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
-.game-tab{flex:1; padding:clamp(6px, 2vw, 10px); border-radius:clamp(6px, 2vw, 10px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--muted); background:transparent; transition:0.3s; border: 1px solid transparent; white-space:nowrap;}
-.game-tab.active{background:var(--gold-dark); color:var(--text); border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.3);}
-
-/* Свайп контейнер */
-.games-container{overflow:hidden; width:100%; position:relative;}
-.games-track{display:flex; width:300%; transition:transform 0.3s ease;}
-.game-screen{width:33.333%; flex-shrink:0; padding:0 4px;}
-
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px clamp(8px, 2vw, 12px)}
-.section-head h2{font-size:clamp(14px, 4vw, 17px);margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
-.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:rgba(212,175,55,0.1);padding:clamp(3px, 1vw, 6px) clamp(6px, 2vw, 9px);border-radius:10px;border:1px solid var(--gold-dark)}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(8px, 2.5vw, 14px); box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
-
-/* Арена с ракеткой */
-.arena{height:clamp(150px, 45vw, 210px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(212,175,55,0.05);}
-.stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
-.stars-bg.active { opacity: 1; }
-.star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; box-shadow: 0 0 4px var(--gold); }
-@keyframes fly-left { 0% { transform: translateX(0); } 100% { transform: translateX(-150vw); } }
-
-/* ЕДИНЫЙ SVG ДЛЯ ЛИНИИ И РАКЕТЫ */
-.flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible;}
-.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.8; }
-
-.explosion { position: absolute; font-size: clamp(40px, 10vw, 60px); opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
-.explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8));}
-
-.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:clamp(28px, 9vw, 42px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
-.mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
-.mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
-.mult small{display:block; text-align:center; font-size:clamp(8px, 2.5vw, 10px); letter-spacing:1px; color:var(--muted); margin-top:2px; font-weight: normal;}
-
-/* БОКСЫ SOLANA STYLE */
-.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(6px, 2vw, 10px); align-items:end;}
-.box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:clamp(10px, 3vw, 16px); padding:clamp(10px, 3vw, 15px) clamp(4px, 1.5vw, 10px); text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; display:flex; flex-direction:column; justify-content:flex-end; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
-.box-card:hover { box-shadow: inset 0 0 20px rgba(212,175,55,0.1), 0 0 10px rgba(212,175,55,0.1); border-color: var(--gold-dark); }
-.box-card:active{transform:scale(0.95);}
-.box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(212,175,55,0.05) 0%, transparent 100%); pointer-events:none;}
-
-.box-svg { width: 100%; max-width: clamp(50px, 15vw, 80px); margin: 0 auto clamp(6px, 2vw, 10px); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.8)); transition: transform 0.2s; }
-.box-common { transform: scale(1); }
-.box-rare { transform: scale(1.15); border-color: var(--gold-dark); background:linear-gradient(180deg, #3a1215 0%, #14090b 100%); }
-.box-epic { transform: scale(1.3); border-color: var(--gold); background:linear-gradient(180deg, #4a1010 0%, #14090b 100%); box-shadow: 0 0 15px rgba(212,175,55,0.15); }
-.box-reward{font-size:clamp(10px, 3vw, 12px); color:var(--gold-light); font-weight:700; margin-bottom:2px;}
-.box-cost{font-size:clamp(9px, 2.5vw, 11px); color:var(--text); background:#050203; padding:clamp(3px, 1vw, 4px) clamp(6px, 2vw, 8px); border-radius:6px; display:flex; align-items:center; justify-content:center; gap:2px; border:1px solid var(--line);}
-
-/* ИГРА МИНЫ */
-.mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.5vw, 8px); margin: 0 auto; width: 100%; max-width: 320px; }
-.mines-cell { 
-    aspect-ratio: 1; 
-    background: radial-gradient(circle at 30% 30%, #4a2c11 0%, #2b1608 100%); 
-    border-radius: 8px; 
-    box-shadow: inset 0 -4px 0 #1a0d05, 0 4px 6px rgba(0,0,0,0.4); 
-    cursor: pointer; 
-    position: relative; 
-    overflow: hidden; 
-    transition: transform 0.1s;
-    border: 1px solid #5a3410;
-}
-.mines-cell:active { transform: scale(0.95); }
-.mines-cell::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(#6b4018 1px, transparent 1px); background-size: 6px 6px; opacity: 0.3; pointer-events: none; }
-.mines-cell.revealed { background: #0a0506; box-shadow: inset 0 4px 8px rgba(0,0,0,0.8); border-color: #1f0d12; cursor: default; }
-.mines-cell.revealed::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40%; height: 40%; background: radial-gradient(circle, #d4af37 0%, #8a5a19 100%); border-radius: 50%; box-shadow: 0 0 10px #d4af37; }
-.mines-cell.mine { background: #ff7185; animation: shake 0.4s; box-shadow: 0 0 20px #ff7185; }
-.mines-cell.mine::after { content: "💥"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; }
-
-/* РУЛЕТКА */
-.roulette-container{width:100%; height:clamp(80px, 25vw, 100px); background:#050203; border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:10px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8);}
-.roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center;}
-.roulette-item{width:clamp(60px, 18vw, 80px); height:clamp(60px, 18vw, 80px); flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid var(--line); font-weight:800; font-size:clamp(12px, 3.5vw, 14px); color:var(--text);}
-.roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--gold); transform:translateX(-50%); z-index:10; box-shadow:0 0 10px var(--gold);}
-.roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:5px solid transparent; border-right:5px solid transparent;}
-.roulette-pointer::before{top:-2px; border-top:6px solid var(--gold);}
-.roulette-pointer::after{bottom:-2px; border-bottom:6px solid var(--gold);}
-
-.controls{padding-top:clamp(8px, 2.5vw, 14px)}
-.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:clamp(10px, 3vw, 12px);margin-bottom:clamp(4px, 1.5vw, 8px)}
-.betrow{display:flex;gap:clamp(4px, 1.5vw, 8px)}
-.betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:clamp(8px, 2vw, 12px);color:var(--text);padding:clamp(8px, 2.5vw, 13px);font-size:clamp(14px, 4vw, 16px);outline:none;transition: 0.2s;}
-.betrow input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
-.betrow input:disabled{opacity:0.5;cursor:not-allowed}
-.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
-.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-shadow: 0 1px 0 rgba(255,255,255,0.2);}
-.play:hover { box-shadow:0 6px 25px rgba(212,175,55,0.4); }
-.play:active{transform:scale(.98)}
-.play:disabled{opacity:.45;cursor:not-allowed; box-shadow: none;}
-.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 6px 20px rgba(104,224,173,0.3)}
-.hint{text-align:center;color:var(--muted);font-size:clamp(9px, 2.5vw, 11px);margin:8px 0 0;line-height:1.4}
-.countdown{font-size:clamp(10px, 3vw, 12px);color:var(--gold-light);text-align:center;margin:0 0 clamp(6px, 2vw, 10px);letter-spacing:.5px;min-height:14px}
-
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px, 1.5vw, 8px);margin-top:clamp(12px, 3vw, 18px)}
-.tab{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2.5vw, 12px) clamp(2px, 1vw, 6px);border-radius:clamp(8px, 2.5vw, 13px);color:var(--muted);font-size:clamp(11px, 3vw, 13px);transition: 0.2s;}
-.tab.active{color:var(--gold);border-color:var(--gold-dark);background:rgba(212,175,55,0.1); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
-.panel{margin-top:clamp(10px, 2.5vw, 12px);background:var(--panel);border:1px solid var(--line);border-radius:clamp(10px, 3vw, 17px);padding:clamp(10px, 3vw, 15px);min-height:80px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
-.panel h3{font-size:clamp(12px, 3.5vw, 14px);margin:0 0 6px;color:var(--gold)}
-.muted{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);line-height:1.4}
-.history-item{display:flex;justify-content:space-between;padding:clamp(4px, 1.5vw, 9px) 0;border-bottom:1px solid var(--line);font-size:clamp(10px, 3vw, 12px)}
-.history-item:last-child{border:0}
-.positive{color:var(--green)}
-.negative{color:var(--red)}
-.footer{text-align:center;color:var(--muted);font-size:clamp(8px, 2vw, 10px);margin-top:16px}
-
-.history-strip{display:flex;gap:clamp(3px, 1vw, 6px);overflow-x:auto;padding:4px 0;margin-bottom:8px;white-space:nowrap;scrollbar-width:none}
-.history-strip::-webkit-scrollbar{display:none}
-.history-badge{padding:clamp(2px, 0.5vw, 4px) clamp(4px, 1.5vw, 8px);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);font-weight:700;background:rgba(255,113,133,0.1);color:var(--red);border:1px solid rgba(255,113,133,0.3)}
-.history-badge.high{background:rgba(255,113,133,0.15);border-color:var(--red)}
-.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
-.history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3)}
-
-.live-feed{display:flex;flex-direction:column;gap:clamp(2px, 1vw, 4px);margin:10px 0 0;max-height:clamp(140px, 40vw, 180px);overflow-y:auto;padding-right:4px}
-.live-feed::-webkit-scrollbar{width:3px}
-.live-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.feed-item{display:flex;justify-content:space-between;align-items:center;padding:clamp(4px, 1.5vw, 6px) clamp(6px, 2vw, 10px);background:var(--panel2);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);transition: background 0.3s, color 0.3s;border-left:2px solid transparent;}
-.feed-item.win{border-left-color:var(--green);background:rgba(104,224,173,0.05);color:var(--green)}
-.feed-item.loss{border-left-color:var(--red);background:rgba(255,113,133,0.05);color:var(--red)}
-.feed-item.flying{border-left-color:var(--gold);color:var(--gold)}
-.feed-user{font-weight:600;max-width:clamp(60px, 20vw, 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.feed-bet{font-size:clamp(8px, 2vw, 10px);color:var(--muted); display:flex; align-items:center; gap:2px;}
-.feed-mult{font-weight:700}
-
-.modal{position:fixed;inset:0;background:rgba(5,2,3,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;backdrop-filter:blur(8px)}
-.modal.open{display:flex}
-.modal-content{background:linear-gradient(180deg,#1f0d12 0%,#0a0506 100%);border-radius:clamp(14px, 4vw, 20px);border:1px solid var(--gold-dark);padding:clamp(14px, 4vw, 22px);width:100%;max-width:clamp(300px, 90vw, 420px);max-height:85vh;overflow-y:auto;position:relative;box-shadow: 0 20px 40px rgba(0,0,0,0.9);}
-.modal-close{position:absolute;top:8px;right:12px;font-size:24px;background:none;color:var(--muted);line-height:1}
-.modal-content h2{margin:0 0 4px;font-size:clamp(16px, 4.5vw, 19px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
-.modal-sub{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);margin-bottom:12px}
-
-.dep-tabs{display:flex;gap:clamp(4px, 1.5vw, 8px);margin-bottom:12px}
-.dep-tab{flex:1;padding:clamp(8px, 2.5vw, 11px);border-radius:clamp(6px, 2vw, 11px);background:var(--panel2);font-size:clamp(11px, 3vw, 13px);font-weight:600;color:var(--muted);border:1px solid transparent; display:flex; justify-content:center; align-items:center; gap:4px;}
-.dep-tab.active{background:rgba(212,175,55,0.1);color:var(--gold);border-color:var(--gold-dark)}
-.dep-input{width:100%;padding:clamp(10px, 3vw, 14px);border-radius:clamp(8px, 2vw, 12px);background:#050203;border:1px solid var(--line);color:var(--text);font-size:clamp(14px, 4vw, 16px);margin-bottom:8px;outline:none}
-.dep-input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
-.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
-.dep-quick button{padding:clamp(6px, 2vw, 9px) 2px;border-radius:clamp(6px, 2vw, 10px);background:var(--panel2);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);border:1px solid var(--line);}
-.dep-quick button.active{background:var(--gold);color:#14090b;border-color:var(--gold);}
-.dep-btn{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;font-size:clamp(13px, 4vw, 15px);box-shadow:0 4px 15px rgba(212,175,55,0.2); display:flex; justify-content:center; align-items:center; gap:4px;}
-.dep-btn:disabled{opacity:.5;cursor:not-allowed}
-.dep-rate{background:var(--panel2);border-radius:8px;padding:clamp(8px, 2vw, 11px) clamp(8px, 2.5vw, 13px);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);display:flex;justify-content:space-between;margin-bottom:10px;border:1px solid var(--line);}
-.dep-rate b{color:var(--gold-light)}
-.dep-hint{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);margin-top:10px;text-align:center;line-height:1.3}
-
-@keyframes shake{0%{transform:translate(1px,1px) rotate(0deg)}10%{transform:translate(-1px,-2px) rotate(-1deg)}20%{transform:translate(-3px,0px) rotate(1deg)}30%{transform:translate(3px,2px) rotate(0deg)}40%{transform:translate(1px,-1px) rotate(1deg)}50%{transform:translate(-1px,2px) rotate(-1deg)}60%{transform:translate(-3px,1px) rotate(0deg)}70%{transform:translate(2px,1px) rotate(-1deg)}80%{transform:translate(-1px,-1px) rotate(1deg)}90%{transform:translate(2px,2px) rotate(0deg)}100%{transform:translate(1px,-2px) rotate(-1deg)}}
-.shake{animation:shake .4s}
-
-.switch{position:relative;display:inline-block;width:clamp(28px, 8vw, 36px);height:clamp(16px, 4vw, 20px);margin-left:4px}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--panel2);transition:.4s;border-radius:20px;border:1px solid var(--line);}
-.slider:before{position:absolute;content:"";height:clamp(10px, 3vw, 14px);width:clamp(10px, 3vw, 14px);left:2px;bottom:2px;background-color:var(--muted);transition:.4s;border-radius:50%}
-input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
-input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));background-color:var(--gold-light)}
-
-@media(min-height:800px){.app{padding-top:16px}.arena{height:220px}}
-</style>
-</head>
-<body>
-
-<div class="app">
- <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">S</div></header>
- <section class="balance">
-  <div class="eyebrow">ТВОЙ БАЛАНС</div>
-  <div class="amount"><span class="coin">⚜</span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
-  <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
- </section>
-
- <div class="game-switcher">
-     <button class="game-tab active" id="tab-rocket">Ракетка</button>
-     <button class="game-tab" id="tab-boxes">Боксы</button>
-     <button class="game-tab" id="tab-mines">Мины</button>
- </div>
-
- <div class="games-container">
-     <div class="games-track" id="gamesTrack">
-         
-         <!-- РАКЕТКА -->
-         <div class="game-screen">
-             <div class="section-head"><h2>Космос</h2><span class="tag">DEMO</span></div>
-             <section class="game">
-              <div class="history-strip" id="historyStrip"></div>
-              
-              <div class="arena" id="arena">
-                <div class="stars-bg" id="starsBg"></div>
-                <svg class="flight-svg" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
-                    <defs>
-                        <linearGradient id="minimalGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#F5D77B" />
-                            <stop offset="100%" stop-color="#D9A441" />
-                        </linearGradient>
-                    </defs>
-                    <path id="flightPathLine" class="path-line" d="M 30 180" />
-                    <g id="rocketGroup" transform="translate(30, 180)">
-                        <path d="M 15 0 L -10 -10 L -4 0 L -10 10 Z" fill="url(#minimalGold)" stroke="#FFF" stroke-width="1.5" stroke-linejoin="round" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.5))"/>
-                    </g>
-                </svg>
-                <div class="explosion" id="explosion">💥</div>
-                <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
-              </div>
-              
-              <div class="controls">
-               <div class="countdown" id="countdown"></div>
-               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ⚜</span></div>
-               <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
-               
-               <div class="labelrow" style="margin-top:13px">
-                 <span style="display:flex;align-items:center">АВТОВЫВОД
-                   <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
-                 </span>
-                 <span>КОЭФФИЦИЕНТ</span>
-               </div>
-               <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
-               
-               <button class="play" id="play">СТАВКА</button>
-              </div>
-             </section>
-         </div>
-
-         <!-- БОКСЫ -->
-         <div class="game-screen">
-             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
-             <section class="game" style="min-height:260px;">
-                 <div class="boxes-grid" id="boxesGrid"></div>
-             </section>
-         </div>
-
-         <!-- МИНЫ -->
-         <div class="game-screen">
-             <div class="section-head"><h2>Мины</h2><span class="tag" id="minesStatusTag">ЖДЕТ</span></div>
-             <section class="game" style="min-height:260px;">
-                 <div id="minesSetup" style="text-align:center; padding: 10px;">
-                     <div class="labelrow" style="justify-content:center; gap:10px; margin-bottom:15px;">
-                         <span>МИН:</span>
-                         <select id="minesCount" style="background:#050203; color:white; border:1px solid var(--line); padding:5px; border-radius:6px;">
-                             <option value="1">1</option>
-                             <option value="3" selected>3</option>
-                             <option value="5">5</option>
-                             <option value="10">10</option>
-                         </select>
-                     </div>
-                     <div class="labelrow" style="justify-content:center; margin-bottom:10px;">СТАВКА</div>
-                     <div class="betrow" style="max-width: 200px; margin: 0 auto;">
-                         <input id="minesBet" type="number" min="10" step="10" value="50" inputmode="numeric">
-                         <button class="step" id="minesMinus">−</button>
-                         <button class="step" id="minesPlus">+</button>
-                     </div>
-                     <button class="play" id="minesStartBtn" style="margin-top:20px;">НАЧАТЬ</button>
-                 </div>
-                 <div id="minesGame" style="display:none;">
-                     <div class="mines-grid" id="minesGrid"></div>
-                     <div style="text-align:center; margin-top:15px;">
-                         <h3 style="color:var(--gold); font-size:24px; margin:0;" id="minesMult">1.00x</h3>
-                         <p class="muted" id="minesResultText" style="min-height:16px;"></p>
-                     </div>
-                     <button class="play cashout" id="minesCashoutBtn" disabled>ЗАБРАТЬ 0 ⚜</button>
-                 </div>
-             </section>
-         </div>
-
-     </div>
- </div>
- 
- <div class="live-feed" id="liveFeed"></div>
- 
- <nav class="tabs"><button class="tab active" data-tab="game">Игра</button><button class="tab" data-tab="history">История</button><button class="tab" data-tab="profile">Профиль</button></nav>
- <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div></section>
- <div class="footer">SOLANA ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
-</div>
-
-<div class="modal" id="rouletteModal">
-    <div class="modal-content" style="text-align:center; padding-top:20px;">
-        <h2 id="rouletteTitle">Открытие бокса</h2>
-        <div class="roulette-container" style="margin-top:12px;">
-            <div class="roulette-pointer"></div>
-            <div class="roulette-track" id="rouletteTrack"></div>
-        </div>
-        <h1 id="rouletteResult" style="font-size:26px; margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 ⚜</h1>
-        <button class="dep-btn" id="spinBtn" style="margin-top:6px;">Открыть за 100 ⚜</button>
-        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:6px; background:var(--panel2); color:var(--gold); border:1px solid var(--gold-dark); display:none;">Забрать</button>
-    </div>
-</div>
-
-<div class="modal" id="chancesModal">
-  <div class="modal-content">
-    <button class="modal-close" id="chancesClose">×</button>
-    <h2>Шансы</h2>
-    <div class="dep-tabs" id="chancesTabs" style="margin-top:8px;">
-        <button class="dep-tab active" data-cbox="1">Бокс 1</button>
-        <button class="dep-tab" data-cbox="2">Бокс 2</button>
-        <button class="dep-tab" data-cbox="3">Бокс 3</button>
-    </div>
-    <div id="chancesList" style="display:flex; flex-direction:column; gap:4px;"></div>
-  </div>
-</div>
-
-<div class="modal" id="depositModal">
-  <div class="modal-content">
-    <button class="modal-close" id="depositClose">×</button>
-    <h2>Пополнение</h2>
-    <div class="dep-tabs" style="margin-top:8px;">
-      <button class="dep-tab active" data-deptab="stars">⭐ Звёзды</button>
-      <button class="dep-tab" data-deptab="crypto">₿ Крипта</button>
-    </div>
-    <div id="starsPanel">
-      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 ⭐ = 6 ⚜</b></div>
-      <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="50" inputmode="numeric" placeholder="Кол-во звёзд">
-      <div class="dep-quick" data-target="stars">
-        <button data-val="25">25</button><button data-val="50">50</button><button data-val="100">100</button><button data-val="250">250</button>
-      </div>
-      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 ⚜</b></div>
-      <button class="dep-btn" id="buyStars">Оплатить звёздами</button>
-    </div>
-    <div id="cryptoPanel" style="display:none">
-      <div class="dep-tabs" id="assetTabs" style="margin-bottom:8px">
-        <button class="dep-tab active" data-asset="TON">TON</button>
-        <button class="dep-tab" data-asset="USDT">USDT</button>
-        <button class="dep-tab" data-asset="TRX">TRX</button>
-      </div>
-      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 ⚜</b></div>
-      <input class="dep-input" id="cryptoAmount" type="number" min="0" step="0.01" value="1" inputmode="decimal" placeholder="Сумма">
-      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 ⚜</b></div>
-      <button class="dep-btn" id="buyCrypto">Оплатить криптой</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="withdrawModal">
-  <div class="modal-content">
-    <button class="modal-close" id="withdrawClose">×</button>
-    <h2>Вывод</h2>
-    <div class="dep-tabs" id="wdAssetTabs" style="margin-top:8px;">
-      <button class="dep-tab active" data-wdasset="TON">TON</button>
-      <button class="dep-tab" data-wdasset="USDT">USDT</button>
-      <button class="dep-tab" data-wdasset="TRX">TRX</button>
-    </div>
-    <div class="labelrow" style="margin-top:8px;"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 ⚜</span></div>
-    <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500">
-    <div class="labelrow"><span>АДРЕС</span></div>
-    <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес TON...">
-    <div class="dep-rate"><span>Получишь</span><b id="wdCredit">0.000000 TON</b></div>
-    <button class="dep-btn" id="submitWithdraw">Создать заявку</button>
-  </div>
-</div>
-
-<script>
-(()=> {
- const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
- const tg = window.Telegram?.WebApp;
- if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0a0506'); tg.setBackgroundColor('#0a0506'); } catch(e){} }
- const $ = id => document.getElementById(id);
- const fmt = n => Math.floor(n).toLocaleString('ru-RU');
- const initData = tg?.initData || '';
-
- if (!initData) {
-   document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#aaa;font-size:14px">Открой это приложение через Telegram</div>';
-   return;
- }
-
- let balance = 0;
- let pollTimer = null;
- let lastStatus = null;
- let historyData = [];
- let lastRoundId = null;
- 
- let localStartTime = 0;
- let isRunning = false;
- let currentBetAmt = 0;
- let hasActiveBet = false;
- let cachedHistoryHTML = '';
- let explosionEndTime = 0;
- 
- let currentMinesGame = null;
- let currentMinesMultiplier = 1.0;
- let isMinesPlaying = false;
- let minesResetTimeout = null;
- let isMinesAnimationPlaying = false; 
-
- const P0 = { x: 30, y: 180 };
- const P1 = { x: 100, y: 180 };
- const P2 = { x: 250, y: 50 };
- const P3 = { x: 370, y: 30 };
-
- let boxesData = [
-     { id: 1, cost: 100, max_reward: 1000 },
-     { id: 2, cost: 500, max_reward: 10000 },
-     { id: 3, cost: 2000, max_reward: 50000 }
- ];
-
- const starsBg = $('starsBg');
- for(let i=0; i<30; i++) {
-     let star = document.createElement('div');
-     star.className = 'star-dot';
-     let size = Math.random() * 3 + 1;
-     star.style.width = size + 'px';
-     star.style.height = size + 'px';
-     star.style.top = Math.random() * 100 + '%';
-     star.style.left = Math.random() * 100 + '%';
-     star.style.opacity = Math.random() * 0.8 + 0.2;
-     star.style.animation = `fly-left ${Math.random() * 2 + 1}s linear infinite`;
-     star.style.animationDelay = `-${Math.random() * 2}s`;
-     starsBg.appendChild(star);
- }
-
- const autoToggle = $('autoToggle');
- const autoTargetInput = $('autoTarget');
- const autoInputRow = $('autoInputRow');
-
- autoToggle.onchange = () => {
-     if (autoToggle.checked) {
-         autoInputRow.style.opacity = '1';
-         autoTargetInput.disabled = false;
-     } else {
-         autoInputRow.style.opacity = '0.5';
-         autoTargetInput.disabled = true;
-     }
- };
-
- async function api(path, opts={}) {
-   const r = await fetch(API_BASE + path, {
-     ...opts,
-     headers: { 'Authorization': 'tma ' + initData, 'Content-Type': 'application/json', ...(opts.headers||{}) }
-   });
-   if (!r.ok) {
-     const txt = await r.text();
-     let msg = txt;
-     try { msg = JSON.parse(txt).detail || txt; } catch(e){}
-     throw new Error(msg);
-   }
-   return r.json();
- }
-
- function renderBalance(){ $('balance').textContent = fmt(balance); }
-
- function getBezierPoint(t) {
-     const mt = 1 - t;
-     const x = mt*mt*mt*P0.x + 3*mt*mt*t*P1.x + 3*mt*t*t*P2.x + t*t*t*P3.x;
-     const y = mt*mt*mt*P0.y + 3*mt*mt*t*P1.y + 3*mt*t*t*P2.y + t*t*t*P3.y;
-     return { x, y };
- }
-
- function getBezierAngle(t) {
-     const mt = 1 - t;
-     const dx = 3*mt*mt*(P1.x - P0.x) + 6*mt*t*(P2.x - P1.x) + 3*t*t*(P3.x - P2.x);
-     const dy = 3*mt*mt*(P1.y - P0.y) + 6*mt*t*(P2.y - P1.y) + 3*t*t*(P3.y - P2.y);
-     return Math.atan2(dy, dx) * 180 / Math.PI; 
- }
-
- function resetArena(){
-   const startPt = getBezierPoint(0);
-   $('flightPathLine').setAttribute('d', `M ${startPt.x} ${startPt.y}`);
-   
-   $('rocketGroup').setAttribute('transform', `translate(${startPt.x}, ${startPt.y}) rotate(${getBezierAngle(0)})`);
-   $('rocketGroup').style.opacity = '1';
-   
-   $('explosion').classList.remove('active');
-   $('mult').className = 'mult';
-   $('starsBg').classList.remove('active');
- }
-
- function setPlay(text, disabled, cashoutStyle=false){
-   const btn = $('play');
-   btn.textContent = text;
-   btn.disabled = disabled;
-   btn.classList.toggle('cashout', cashoutStyle);
- }
-
- function renderIdle(){
-   isRunning = false;
-   lastStatus = 'idle';
-   $('mult').firstChild.textContent = '1.00x';
-   $('status').textContent = 'ОЖИДАНИЕ';
-   $('countdown').textContent = '';
-   setPlay('СТАВКА', true, false);
-   resetArena();
- }
-
- function renderWaiting(r, b){
-   if (Date.now() < explosionEndTime) return;
-   
-   isRunning = false;
-   if (lastStatus !== 'waiting') {
-       resetArena();
-       lastStatus = 'waiting';
-   }
-   $('mult').firstChild.textContent = '1.00x';
-   $('status').textContent = 'ОЖИДАНИЕ';
-   const sec = Math.max(0, Math.ceil(r.remaining));
-   $('countdown').innerHTML = 'Запуск через <b>'+sec+'</b> сек';
-   
-   if (b) {
-       hasActiveBet = true;
-       if ($('play').textContent !== '...') {
-           setPlay('ПРИНЯТА: ' + fmt(b.amount), true, false);
-       }
-   } else {
-       hasActiveBet = false;
-       if ($('play').textContent !== '...') {
-           setPlay('СТАВКА', false, false);
-       }
-   }
- }
-
- function renderRunning(r, b){
-   if (!isRunning) {
-     isRunning = true;
-     localStartTime = new Date(r.start_time).getTime();
-     $('starsBg').classList.add('active');
-   }
-   lastStatus = 'running';
-   $('status').textContent = 'РАУНД ИДЁТ';
-   $('countdown').innerHTML = 'Забери до краша!';
-   
-   if (b && b.status === 'active') {
-       hasActiveBet = true;
-       currentBetAmt = b.amount;
-       if ($('play').textContent !== '...' && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
-           setPlay('ЗАБРАТЬ', false, true);
-       }
-   } else if (b && b.status === 'cashed') {
-       hasActiveBet = true;
-       if ($('play').textContent !== '...' && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
-           setPlay('ВЫ ЗАБРАЛИ: ' + fmt(b.payout), true, false);
-       }
-   } else {
-       hasActiveBet = false;
-       if ($('play').textContent !== '...') {
-           setPlay('ОЖИДАНИЕ', true, false);
-       }
-   }
- }
-
- function triggerExplosion(crashVal, pt) {
-   if (lastStatus === 'crashed') return;
-   isRunning = false;
-   lastStatus = 'crashed';
-   explosionEndTime = Date.now() + 2500;
-   
-   $('rocketGroup').style.opacity = '0';
-   
-   const leftPct = (pt.x / 400) * 100;
-   const topPct = (pt.y / 210) * 100;
-   
-   $('explosion').style.left = leftPct + '%';
-   $('explosion').style.top = topPct + '%';
-   $('explosion').classList.add('active');
-   $('starsBg').classList.remove('active');
-   
-   $('mult').className = 'mult crashed';
-   $('mult').firstChild.textContent = Number(crashVal).toFixed(2) + 'x';
-   $('status').textContent = 'УПАЛА';
-   
-   $('arena').classList.add('shake');
-   setTimeout(() => $('arena').classList.remove('shake'), 400);
-   $('countdown').textContent = '';
-   
-   setPlay('ОЖИДАНИЕ', true, false);
- }
-
- function updateHistoryStrip() {
-   if (!historyData.length) return;
-   $('historyStrip').innerHTML = historyData.slice(0, 10).map(h => {
-     let cls = '';
-     if (h.status === 'crashed' || h.status === 'lost') cls = h.mult >= 10 ? 'high' : 'crashed';
-     else cls = 'win'; 
-     const val = isNaN(h.mult) ? 1.00 : Number(h.mult);
-     return `<div class="history-badge ${cls}">${val.toFixed(2)}x</div>`;
-   }).join('');
- }
-
- async function fetchLiveFeed() {
-   try {
-     const res = await fetch(API_BASE + '/api/feed');
-     const data = await res.json();
-     if (data.feed && data.feed.length > 0) {
-       $('liveFeed').innerHTML = data.feed.map(f => {
-         const name = f.username ? '@' + f.username : (f.first_name || 'Игрок');
-         
-         if (f.status === 'pending') {
-             return `<div class="feed-item">
-               <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ⚜</span>
-               <span class="feed-mult" style="color:var(--muted)">⏳ ЖДЕТ</span>
-             </div>`;
-         } 
-         else if (f.status === 'active') {
-             return `<div class="feed-item flying">
-               <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ⚜</span>
-               <span class="feed-mult">✈️ В ПОЛЕТЕ</span>
-             </div>`;
-         }
-         else if (f.status === 'cashed') {
-           const mult = Number(f.cashout_multiplier).toFixed(2);
-           return `<div class="feed-item win">
-             <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ⚜</span>
-             <span class="feed-mult">+${f.payout} ⚜ (${mult}x)</span>
-           </div>`;
-         } else {
-           return `<div class="feed-item loss">
-             <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ⚜</span>
-             <span class="feed-mult">−${f.bet} ⚜</span>
-           </div>`;
-         }
-       }).join('');
-     } else {
-       $('liveFeed').innerHTML = '<div class="muted" style="text-align:center;font-size:11px;padding:10px">Пока нет ставок</div>';
-     }
-   } catch(e) {}
- }
-
- function animate() {
-   if (isRunning) {
-     const elapsed = (Date.now() - localStartTime) / 1000;
-     const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01);
-     $('mult').firstChild.textContent = m.toFixed(2) + 'x';
-     
-     const t = Math.min(1, Math.log2(Math.max(1, m)) / 5);
-     const pt = getBezierPoint(t);
-     const angle = getBezierAngle(t);
-     
-     let d = `M ${P0.x} ${P0.y} `;
-     const steps = 50;
-     for (let i = 1; i <= steps; i++) {
-         const tt = (i / steps) * t;
-         const p = getBezierPoint(tt);
-         d += `L ${p.x} ${p.y} `;
-     }
-     $('flightPathLine').setAttribute('d', d);
-     
-     const shakeX = (Math.random() - 0.5) * 2;
-     const shakeY = (Math.random() - 0.5) * 2;
-     $('rocketGroup').setAttribute('transform', `translate(${pt.x + shakeX}, ${pt.y + shakeY}) rotate(${angle})`);
-     
-     if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
-       const winAmount = Math.floor(currentBetAmt * m);
-       $('play').textContent = 'ЗАБРАТЬ · ' + fmt(winAmount);
-     }
-   }
-   requestAnimationFrame(animate);
- }
-
- async function loadHistory() {
-   try {
-     const me = await api('/api/me');
-     const rows = (me.history||[]).map(h => {
-       const isWin = h.status === 'cashed';
-       const isLoss = h.status === 'lost' || h.status === 'crashed';
-       const cls = isWin ? 'positive' : isLoss ? 'negative' : '';
-       const m = h.cashout_multiplier || h.crash_point || '';
-       
-       let res = '';
-       if (isWin) {
-           let payoutAmt = h.payout;
-           if (!payoutAmt && h.cashout_multiplier) {
-               payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
-           }
-           res = '+' + fmt(payoutAmt);
-       } else if (isLoss) {
-           res = '−' + fmt(h.bet);
-       } else {
-           res = h.status;
-       }
-       return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res} ⚜</b></div>`;
-     }).join('');
-
-     const boxRows = (me.boxes||[]).map(b => {
-         if (b.reward > 0) {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ⚜</b></div>`;
-         } else {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ⚜</b></div>`;
-         }
-     }).join('');
-
-     const minesRows = (me.mines||[]).map(m => {
-         if (m.status === 'cashed') {
-             return `<div class="history-item"><span>💣 Мульти: ${Number(m.multiplier).toFixed(2)}x</span><b class="positive">+${fmt(m.payout)} ⚜</b></div>`;
-         } else {
-             return `<div class="history-item"><span>💣 Взрыв</span><b class="negative">−${fmt(m.bet)} ⚜</b></div>`;
-         }
-     }).join('');
-
-     cachedHistoryHTML = `
-        <h3 style="font-size:13px;margin-bottom:8px;color:var(--gold)">Ракетка</h3>
-        ${rows || '<div class="muted">Нет ставок</div>'}
-        <h3 style="font-size:13px;margin:16px 0 8px;color:var(--gold)">Боксы</h3>
-        ${boxRows || '<div class="muted">Нет открытий</div>'}
-        <h3 style="font-size:13px;margin:16px 0 8px;color:var(--gold)">Мины</h3>
-        ${minesRows || '<div class="muted">Нет игр</div>'}
-     `;
-     return cachedHistoryHTML;
-   } catch(e) {
-     return '<div class="muted">Ошибка загрузки</div>';
-   }
- }
-
- async function poll(){
-   try {
-     const s = await api('/api/state');
-     balance = s.balance;
-     renderBalance();
-     
-     const r = s.round;
-     const b = s.bet;
-     const m = s.mines;
-     
-     if (m) {
-         if (!currentMinesGame || currentMinesGame.id !== m.id) {
-             currentMinesGame = m;
-             isMinesPlaying = true;
-             $('minesSetup').style.display = 'none';
-             $('minesGame').style.display = 'block';
-             $('minesStatusTag').textContent = 'В ИГРЕ';
-             $('minesStatusTag').style.color = 'var(--green)';
-             renderMinesBoard();
-         }
-         currentMinesMultiplier = m.multiplier;
-     } else {
-         if (isMinesPlaying && !isMinesAnimationPlaying) {
-             isMinesPlaying = false;
-             currentMinesGame = null;
-             $('minesSetup').style.display = 'block';
-             $('minesGame').style.display = 'none';
-             $('minesStartBtn').textContent = 'НАЧАТЬ';
-             $('minesStartBtn').disabled = false;
-             $('minesStatusTag').textContent = 'ЖДЕТ';
-             $('minesStatusTag').style.color = 'var(--gold-light)';
-             $('minesCashoutBtn').style.background = '';
-         }
-     }
-     
-     if (!r) {
-       renderIdle();
-       return;
-     }
-     
-     if (r.status === 'waiting') {
-       renderWaiting(r, b);
-     } 
-     else if (r.status === 'running') {
-       renderRunning(r, b);
-     } 
-     else if (r.status === 'crashed') {
-       if (lastRoundId !== r.id) {
-           lastRoundId = r.id;
-           historyData.unshift({ mult: r.crash_point, status: 'crashed' });
-           historyData = historyData.slice(0, 20);
-           updateHistoryStrip();
-           loadHistory();
-       }
-       const t = Math.min(1, Math.log2(Math.max(1, Number(r.crash_point))) / 5);
-       const pt = getBezierPoint(t);
-       triggerExplosion(r.crash_point, pt);
-     }
-     
-   } catch(e) {
-     console.error(e);
-   }
-   pollTimer = setTimeout(poll, 500);
- }
-
- async function placeBet(){
-   const bet = Math.floor(Number($('bet').value));
-   const isAuto = $('autoToggle').checked;
-   const auto = isAuto ? parseFloat($('autoTarget').value) : null;
-   
-   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИН 10'; return; }
-   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { $('status').textContent = 'АВТО ≥ 1.01x'; return; }
-   if (bet > balance) { $('status').textContent = 'МАЛО'; return; }
-   
-   try {
-     setPlay('...', true, false);
-     const res = await api('/api/bet', { method: 'POST', body: JSON.stringify({ amount: bet, auto_cashout: auto }) });
-     balance = res.balance; renderBalance();
-     currentBetAmt = bet;
-     hasActiveBet = true;
-     setPlay('ПРИНЯТА: ' + fmt(bet), true, false);
-   } catch(e) {
-     $('status').textContent = 'ОШИБКА: '+e.message;
-     poll();
-   }
- }
-
- async function doCashout(){
-   try {
-     setPlay('...', true, false);
-     const res = await api('/api/cashout', { method: 'POST' });
-     balance = res.balance; renderBalance();
-     hasActiveBet = true; 
-     setPlay('ЗАБРАЛИ: ' + fmt(res.payout), true, false);
-   } catch(e) {
-     $('status').textContent = 'ОШИБКА: '+e.message;
-     poll();
-   }
- }
-
- $('play').addEventListener('click', () => {
-   const btnText = $('play').textContent;
-   if (btnText === 'СТАВКА') {
-       placeBet();
-   } else if (btnText.includes('ЗАБРАТЬ')) {
-       doCashout();
-   }
- });
-
- $('plus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)+10); };
- $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)-10); };
-
- // ============ ЛОГИКА БОКСОВ ============
- 
- const getBoxSVG = (type) => {
-     const isRare = type === 2;
-     const isEpic = type === 3;
-     
-     const bgColor = isEpic ? '#3a0a10' : (isRare ? '#2b0d12' : '#14090b');
-     const goldColor = isEpic ? '#F5D77B' : (isRare ? '#D4AF37' : '#8a5a19');
-     
-     return `
-     <svg class="box-svg ${isEpic ? 'box-epic' : isRare ? 'box-rare' : 'box-common'}" viewBox="0 0 100 100">
-         <defs>
-             <linearGradient id="boxGrad${type}" x1="0%" y1="0%" x2="0%" y2="100%">
-                 <stop offset="0%" stop-color="${bgColor}" />
-                 <stop offset="100%" stop-color="#050203" />
-             </linearGradient>
-             <linearGradient id="goldGrad${type}" x1="0%" y1="0%" x2="100%" y2="100%">
-                 <stop offset="0%" stop-color="#FFF5C2" />
-                 <stop offset="50%" stop-color="${goldColor}" />
-                 <stop offset="100%" stop-color="#5B3B0C" />
-             </linearGradient>
-         </defs>
-         
-         <ellipse cx="50" cy="90" rx="35" ry="10" fill="rgba(0,0,0,0.8)"/>
-         
-         <rect x="20" y="45" width="60" height="40" rx="4" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}"/>
-         
-         <path d="M 15 45 L 50 25 L 85 45 L 50 55 Z" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}" stroke-linejoin="round"/>
-         <path d="M 15 45 Q 50 55 85 45 L 85 50 Q 50 60 15 50 Z" fill="url(#goldGrad${type})" />
-         
-         ${isEpic ? `
-             <rect x="40" y="48" width="20" height="15" rx="2" fill="url(#goldGrad${type})"/>
-             <path d="M 20 45 L 30 50 L 30 60 L 20 55 Z" fill="url(#goldGrad${type})"/>
-             <path d="M 80 45 L 70 50 L 70 60 L 80 55 Z" fill="url(#goldGrad${type})"/>
-         ` : isRare ? `
-             <rect x="42" y="48" width="16" height="12" rx="1" fill="url(#goldGrad${type})"/>
-             <path d="M 20 45 L 25 48 L 25 55 L 20 52 Z" fill="url(#goldGrad${type})"/>
-             <path d="M 80 45 L 75 48 L 75 55 L 80 52 Z" fill="url(#goldGrad${type})"/>
-         ` : `
-             <rect x="45" y="50" width="10" height="8" rx="1" fill="url(#goldGrad${type})"/>
-         `}
-         
-         <g transform="translate(45, 50) scale(0.4)" fill="${isEpic ? '#14090b' : '#050203'}">
-             <path d="M50 10 C40 30 20 20 15 45 C25 40 35 50 40 65 C30 65 20 75 15 90 C30 80 45 80 50 90 C55 80 70 80 85 90 C80 75 70 65 60 65 C65 50 75 40 85 45 C80 20 60 30 50 10 Z" />
-         </g>
-     </svg>
-     `;
- };
-
- function renderBoxes() {
-     $('boxesGrid').innerHTML = boxesData.map(b => `
-        <div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">
-            ${getBoxSVG(b.id)}
-            <div class="box-reward">До ${fmt(b.max_reward)} ⚜</div>
-            <div class="box-cost">${fmt(b.cost)} ⚜</div>
-        </div>
-     `).join('');
- }
-
- let spinning = false;
- let currentBoxId = 1;
- let currentBoxCost = 100;
- let spinTimeout1 = null;
- let spinTimeout2 = null;
-
- window.openRoulette = (boxId, cost) => {
-     if (spinning) return;
-     if (balance < cost) { alert('Недостаточно средств!'); return; }
-     
-     clearTimeout(spinTimeout1);
-     clearTimeout(spinTimeout2);
-     spinning = false;
-     
-     currentBoxId = boxId;
-     currentBoxCost = cost;
-     
-     $('rouletteTitle').textContent = 'Открытие бокса';
-     $('rouletteResult').style.opacity = '0';
-     $('rouletteResult').textContent = '0 ⚜';
-     
-     $('spinBtn').style.display = 'block';
-     $('spinBtn').disabled = false;
-     $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' ⚜';
-     
-     $('closeRouletteBtn').style.display = 'none';
-     
-     const pool = boxId === 1 ? [0, 50, 100, 150, 500, 1000] : boxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
-     let initialHtml = '';
-     for(let i=0; i<30; i++) {
-         let fake = pool[Math.floor(Math.random() * pool.length)];
-         initialHtml += `<div class="roulette-item">${fake} ⚜</div>`;
-     }
-     $('rouletteTrack').innerHTML = initialHtml;
-     
-     $('rouletteTrack').style.transition = 'none';
-     $('rouletteTrack').style.transform = 'translateX(0px)';
-     
-     $('rouletteModal').classList.add('open');
-     
-     setTimeout(() => {
-         const itemWidth = 80;
-         const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
-         const centerOffset = containerWidth / 2 - itemWidth / 2;
-         $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
-     }, 10);
- };
-
- $('closeRouletteBtn').onclick = () => {
-     spinning = false;
-     clearTimeout(spinTimeout1);
-     clearTimeout(spinTimeout2);
-     $('rouletteModal').classList.remove('open');
- };
-
- $('spinBtn').onclick = async () => {
-     if (spinning) return;
-     spinning = true;
-     $('spinBtn').disabled = true;
-     $('spinBtn').textContent = 'Крутим...';
-     
-     try {
-         const res = await api('/api/boxes/spin', { method: 'POST', body: JSON.stringify({ box_id: currentBoxId }) });
-         balance = res.balance;
-         renderBalance();
-         const winAmount = res.reward;
-         
-         const itemsCount = 50;
-         const winIndex = 45;
-         
-         let html = '';
-         const pool = currentBoxId === 1 ? [0, 50, 100, 150, 500, 1000] : currentBoxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
-         
-         for (let i = 0; i < itemsCount; i++) {
-             if (i === winIndex) {
-                 html += `<div class="roulette-item" style="color:var(--green);">${winAmount} ⚜</div>`;
-             } else {
-                 const fake = pool[Math.floor(Math.random() * pool.length)];
-                 html += `<div class="roulette-item">${fake} ⚜</div>`;
-             }
-         }
-         
-         $('rouletteTrack').style.transition = 'none';
-         $('rouletteTrack').style.transform = 'translateX(0px)';
-         $('rouletteTrack').innerHTML = html;
-         
-         spinTimeout1 = setTimeout(() => {
-             const itemWidth = 80;
-             const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
-             const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20);
-             
-             $('rouletteTrack').style.transition = 'transform 3.5s cubic-bezier(0.15, 0.85, 0.15, 1)';
-             $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
-             
-             spinTimeout2 = setTimeout(() => {
-                 spinning = false;
-                 $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} ⚜` : `Пусто`;
-                 $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
-                 $('rouletteResult').style.opacity = '1';
-                 
-                 $('spinBtn').style.display = 'none';
-                 $('closeRouletteBtn').style.display = 'block';
-                 loadHistory();
-             }, 3600);
-             
-         }, 50);
-         
-     } catch(e) {
-         alert('Ошибка: ' + e.message);
-         spinning = false;
-         $('spinBtn').style.display = 'none';
-         $('closeRouletteBtn').style.display = 'block';
-     }
- };
-
- // ШАНСЫ
- $('showChancesBtn').onclick = async () => {
-     $('chancesModal').classList.add('open');
-     updateChancesUI(1);
- };
- $('chancesClose').onclick = () => $('chancesModal').classList.remove('open');
-
- function updateChancesUI(boxId) {
-     const chancesMap = {
-         1: [ {r: 0, c: '25%'}, {r: 50, c: '30%'}, {r: 100, c: '25%'}, {r: 150, c: '15%'}, {r: 500, c: '4%'}, {r: 1000, c: '1%'} ],
-         2: [ {r: 0, c: '30%'}, {r: 200, c: '30%'}, {r: 500, c: '25%'}, {r: 800, c: '10%'}, {r: 2500, c: '4%'}, {r: 10000, c: '1%'} ],
-         3: [ {r: 0, c: '40%'}, {r: 500, c: '25%'}, {r: 2000, c: '20%'}, {r: 5000, c: '10%'}, {r: 10000, c: '4%'}, {r: 50000, c: '1%'} ]
-     };
-     
-     $('chancesList').innerHTML = chancesMap[boxId].map(item => `
-         <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--panel2); border-radius:8px; border:1px solid var(--line);">
-             <span>${item.r} ⚜</span>
-             <b style="color:var(--gold);">${item.c}</b>
-         </div>
-     `).join('');
- }
- document.querySelectorAll('[data-cbox]').forEach(b => b.onclick = () => {
-     document.querySelectorAll('[data-cbox]').forEach(x => x.classList.toggle('active', x === b));
-     updateChancesUI(Number(b.dataset.cbox));
- });
-
- // ============ ЛОГИКА МИН ============
- 
- $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)-10); };
- $('minesPlus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)+10); };
-
- $('minesStartBtn').onclick = async () => {
-     if ($('minesStartBtn').disabled) return;
-     const bet = Math.floor(Number($('minesBet').value));
-     const mines = Number($('minesCount').value);
-     if (bet < 10) { alert('Минимальная ставка 10 ⚜'); return; }
-     if (bet > balance) { alert('Недостаточно средств'); return; }
-     
-     try {
-         clearTimeout(minesResetTimeout); 
-         $('minesStartBtn').textContent = '...';
-         $('minesStartBtn').disabled = true;
-         
-         const res = await api('/api/mines/start', { method: 'POST', body: JSON.stringify({ bet, mines_count: mines }) });
-         balance = res.balance;
-         renderBalance();
-         
-         $('minesSetup').style.display = 'none';
-         $('minesGame').style.display = 'block';
-         $('minesResultText').textContent = '';
-         $('minesStatusTag').textContent = 'В ИГРЕ';
-         $('minesStatusTag').style.color = 'var(--green)';
-         
-         currentMinesGame = { id: res.game_id, bet: bet, mines_count: mines, opened_cells: [], multiplier: 1.00 };
-         currentMinesMultiplier = 1.00;
-         renderMinesBoard();
-         
-     } catch(e) {
-         alert('Ошибка: ' + e.message);
-     } finally {
-         $('minesStartBtn').textContent = 'НАЧАТЬ';
-         $('minesStartBtn').disabled = false;
-     }
- };
-
- function renderMinesBoard() {
-     const grid = $('minesGrid');
-     grid.innerHTML = '';
-     
-     for (let i = 0; i < 25; i++) {
-         const cell = document.createElement('div');
-         cell.className = 'mines-cell';
-         
-         if (currentMinesGame.opened_cells.includes(i)) {
-             cell.classList.add('revealed');
-         } else {
-             cell.onclick = () => handleMinesCellClick(i, cell);
-         }
-         
-         grid.appendChild(cell);
-     }
-     
-     $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
-     const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-     $('minesCashoutBtn').textContent = 'ЗАБРАТЬ ' + fmt(winAmount) + ' ⚜';
-     $('minesCashoutBtn').disabled = currentMinesGame.opened_cells.length === 0;
- }
-
- async function handleMinesCellClick(index, cellElement) {
-     if (!currentMinesGame || currentMinesGame.opened_cells.includes(index) || cellElement.classList.contains('revealed')) return;
-     
-     try {
-         cellElement.style.pointerEvents = 'none';
-         const res = await api('/api/mines/reveal', { method: 'POST', body: JSON.stringify({ cell_index: index }) });
-         
-         if (res.is_mine) {
-             isMinesAnimationPlaying = true; 
-             cellElement.classList.add('mine');
-             $('minesStatusTag').textContent = 'ВЗРЫВ';
-             $('minesStatusTag').style.color = 'var(--red)';
-             $('minesMult').textContent = '0.00x';
-             $('minesResultText').textContent = 'Вы подорвались на мине!';
-             $('minesCashoutBtn').disabled = true;
-             $('minesCashoutBtn').textContent = 'ПОТЕРЯНО';
-             $('minesCashoutBtn').style.background = 'var(--red)';
-             
-             document.querySelectorAll('.mines-cell:not(.revealed)').forEach((c, i) => {
-                 setTimeout(() => {
-                     if (i % 3 === 0) c.style.background = 'rgba(255,113,133,0.3)';
-                 }, i * 50);
-             });
-             
-             minesResetTimeout = setTimeout(() => {
-                 isMinesAnimationPlaying = false; 
-                 isMinesPlaying = false;
-                 currentMinesGame = null;
-                 $('minesSetup').style.display = 'block';
-                 $('minesGame').style.display = 'none';
-                 $('minesStartBtn').textContent = 'НАЧАТЬ';
-                 $('minesStartBtn').disabled = false;
-                 $('minesStatusTag').textContent = 'ЖДЕТ';
-                 $('minesStatusTag').style.color = 'var(--gold-light)';
-                 $('minesCashoutBtn').style.background = '';
-                 loadHistory();
-                 poll();
-             }, 2500);
-             
-         } else {
-             cellElement.classList.add('revealed');
-             currentMinesMultiplier = res.multiplier;
-             currentMinesGame.opened_cells.push(index);
-             
-             $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
-             const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-             $('minesCashoutBtn').textContent = 'ЗАБРАТЬ ' + fmt(winAmount) + ' ⚜';
-             $('minesCashoutBtn').disabled = false;
-             $('minesResultText').textContent = 'Найдено безопасных: ' + currentMinesGame.opened_cells.length;
-             
-             if (res.auto_win) {
-                 isMinesAnimationPlaying = true; 
-                 $('minesResultText').textContent = 'Вы открыли все безопасные клетки!';
-                 $('minesCashoutBtn').disabled = true;
-                 $('minesCashoutBtn').textContent = 'ВЫИГРАНО +' + fmt(res.payout) + ' ⚜';
-                 $('minesCashoutBtn').style.background = 'var(--green)';
-                 
-                 minesResetTimeout = setTimeout(() => {
-                     isMinesAnimationPlaying = false; 
-                     isMinesPlaying = false;
-                     currentMinesGame = null;
-                     $('minesSetup').style.display = 'block';
-                     $('minesGame').style.display = 'none';
-                     $('minesStartBtn').textContent = 'НАЧАТЬ';
-                     $('minesStartBtn').disabled = false;
-                     $('minesStatusTag').textContent = 'ЖДЕТ';
-                     $('minesStatusTag').style.color = 'var(--gold-light)';
-                     $('minesCashoutBtn').style.background = '';
-                     loadHistory();
-                     poll();
-                 }, 2500);
-             }
-         }
-     } catch(e) {
-         console.error(e);
-         cellElement.style.pointerEvents = 'auto';
-     }
- }
-
- $('minesCashoutBtn').onclick = async () => {
-     if (!currentMinesGame || currentMinesGame.opened_cells.length === 0 || $('minesCashoutBtn').disabled) return;
-     
-     try {
-         isMinesAnimationPlaying = true; 
-         $('minesCashoutBtn').disabled = true;
-         $('minesCashoutBtn').textContent = '...';
-         
-         const res = await api('/api/mines/cashout', { method: 'POST' });
-         balance = res.balance;
-         renderBalance();
-         
-         $('minesResultText').textContent = 'Успешный вывод!';
-         $('minesCashoutBtn').textContent = 'ВЫИГРАНО +' + fmt(res.payout) + ' ⚜';
-         $('minesCashoutBtn').style.background = 'var(--green)';
-         $('minesStatusTag').textContent = 'ВЫИГРАЛ';
-         
-         minesResetTimeout = setTimeout(() => {
-             isMinesAnimationPlaying = false; 
-             isMinesPlaying = false;
-             currentMinesGame = null;
-             $('minesSetup').style.display = 'block';
-             $('minesGame').style.display = 'none';
-             $('minesStartBtn').textContent = 'НАЧАТЬ';
-             $('minesStartBtn').disabled = false;
-             $('minesStatusTag').textContent = 'ЖДЕТ';
-             $('minesStatusTag').style.color = 'var(--gold-light)';
-             $('minesCashoutBtn').style.background = '';
-             loadHistory();
-             poll();
-         }, 2000);
-         
-     } catch(e) {
-         isMinesAnimationPlaying = false; 
-         alert('Ошибка: ' + e.message);
-         $('minesCashoutBtn').disabled = false;
-         renderMinesBoard();
-     }
- };
-
- // СВАЙП МЕЖДУ ИГРАМИ
- $('tab-rocket').onclick = () => {
-     $('tab-rocket').classList.add('active');
-     $('tab-boxes').classList.remove('active');
-     $('tab-mines').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(0%)';
- };
- $('tab-boxes').onclick = () => {
-     $('tab-boxes').classList.add('active');
-     $('tab-rocket').classList.remove('active');
-     $('tab-mines').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(-33.333%)';
- };
- $('tab-mines').onclick = () => {
-     $('tab-mines').classList.add('active');
-     $('tab-rocket').classList.remove('active');
-     $('tab-boxes').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(-66.666%)';
- };
-
- document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
-   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
-   const tab = b.dataset.tab;
-   
-   if (tab === 'game') {
-     $('panel').innerHTML = '<h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div>';
-   } 
-   else if (tab === 'history') {
-     if (cachedHistoryHTML) {
-         $('panel').innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
-     } else {
-         $('panel').innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>';
-         $('histContent').innerHTML = await loadHistory();
-     }
-   } 
-   else {
-     try {
-       const me = await api('/api/me');
-       let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ⚜</div><h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Пополнения</h3>`;
-       const paid = (me.deposits || []).filter(d => d.status === 'paid');
-       if (paid.length === 0) { html += '<div class="muted">Пока нет.</div>'; } 
-       else {
-         paid.forEach(d => {
-           const inAmount = Number(d.amount_in).toFixed(0) + ' ' + d.currency;
-           html += `<div class="history-item"><span>${inAmount}</span><b class="positive">+${fmt(d.amount_credit)} ⚜</b></div>`;
-         });
-       }
-       
-       // ВЫВОДЫ
-       html += `<h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Выводы</h3>`;
-       const wds = (me.withdrawals || []);
-       if (wds.length === 0) { html += '<div class="muted">Пока нет.</div>'; }
-       else {
-           wds.forEach(w => {
-               let statusText = w.status === 'pending' ? '⏳ Ожидает' : w.status === 'paid' ? '✅ Выплачено' : '❌ Отклонено';
-               let cls = w.status === 'paid' ? 'positive' : w.status === 'rejected' ? 'negative' : '';
-               html += `<div class="history-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
-                   <div style="display:flex; justify-content:space-between; width:100%;">
-                       <span>TXID: <code style="color:#aaa; font-size:10px;">${w.transaction_id}</code></span>
-                       <b class="${cls}">${statusText}</b>
-                   </div>
-                   <div style="display:flex; justify-content:space-between; width:100%; font-size:10px; color:var(--muted);">
-                       <span>${w.amount_debit} ⚜ → ${Number(w.amount_out).toFixed(4)} ${w.currency}</span>
-                       <span>${new Date(w.created_at).toLocaleDateString()}</span>
-                   </div>
-               </div>`;
-           });
-       }
-       
-       $('panel').innerHTML = html;
-     } catch(e) { $('panel').innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
-   }
- });
-
- const modal = $('depositModal');
- $('depositBtn').onclick = async () => { modal.classList.add('open'); await loadRates(); };
- $('depositClose').onclick = () => modal.classList.remove('open');
- modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
-
- document.querySelectorAll('[data-deptab]').forEach(b => b.onclick = () => {
-   document.querySelectorAll('[data-deptab]').forEach(x => x.classList.toggle('active', x === b));
-   const t = b.dataset.deptab;
-   $('starsPanel').style.display = t === 'stars' ? 'block' : 'none';
-   $('cryptoPanel').style.display = t === 'crypto' ? 'block' : 'none';
- });
-
- document.querySelectorAll('#starsPanel .dep-quick button').forEach(b => b.onclick = () => {
-   $('starsAmount').value = b.dataset.val;
-   document.querySelectorAll('#starsPanel .dep-quick button').forEach(x => x.classList.toggle('active', x === b));
-   updateStarsCredit();
- });
- $('starsAmount').oninput = updateStarsCredit;
-
- let currentAsset = 'TON';
- let assetRates = {TON:2200, USDT:400, TRX:60};
- document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
-   document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
-   currentAsset = b.dataset.asset;
-   $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ⚜';
-   updateCryptoCredit();
- });
- $('cryptoAmount').oninput = updateCryptoCredit;
-
- let starsRate = 6;
- async function loadRates(){
-   try {
-     const r = await api('/api/rates');
-     starsRate = r.stars_to_orbit;
-     assetRates = r.asset_rates;
-     $('starsRate').textContent = '1 ⭐ = ' + starsRate + ' ⚜';
-     $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ⚜';
-     updateStarsCredit(); updateCryptoCredit(); updateWdCredit();
-   } catch(e){}
- }
-
- function updateStarsCredit(){
-   const a = Math.max(0, Math.floor(Number($('starsAmount').value)||0));
-   $('starsCredit').textContent = fmt(a * starsRate) + ' ⚜';
- }
- function updateCryptoCredit(){
-   const a = Math.max(0, Number($('cryptoAmount').value)||0);
-   const rate = assetRates[currentAsset] || 0;
-   $('cryptoCredit').textContent = fmt(a * rate) + ' ⚜';
- }
-
- $('buyStars').onclick = async () => {
-   const amount = Math.floor(Number($('starsAmount').value)||0);
-   if (amount < 1) { $('status').textContent = 'МИНИМУМ 1 ⭐'; return; }
-   const btn = $('buyStars'); btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
-   try {
-     const res = await api('/api/deposit/stars/invoice', { method: 'POST', body: JSON.stringify({ amount_stars: amount }) });
-     if (tg?.openInvoice) {
-       tg.openInvoice(res.invoice_url, async (status) => {
-         btn.disabled = false; btn.textContent = old;
-         if (status === 'paid') {
-           modal.classList.remove('open');
-           setTimeout(async () => { try { const me = await api('/api/me'); balance = me.balance; renderBalance(); } catch(e){} }, 1500);
-         }
-       });
-     } else { window.open(res.invoice_url, '_blank'); btn.disabled = false; btn.textContent = old; }
-   } catch(e) { $('status').textContent = 'ОШИБКА: ' + e.message; btn.disabled = false; btn.textContent = old; }
- };
-
- $('buyCrypto').onclick = async () => {
-   const amount = Number($('cryptoAmount').value)||0;
-   if (amount <= 0) { $('status').textContent = 'ВВЕДИ СУММУ'; return; }
-   const btn = $('buyCrypto'); btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
-   try {
-     const res = await api('/api/deposit/crypto/invoice', { method: 'POST', body: JSON.stringify({ asset: currentAsset, amount }) });
-     modal.classList.remove('open');
-     if (tg?.openTelegramLink) tg.openTelegramLink(res.pay_url); else window.open(res.pay_url, '_blank');
-     $('status').textContent = 'ОЖИДАНИЕ ОПЛАТЫ...';
-     btn.disabled = false; btn.textContent = old;
-   } catch(e) { $('status').textContent = 'ОШИБКА: ' + e.message; btn.disabled = false; btn.textContent = old; }
- };
-
- let wdAsset = 'TON';
- const wdModal = $('withdrawModal');
- $('withdrawBtn').onclick = () => { wdModal.classList.add('open'); updateWdCredit(); };
- $('withdrawClose').onclick = () => wdModal.classList.remove('open');
- wdModal.onclick = (e) => { if (e.target === wdModal) wdModal.classList.remove('open'); };
-
- document.querySelectorAll('[data-wdasset]').forEach(b => b.onclick = () => {
-   document.querySelectorAll('[data-wdasset]').forEach(x => x.classList.toggle('active', x === b));
-   wdAsset = b.dataset.wdasset;
-   $('wdRateLabel').textContent = `1 ${wdAsset} = ${assetRates[wdAsset]} ⚜`;
-   $('wdAddress').placeholder = `Вставь адрес ${wdAsset}...`;
-   updateWdCredit();
- });
-
- $('wdAmount').oninput = updateWdCredit;
-
- function updateWdCredit() {
-   const orbit = Number($('wdAmount').value) || 0;
-   const rate = assetRates[wdAsset] || 1;
-   $('wdCredit').textContent = (orbit / rate).toFixed(6) + ' ' + wdAsset;
- }
-
- $('submitWithdraw').onclick = async () => {
-   const amount = Number($('wdAmount').value);
-   const address = $('wdAddress').value.trim();
-   const btn = $('submitWithdraw');
-   if (amount < 500) { alert('Минимум 500 ⚜'); return; }
-   if (address.length < 10) { alert('Введи корректный адрес кошелька'); return; }
-   btn.disabled = true; btn.textContent = '...';
-   try {
-     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     alert(`✅ Заявка создана!\n\nНомер заявки (TXID): ${res.tx_id}\n\nСохраните его для обращения в поддержку.`);
-     wdModal.classList.remove('open'); $('wdAmount').value = ''; $('wdAddress').value = '';
-     const me = await api('/api/me'); balance = me.balance; renderBalance();
-   } catch(e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
- };
-
- async function boot(){
-   if (tg?.initDataUnsafe?.user) {
-     const u = tg.initDataUnsafe.user;
-     $('avatar').textContent = (u.first_name || 'S').slice(0,1).toUpperCase();
-   }
-   
-   renderBoxes();
-
-   await loadRates();
-   
-   try {
-     const res = await fetch(API_BASE + '/api/boxes/info');
-     const data = await res.json();
-     if (data.boxes && data.boxes.length > 0) {
-         boxesData = data.boxes;
-         renderBoxes();
-     }
-   } catch(e) { console.error('Boxes info error', e); }
-
-   try { const me = await api('/api/me'); balance = me.balance; } catch(e){}
-   renderBalance();
-   
-   await loadHistory();
-
-   try {
-     const res = await fetch(API_BASE + '/api/recent-crashes');
-     const data = await res.json();
-     if (data.crashes) {
-         historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' }));
-         updateHistoryStrip();
-     }
-   } catch(e) {}
-
-   poll();
-   fetchLiveFeed();
-   setInterval(fetchLiveFeed, 1000); 
-   requestAnimationFrame(animate);
- }
- boot();
-})();
-</script>
-</body>
-</html>
+import os, hmac, hashlib, json, math, secrets, time, random, asyncio, string
+from urllib.parse import parse_qsl
+from datetime import datetime, timezone, timedelta
+from fastapi import FastAPI, HTTPException, Header, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+import requests
+
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+DATABASE_URL = os.environ["DATABASE_URL"]
+ADMIN_ID = int(os.environ.get("ADMIN_ID", "0"))
+ADMIN_IDS = [int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()]
+TG_WEBHOOK_SECRET = os.environ.get("TG_WEBHOOK_SECRET", "")
+CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
+CRYPTOPAY_API = "https://pay.crypt.bot/api"
+STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "6"))
+ASSET_RATES = json.loads(os.environ.get("ASSET_RATES", '{"TON":2200,"USDT":400,"TRX":60}'))
+
+START_BALANCE = 1000
+MIN_BET = 10
+MAX_BET = 5000 
+MAX_INITDATA_AGE = 86400
+MIN_STARS = 1
+MAX_STARS = 10000
+MIN_CRYPTO_ORBIT = 100
+MAX_CRYPTO_ORBIT = 1_000_000
+MIN_WITHDRAW_ORBIT = 500
+
+BOX_1_CHANCES = [
+    {"reward": 0, "chance": 0.25}, {"reward": 50, "chance": 0.30}, {"reward": 100, "chance": 0.25},
+    {"reward": 150, "chance": 0.15}, {"reward": 500, "chance": 0.04}, {"reward": 1000, "chance": 0.01}
+]
+BOX_2_CHANCES = [
+    {"reward": 0, "chance": 0.30}, {"reward": 200, "chance": 0.30}, {"reward": 500, "chance": 0.25},
+    {"reward": 800, "chance": 0.10}, {"reward": 2500, "chance": 0.04}, {"reward": 10000, "chance": 0.01}
+]
+BOX_3_CHANCES = [
+    {"reward": 0, "chance": 0.40}, {"reward": 500, "chance": 0.25}, {"reward": 2000, "chance": 0.20},
+    {"reward": 5000, "chance": 0.10}, {"reward": 10000, "chance": 0.04}, {"reward": 50000, "chance": 0.01}
+]
+BOXES_CONFIG = {1: {"cost": 100, "chances": BOX_1_CHANCES}, 2: {"cost": 500, "chances": BOX_2_CHANCES}, 3: {"cost": 2000, "chances": BOX_3_CHANCES}}
+
+app = FastAPI(title="ORBIT API")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+
+def db():
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+
+# Генератор случайного ID (12 символов)
+def gen_tx_id():
+    return ''.join(random.choices(string.ascii_uppercase + string.digits, k=12))
+
+def send_admin_msg(text, reply_markup=None):
+    ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
+    if not ids:
+        return
+    for admin_id in ids:
+        payload = {"chat_id": admin_id, "text": text, "parse_mode": "HTML"}
+        if reply_markup: 
+            payload["reply_markup"] = reply_markup
+        try:
+            res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=5)
+            if not res.ok:
+                print(f"❌ TELEGRAM ERROR при отправке админу {admin_id}: {res.text}")
+        except Exception as e:
+            print(f"❌ PYTHON ERROR при отправке админу {admin_id}: {e}")
+
+def send_user_msg(chat_id, text):
+    try:
+        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
+                            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
+        if not res.ok:
+            print(f"❌ TELEGRAM ERROR при отправке юзеру {chat_id}: {res.text}")
+    except Exception as e:
+        print(f"❌ PYTHON ERROR при отправке юзеру {chat_id}: {e}")
+
+def verify_init_data(init_data: str) -> dict:
+    if not init_data: raise HTTPException(401, "Telegram authorization required")
+    values = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = values.pop("hash", None)
+    if not received_hash: raise HTTPException(401, "Invalid Telegram initData")
+    check_string = "\n".join(f"{k}={v}" for k, v in sorted(values.items()))
+    secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+    calculated = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(calculated, received_hash): raise HTTPException(401, "Telegram signature mismatch")
+    auth_date = int(values.get("auth_date", "0"))
+    if time.time() - auth_date > MAX_INITDATA_AGE: raise HTTPException(401, "Telegram session expired")
+    try:
+        user = json.loads(values["user"])
+        uid = int(user["id"])
+    except: raise HTTPException(401, "Telegram user data missing")
+    return {"id": uid, "username": user.get("username"), "first_name": user.get("first_name", "")}
+
+def current_user(authorization: str | None):
+    if not authorization or not authorization.startswith("tma "): raise HTTPException(401, "Missing Telegram initData")
+    return verify_init_data(authorization[4:])
+
+def require_cryptopay():
+    if not CRYPTOPAY_TOKEN: raise HTTPException(503, "CryptoPay is not configured")
+
+def now(): return datetime.now(timezone.utc)
+
+def ensure_user(conn, user):
+    conn.execute("""
+      INSERT INTO players (telegram_id, username, first_name, balance)
+      VALUES (%s, %s, %s, %s)
+      ON CONFLICT (telegram_id) DO UPDATE SET username=EXCLUDED.username, first_name=EXCLUDED.first_name
+    """, (user["id"], user["username"], user["first_name"], START_BALANCE))
+
+def calc_multiplier(elapsed):
+    if elapsed < 0: return 1.00
+    ticks = math.floor(elapsed * (100 / 6.0))
+    return round(1.00 + (ticks * 0.01), 2)
+
+def calc_mines_multiplier(mines_count, opened_count):
+    if opened_count == 0: return 1.00
+    prob = 1.0
+    for i in range(opened_count):
+        prob *= (25 - mines_count - i) / (25 - i)
+    mult = 0.97 / prob
+    return round(mult, 2)
+
+async def game_loop():
+    await asyncio.sleep(2)
+    while True:
+        try:
+            with db() as conn:
+                starts_at = now() + timedelta(seconds=10)
+                r = random.random()
+                crash = round(0.96 / (1 - r), 2)
+                if crash < 1.01: crash = 1.01
+                if crash > 1000: crash = 1000
+                
+                round_id = conn.execute("INSERT INTO rounds (status, starts_at, crash_point) VALUES ('waiting', %s, %s) RETURNING id", (starts_at, crash)).fetchone()["id"]
+            
+            await asyncio.sleep(10)
+            
+            start_time = now()
+            with db() as conn:
+                conn.execute("UPDATE rounds SET status='running', start_time=%s WHERE id=%s", (start_time, round_id))
+                conn.execute("UPDATE bets SET status='active' WHERE round_id=%s AND status='pending'", (round_id,))
+            
+            duration = max(0.5, (float(crash) - 1.0) * 6.0) 
+            end_time = start_time + timedelta(seconds=duration)
+            
+            while now() < end_time:
+                with db() as conn:
+                    r = conn.execute("SELECT status FROM rounds WHERE id=%s", (round_id,)).fetchone()
+                    if not r or r["status"] == 'crashed': break
+                    
+                    elapsed = (now() - start_time).total_seconds()
+                    mult = calc_multiplier(elapsed)
+                    
+                    auto_bets = conn.execute("SELECT b.* FROM bets b WHERE b.round_id=%s AND b.status='active' AND b.auto_cashout IS NOT NULL AND b.auto_cashout <= %s", (round_id, mult)).fetchall()
+                    
+                    for bet in auto_bets:
+                        payout = int(bet["amount"] * float(bet["auto_cashout"]))
+                        conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, bet["telegram_id"]))
+                        conn.execute("UPDATE bets SET status='cashed', cashout_multiplier=auto_cashout, payout=%s WHERE id=%s", (payout, bet["id"]))
+                
+                await asyncio.sleep(0.1)
+                
+            with db() as conn:
+                conn.execute("UPDATE rounds SET status='crashed' WHERE id=%s AND status='running'", (round_id,))
+                conn.execute("UPDATE bets SET status='lost' WHERE round_id=%s AND status='active'", (round_id,))
+                
+            await asyncio.sleep(4)
+            
+        except Exception as e:
+            print(f"Game loop error: {e}")
+            await asyncio.sleep(5)
+
+@app.on_event("startup")
+async def startup():
+    with db() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS players (telegram_id BIGINT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', balance BIGINT NOT NULL DEFAULT 1000, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS rounds (id BIGSERIAL PRIMARY KEY, status TEXT NOT NULL CHECK(status IN ('waiting','running','crashed')), starts_at TIMESTAMPTZ, start_time TIMESTAMPTZ, crash_point NUMERIC(10,2) NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS bets (id BIGSERIAL PRIMARY KEY, round_id BIGINT NOT NULL REFERENCES rounds(id), telegram_id BIGINT NOT NULL, amount BIGINT NOT NULL, auto_cashout NUMERIC(8,2), status TEXT NOT NULL CHECK(status IN ('pending','active','cashed','lost')), cashout_multiplier NUMERIC(8,2), payout BIGINT, created_at TIMESTAMPTZ DEFAULT NOW())")
+        
+        conn.execute("CREATE TABLE IF NOT EXISTS deposits (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), provider TEXT NOT NULL, external_id TEXT UNIQUE NOT NULL, amount_in NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, rate_snapshot NUMERIC(20,8) NOT NULL, amount_credit BIGINT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','failed')), raw JSONB, paid_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
+        conn.execute("ALTER TABLE deposits ADD COLUMN IF NOT EXISTS transaction_id VARCHAR(12) UNIQUE")
+        
+        conn.execute("CREATE TABLE IF NOT EXISTS withdrawals (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), amount_debit BIGINT NOT NULL, amount_out NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','rejected')), admin_comment TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ)")
+        conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS transaction_id VARCHAR(12) UNIQUE")
+        
+        conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
+    
+    asyncio.create_task(game_loop())
+
+@app.get("/health")
+def health(): return {"ok": True}
+
+@app.get("/api/rates")
+def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": ASSET_RATES, "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT}
+
+@app.get("/api/feed")
+def feed():
+    with db() as conn:
+        r = conn.execute("SELECT id FROM rounds ORDER BY id DESC LIMIT 1").fetchone()
+        if not r: return {"feed": []}
+        rows = conn.execute("SELECT b.amount as bet, b.status, b.cashout_multiplier, b.payout, p.username, p.first_name FROM bets b JOIN players p ON b.telegram_id = p.telegram_id WHERE b.round_id = %s ORDER BY b.id DESC", (r["id"],)).fetchall()
+    return {"feed": rows}
+
+@app.get("/api/recent-crashes")
+def recent_crashes():
+    with db() as conn:
+        rows = conn.execute("SELECT crash_point FROM rounds WHERE status = 'crashed' ORDER BY id DESC LIMIT 10").fetchall()
+    return {"crashes": [float(r["crash_point"]) for r in rows]}
+
+@app.get("/api/state")
+def state(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        r = conn.execute("SELECT * FROM rounds ORDER BY id DESC LIMIT 1").fetchone()
+        bet = None
+        if r: bet = conn.execute("SELECT * FROM bets WHERE round_id=%s AND telegram_id=%s", (r["id"], user["id"])).fetchone()
+        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+        
+        mines_game = conn.execute("SELECT * FROM mines_games WHERE telegram_id=%s AND status='active' ORDER BY id DESC LIMIT 1", (user["id"],)).fetchone()
+        
+    if not r: return {"balance": p["balance"], "round": None, "bet": None, "mines": mines_game}
+        
+    mult = 1.0
+    if r["status"] == 'running':
+        elapsed = max(0, (now() - r["start_time"]).total_seconds())
+        mult = calc_multiplier(elapsed)
+    elif r["status"] == 'crashed': mult = float(r["crash_point"])
+    elif r["status"] == 'waiting': mult = 1.0
+        
+    return {
+        "balance": p["balance"],
+        "round": {"id": r["id"], "status": r["status"], "multiplier": mult, "crash_point": float(r["crash_point"]) if r["status"] == 'crashed' else None, "start_time": r["start_time"].isoformat() if r["start_time"] else None, "remaining": max(0, (r["starts_at"] - now()).total_seconds()) if r["status"] == 'waiting' else 0},
+        "bet": {"id": bet["id"], "amount": bet["amount"], "status": bet["status"], "auto_cashout": float(bet["auto_cashout"]) if bet["auto_cashout"] else None, "payout": bet["payout"], "cashout_multiplier": float(bet["cashout_multiplier"]) if bet["cashout_multiplier"] else None} if bet else None,
+        "mines": mines_game
+    }
+
+@app.get("/api/me")
+def me(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        player = conn.execute("SELECT balance, username, first_name FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+        rounds = conn.execute("SELECT b.id, b.amount as bet, b.status, b.cashout_multiplier, b.payout, r.crash_point FROM bets b JOIN rounds r ON b.round_id = r.id WHERE b.telegram_id = %s AND b.status IN ('cashed', 'lost') ORDER BY b.id DESC LIMIT 20", (user["id"],)).fetchall()
+        boxes = conn.execute("SELECT id, box_type, cost, reward, created_at FROM box_openings WHERE telegram_id = %s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
+        mines = conn.execute("SELECT id, bet, mines_count, opened_cells, status, multiplier, payout, created_at FROM mines_games WHERE telegram_id = %s AND status IN ('cashed', 'lost') ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
+        deposits = conn.execute("SELECT id, transaction_id, provider, amount_in, currency, amount_credit, status, created_at, paid_at FROM deposits WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
+        withdrawals = conn.execute("SELECT id, transaction_id, amount_debit, amount_out, currency, address, status, admin_comment, created_at, completed_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
+    return {"telegram_id": user["id"], "balance": player["balance"], "username": player["username"], "first_name": player["first_name"], "history": rounds, "boxes": boxes, "mines": mines, "deposits": deposits, "withdrawals": withdrawals}
+
+class BetIn(BaseModel):
+    amount: int = Field(ge=MIN_BET, le=MAX_BET)
+    auto_cashout: float | None = Field(default=None, ge=1.01, le=1000)
+
+@app.post("/api/bet")
+def place_bet(data: BetIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        r = conn.execute("SELECT * FROM rounds ORDER BY id DESC LIMIT 1").fetchone()
+        if not r or r["status"] != 'waiting': raise HTTPException(400, "Ставки закрыты. Ждите следующий раунд.")
+        active = conn.execute("SELECT id FROM bets WHERE round_id=%s AND telegram_id=%s", (r["id"], user["id"])).fetchone()
+        if active: raise HTTPException(400, "Вы уже сделали ставку.")
+        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
+        if data.amount > p["balance"]: raise HTTPException(400, "Недостаточно ◈")
+        conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.amount, user["id"]))
+        conn.execute("INSERT INTO bets (round_id, telegram_id, amount, auto_cashout, status) VALUES (%s, %s, %s, %s, 'pending')", (r["id"], user["id"], data.amount, data.auto_cashout))
+        return {"ok": True, "balance": p["balance"] - data.amount}
+
+@app.post("/api/cashout")
+def cashout(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        r = conn.execute("SELECT * FROM rounds ORDER BY id DESC LIMIT 1").fetchone()
+        if not r or r["status"] != 'running': raise HTTPException(400, "Раунд еще не начался или уже закончился")
+        bet = conn.execute("SELECT * FROM bets WHERE round_id=%s AND telegram_id=%s FOR UPDATE", (r["id"], user["id"])).fetchone()
+        if not bet or bet["status"] != 'active': raise HTTPException(400, "У вас нет активной ставки")
+        elapsed = max(0, (now() - r["start_time"]).total_seconds())
+        mult = calc_multiplier(elapsed)
+        if mult >= float(r["crash_point"]): raise HTTPException(400, "Ракета уже упала")
+        payout = int(bet["amount"] * mult)
+        conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
+        conn.execute("UPDATE bets SET status='cashed', cashout_multiplier=%s, payout=%s WHERE id=%s", (mult, payout, bet["id"]))
+        b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+        return {"ok": True, "balance": b["balance"], "payout": payout, "multiplier": mult}
+
+@app.get("/api/boxes/info")
+def boxes_info():
+    return {"boxes": [{"id": 1, "cost": 100, "max_reward": 1000}, {"id": 2, "cost": 500, "max_reward": 10000}, {"id": 3, "cost": 2000, "max_reward": 50000}]}
+
+class BoxSpinIn(BaseModel):
+    box_id: int = Field(ge=1, le=3)
+
+@app.post("/api/boxes/spin")
+def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    box_config = BOXES_CONFIG.get(data.box_id)
+    if not box_config: raise HTTPException(400, "Неверный ID бокса")
+    cost = box_config["cost"]
+    chances = box_config["chances"]
+    with db() as conn:
+        ensure_user(conn, user)
+        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
+        if p["balance"] < cost: raise HTTPException(400, "Недостаточно ◈")
+        conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (cost, user["id"]))
+        rewards = [c["reward"] for c in chances]
+        probabilities = [c["chance"] for c in chances]
+        result = random.choices(rewards, weights=probabilities, k=1)[0]
+        if result > 0: conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (result, user["id"]))
+        conn.execute("INSERT INTO box_openings (telegram_id, box_type, cost, reward) VALUES (%s, %s, %s, %s)", (user["id"], data.box_id, cost, result))
+        new_balance = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
+    return {"ok": True, "reward": result, "balance": new_balance}
+
+# ============ ИГРА МИНЫ ============
+
+class MinesStartIn(BaseModel):
+    bet: int = Field(ge=MIN_BET, le=MAX_BET)
+    mines_count: int = Field(ge=1, le=24)
+
+@app.post("/api/mines/start")
+def mines_start(data: MinesStartIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        active = conn.execute("SELECT id FROM mines_games WHERE telegram_id=%s AND status='active'", (user["id"],)).fetchone()
+        if active: raise HTTPException(400, "У вас уже есть активная игра в Мины")
+        
+        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
+        if data.bet > p["balance"]: raise HTTPException(400, "Недостаточно ◈")
+        
+        conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.bet, user["id"]))
+        
+        grid = [True] * data.mines_count + [False] * (25 - data.mines_count)
+        random.shuffle(grid)
+        
+        game_id = conn.execute("""
+            INSERT INTO mines_games (telegram_id, bet, mines_count, grid_state, opened_cells, status, multiplier)
+            VALUES (%s, %s, %s, %s, '{}', 'active', 1.00) RETURNING id
+        """, (user["id"], data.bet, data.mines_count, Jsonb(grid))).fetchone()["id"]
+        
+        return {"ok": True, "game_id": game_id, "balance": p["balance"] - data.bet}
+
+class MinesRevealIn(BaseModel):
+    cell_index: int = Field(ge=0, le=24)
+
+@app.post("/api/mines/reveal")
+def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        game = conn.execute("SELECT * FROM mines_games WHERE telegram_id=%s AND status='active' FOR UPDATE", (user["id"],)).fetchone()
+        if not game: raise HTTPException(400, "Нет активной игры")
+        
+        opened = game["opened_cells"]
+        if data.cell_index in opened: raise HTTPException(400, "Эта клетка уже открыта")
+        
+        grid = game["grid_state"]
+        is_mine = bool(grid[data.cell_index])
+        
+        if is_mine:
+            conn.execute("UPDATE mines_games SET status='lost', ended_at=NOW() WHERE id=%s", (game["id"],))
+            return {"ok": True, "is_mine": True, "cell": data.cell_index}
+            
+        else:
+            opened.append(data.cell_index)
+            new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
+            
+            if len(opened) == 25 - game["mines_count"]:
+                payout = int(game["bet"] * new_mult)
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
+                conn.execute("UPDATE mines_games SET status='cashed', opened_cells=%s, multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s", (opened, new_mult, payout, game["id"]))
+                b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+                return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": b["balance"]}
+            
+            conn.execute("UPDATE mines_games SET opened_cells=%s, multiplier=%s WHERE id=%s", (opened, new_mult, game["id"]))
+            return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult}
+
+@app.post("/api/mines/cashout")
+def mines_cashout(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        ensure_user(conn, user)
+        game = conn.execute("SELECT * FROM mines_games WHERE telegram_id=%s AND status='active' FOR UPDATE", (user["id"],)).fetchone()
+        if not game: raise HTTPException(400, "Нет активной игры")
+        
+        opened = game["opened_cells"]
+        if len(opened) == 0: raise HTTPException(400, "Вы не открыли ни одной клетки")
+        
+        new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
+        payout = int(game["bet"] * new_mult)
+        
+        conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
+        conn.execute("UPDATE mines_games SET status='cashed', multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s", (new_mult, payout, game["id"]))
+        
+        b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+        return {"ok": True, "balance": b["balance"], "payout": payout, "multiplier": new_mult}
+
+# ============ ДЕПОЗИТЫ / ВЫВОДЫ / ВЕБХУКИ ============
+
+class StarsIn(BaseModel):
+    amount_stars: int = Field(ge=MIN_STARS, le=MAX_STARS)
+class CryptoIn(BaseModel):
+    asset: str
+    amount: float = Field(gt=0)
+
+@app.post("/api/deposit/stars/invoice")
+def stars_invoice(data: StarsIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    credit = int(data.amount_stars * STARS_TO_ORBIT)
+    ext_id = f"stars:{user['id']}:{secrets.token_hex(8)}"
+    tx_id = gen_tx_id()
+    with db() as conn:
+        ensure_user(conn, user)
+        conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, transaction_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'stars',%s,%s,%s,'XTR',%s,%s,'pending')", (user["id"], ext_id, tx_id, data.amount_stars, STARS_TO_ORBIT, credit))
+    r = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink", json={"title": f"{data.amount_stars} ⭐ → {credit} ◈", "description": "Пополнение баланса ORBIT", "payload": ext_id, "currency": "XTR", "prices": [{"label": "ORBIT", "amount": data.amount_stars}]}, timeout=10).json()
+    if not r.get("ok"): raise HTTPException(502, f"Telegram invoice failed: {r.get('description', 'unknown')}")
+    return {"invoice_url": r["result"], "credit": credit, "tx_id": tx_id}
+
+@app.post("/api/deposit/crypto/invoice")
+def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=None)):
+    require_cryptopay()
+    user = current_user(authorization)
+    if data.asset not in ASSET_RATES: raise HTTPException(400, "Unsupported asset")
+    rate = ASSET_RATES[data.asset]
+    credit = int(data.amount * rate)
+    if credit < MIN_CRYPTO_ORBIT or credit > MAX_CRYPTO_ORBIT: raise HTTPException(400, "Amount out of limits")
+    ext_id = f"cp:{user['id']}:{secrets.token_hex(8)}"
+    tx_id = gen_tx_id()
+    with db() as conn:
+        ensure_user(conn, user)
+        conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, transaction_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'cryptopay',%s,%s,%s,%s,%s,%s,'pending')", (user["id"], ext_id, tx_id, data.amount, data.asset, rate, credit))
+    r = requests.post(f"{CRYPTOPAY_API}/createInvoice", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, json={"asset": data.asset, "amount": str(data.amount), "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10).json()
+    if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed")
+    return {"pay_url": r["result"]["bot_invoice_url"], "credit": credit, "tx_id": tx_id}
+
+class WithdrawIn(BaseModel):
+    amount_orbit: int = Field(ge=MIN_WITHDRAW_ORBIT)
+    asset: str
+    address: str = Field(min_length=10)
+
+@app.post("/api/withdraw/request")
+def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if data.asset not in ASSET_RATES: raise HTTPException(400, "Unsupported asset")
+    rate = ASSET_RATES[data.asset]
+    with db() as conn:
+        ensure_user(conn, user)
+        conn.execute("SELECT telegram_id FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],))
+        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+        if data.amount_orbit > p["balance"]: raise HTTPException(400, "Insufficient balance")
+        pending_total = conn.execute("SELECT COALESCE(SUM(amount_debit), 0) as total FROM withdrawals WHERE telegram_id=%s AND status='pending'", (user["id"],)).fetchone()["total"]
+        if pending_total + data.amount_orbit > p["balance"]: raise HTTPException(400, "Сумма всех активных заявок превышает ваш баланс")
+        amount_out = data.amount_orbit / rate
+        tx_id = gen_tx_id()
+        conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.amount_orbit, user["id"]))
+        wid = conn.execute("INSERT INTO withdrawals (telegram_id, transaction_id, amount_debit, amount_out, currency, address, status) VALUES (%s,%s,%s,%s,%s,%s,'pending') RETURNING id", (user["id"], tx_id, data.amount_orbit, amount_out, data.asset, data.address)).fetchone()["id"]
+    
+    send_admin_msg(
+        f"🔔 <b>Новая заявка на вывод!</b>\nTXID: <code>{tx_id}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>",
+        reply_markup={
+            "inline_keyboard": [[
+                {"text": "✅ Оплачено", "callback_data": f"approve_{wid}"},
+                {"text": "❌ Отклонить", "callback_data": f"reject_{wid}"}
+            ]]
+        }
+    )
+    
+    return {"withdrawal_id": wid, "status": "pending", "tx_id": tx_id}
+
+@app.get("/api/withdrawals")
+def get_withdrawals(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        w = conn.execute("SELECT id, transaction_id, amount_debit, amount_out, currency, address, status, admin_comment, created_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC", (user["id"],)).fetchall()
+    return {"withdrawals": w}
+
+@app.get("/api/admin/withdrawals")
+def admin_withdrawals(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
+    with db() as conn:
+        w = conn.execute("SELECT w.*, p.username FROM withdrawals w JOIN players p ON w.telegram_id=p.telegram_id ORDER BY w.id DESC").fetchall()
+    return {"withdrawals": w}
+
+class ApproveIn(BaseModel):
+    w_id: int
+    comment: str = "Paid manually"
+
+@app.post("/api/admin/withdrawals/approve")
+def admin_approve(data: ApproveIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
+    with db() as conn:
+        conn.execute("UPDATE withdrawals SET status='paid', admin_comment=%s, completed_at=NOW() WHERE id=%s", (data.comment, data.w_id))
+    return {"ok": True}
+
+@app.post("/api/admin/withdrawals/reject")
+def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
+    with db() as conn:
+        w = conn.execute("SELECT * FROM withdrawals WHERE id=%s AND status='pending' FOR UPDATE", (data.w_id,)).fetchone()
+        if w:
+            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
+            conn.execute("UPDATE withdrawals SET status='rejected', admin_comment=%s, completed_at=NOW() WHERE id=%s", (data.comment, data.w_id))
+    return {"ok": True}
+
+@app.post("/api/telegram/webhook")
+async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = Header(default="")):
+    if not TG_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TG_WEBHOOK_SECRET): raise HTTPException(403)
+    update = await request.json()
+    
+    cq = update.get("callback_query")
+    if cq:
+        user_id = cq["from"]["id"]
+        if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerCallbackQuery", json={"callback_query_id": cq["id"], "text": "Нет прав"})
+            return {"ok": True}
+            
+        data = cq["data"]
+        action, wid = data.split("_")
+        wid = int(wid)
+        
+        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerCallbackQuery", json={"callback_query_id": cq["id"]})
+        
+        with db() as conn:
+            w = conn.execute("SELECT * FROM withdrawals WHERE id=%s FOR UPDATE", (wid,)).fetchone()
+            if not w or w["status"] != 'pending':
+                return {"ok": True}
+                
+            if action == "approve":
+                conn.execute("UPDATE withdrawals SET status='paid', completed_at=NOW() WHERE id=%s", (wid,))
+                send_user_msg(w["telegram_id"], f"✅ Ваша заявка на вывод {w['amount_debit']} ◈ (TXID: {w['transaction_id']}) одобрена и выплачена!")
+                new_text = f"✅ <b>ВЫПЛАЧЕНО</b>\nTXID: {w['transaction_id']}\nUser: {w['telegram_id']}\nСумма: {w['amount_debit']} ◈"
+            else:
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
+                conn.execute("UPDATE withdrawals SET status='rejected', completed_at=NOW() WHERE id=%s", (wid,))
+                send_user_msg(w["telegram_id"], f"❌ Ваша заявка на вывод {w['amount_debit']} ◈ (TXID: {w['transaction_id']}) отклонена. Средства возвращены на баланс.")
+                new_text = f"❌ <b>ОТКЛОНЕНО</b>\nTXID: {w['transaction_id']}\nUser: {w['telegram_id']}\nСумма: {w['amount_debit']} ◈"
+                
+        try:
+            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/editMessageText", json={
+                "chat_id": cq["message"]["chat"]["id"],
+                "message_id": cq["message"]["message_id"],
+                "text": new_text,
+                "parse_mode": "HTML"
+            })
+        except: pass
+        return {"ok": True}
+
+    pcq = update.get("pre_checkout_query")
+    if pcq:
+        try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
+        except: pass
+        return {"ok": True}
+        
+    sp = (update.get("message") or {}).get("successful_payment")
+    if sp:
+        ext_id = sp.get("invoice_payload")
+        if ext_id:
+            with db() as conn:
+                dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
+                if dep:
+                    conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(sp), dep["id"]))
+                    conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
+            return {"ok": True}
+
+    msg = update.get("message")
+    if msg and "text" in msg:
+        text = msg["text"].strip()
+        chat_id = msg["chat"]["id"]
+        user_id = msg["from"]["id"]
+        
+        if text.startswith("/start"):
+            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nПолезные команды:\n/deposit — как пополнить\n/withdraw_status — статус вывода\n/support — связь с админом")
+            
+        # КОМАНДЫ ДЛЯ ИГРОКОВ
+        elif text == "/deposit":
+            send_user_msg(chat_id, "💳 <b>Как пополнить баланс:</b>\n1. Зайди в приложение\n2. Нажми кнопку «Пополнить»\n3. Выбери Stars или Крипту\n\nЕсли оплата прошла, а баланс не изменился, напиши:\n/deposit_help <номер_транзакции>")
+            
+        elif text.startswith("/deposit_help"):
+            parts = text.split()
+            tx_id = parts[1] if len(parts) > 1 else "Не указан"
+            send_admin_msg(f"⚠️ <b>Проблема с депозитом!</b>\nUser: <code>{user_id}</code>\nTXID: <code>{tx_id}</code>\nПроверь в базе.")
+            send_user_msg(chat_id, "✅ Запрос передан админу. Ожидайте ответа.")
+            
+        elif text == "/withdraw_status":
+            with db() as conn:
+                w_list = conn.execute("SELECT transaction_id, amount_debit, status, created_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC LIMIT 3", (user_id,)).fetchall()
+            
+            if not w_list:
+                send_user_msg(chat_id, "📭 У вас нет заявок на вывод.")
+            else:
+                msg_text = "📊 <b>Последние заявки:</b>\n\n"
+                for w in w_list:
+                    status_emoji = "⏳" if w['status']=='pending' else "✅" if w['status']=='paid' else "❌"
+                    msg_text += f"{status_emoji} <code>{w['transaction_id']}</code> — {w['amount_debit']} ◈\n"
+                send_user_msg(chat_id, msg_text + "\nЕсли заявка висит долго, напиши:\n/withdraw_help <номер_транзакции>")
+
+        elif text.startswith("/withdraw_help"):
+            parts = text.split()
+            tx_id = parts[1] if len(parts) > 1 else "Не указан"
+            send_admin_msg(f"⚠️ <b>Проблема с выводом!</b>\nUser: <code>{user_id}</code>\nTXID: <code>{tx_id}</code>\nПроверь статус.")
+            send_user_msg(chat_id, "✅ Запрос передан админу. Ожидайте ответа.")
+
+        elif text == "/support":
+            admin_username = "@admin" 
+            send_user_msg(chat_id, f"🛠 По всем вопросам пиши: {admin_username}")
+
+        elif text.startswith("/report"):
+            parts = text.split(maxsplit=1)
+            if len(parts) < 2:
+                send_user_msg(chat_id, "❌ Напиши текст проблемы: <code>/report У меня не работает кнопка</code>")
+            else:
+                report_text = parts[1]
+                send_admin_msg(f"📩 <b>Репорт от игрока!</b>\nUser: <code>{user_id}</code>\nТекст: {report_text}")
+                send_user_msg(chat_id, "✅ Твой репорт отправлен админу.")
+
+        # КОМАНДЫ ДЛЯ АДМИНА
+        elif text == "/check":
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+            
+            msg_parts = ["⚙️ <b>ДИАГНОСТИКА СИСТЕМЫ</b>\n"]
+            if ADMIN_ID == 0 and not ADMIN_IDS:
+                msg_parts.append("❌ <b>ADMIN_ID:</b> Не задан.")
+            else:
+                actual_admin = ADMIN_IDS[0] if ADMIN_IDS else ADMIN_ID
+                msg_parts.append(f"✅ <b>ADMIN_ID:</b> Настроен ({actual_admin}). Твой ID: {user_id}.")
+            try:
+                with db() as conn:
+                    conn.execute("SELECT 1")
+                msg_parts.append("✅ <b>База данных:</b> Подключена.")
+            except Exception as e:
+                msg_parts.append(f"❌ <b>База данных:</b> Ошибка! ({e})")
+            try:
+                r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=5).json()
+                if r.get("ok"):
+                    url = r["result"].get("url")
+                    if url: msg_parts.append("✅ <b>Webhook:</b> Установлен.")
+                    else: msg_parts.append("❌ <b>Webhook:</b> Не установлен!")
+            except:
+                msg_parts.append("⚠️ <b>Webhook:</b> Ошибка проверки.")
+            if not CRYPTOPAY_TOKEN: msg_parts.append("⚠️ <b>CryptoPay:</b> Токен не задан.")
+            else: msg_parts.append("✅ <b>CryptoPay:</b> Токен задан.")
+
+            msg_parts.append("\n📜 <b>СТАТУС КОМАНД:</b>")
+            if TG_WEBHOOK_SECRET and r.get("ok") and r["result"].get("url"):
+                 msg_parts.append("✅ /start — работает (Webhook активен)")
+            else:
+                 msg_parts.append("❌ /start — Webhook не активен!")
+            try:
+                with db() as conn:
+                    conn.execute("SELECT id FROM withdrawals LIMIT 1")
+                msg_parts.append("✅ /withdrawals — работает (База доступна)")
+            except Exception:
+                msg_parts.append("❌ /withdrawals — ошибка БД")
+            try:
+                with db() as conn:
+                    conn.execute("SELECT telegram_id FROM players LIMIT 1")
+                msg_parts.append("✅ /add и /set — работают (База доступна)")
+            except Exception:
+                msg_parts.append("❌ /add и /set — ошибка БД")
+            msg_parts.append("✅ /check — работает")
+
+            msg_parts.append("\n🔔 <b>Тест уведомления:</b>")
+            try:
+                res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID or user_id, "text": "🔔 Тест", "parse_mode": "HTML"}, timeout=5)
+                if res.ok: msg_parts.append("✅ Тестовое уведомление отправлено.")
+                else: msg_parts.append(f"❌ Ошибка: {res.text}")
+            except Exception as e: msg_parts.append(f"❌ Ошибка: {e}")
+            try:
+                with db() as conn:
+                    pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
+                msg_parts.append(f"\n⏳ <b>Заявок в ожидании:</b> {pending}")
+            except: pass
+            send_user_msg(chat_id, "\n".join(msg_parts))
+            return {"ok": True}
+            
+        elif text in ("/withdrawals", "/requests"):
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+            
+            try:
+                with db() as conn:
+                    pending = conn.execute("SELECT * FROM withdrawals WHERE status='pending' ORDER BY id ASC LIMIT 10").fetchall()
+                    
+                if not pending:
+                    send_user_msg(chat_id, "📭 Нет активных заявок на вывод.")
+                    return {"ok": True}
+                    
+                for w in pending:
+                    text_msg = f"🔔 <b>Заявка на вывод</b>\nTXID: <code>{w['transaction_id']}</code>\nUser: <code>{w['telegram_id']}</code>\nСумма: {w['amount_debit']} ◈\nВыплатить: {float(w['amount_out']):.6f} {w['currency']}\nАдрес: <code>{w['address']}</code>"
+                    reply_markup = {
+                        "inline_keyboard": [[
+                            {"text": "✅ Оплачено", "callback_data": f"approve_{w['id']}"},
+                            {"text": "❌ Отклонить", "callback_data": f"reject_{w['id']}"}
+                        ]]
+                    }
+                    payload = {
+                        "chat_id": chat_id,
+                        "text": text_msg,
+                        "parse_mode": "HTML",
+                        "reply_markup": reply_markup
+                    }
+                    res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=5)
+                    if not res.ok:
+                        send_user_msg(chat_id, f"❌ Ошибка Telegram: {res.text}")
+                    time.sleep(0.3)
+            except Exception as e:
+                send_user_msg(chat_id, f"❌ Ошибка Python: {e}")
+                
+            return {"ok": True}
+
+        elif text.startswith("/add ") or text.startswith("/set "):
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+            
+            parts = text.split()
+            cmd = parts[0]
+            target_id = user_id
+            amount = 0
+            
+            if len(parts) == 2 and parts[1].lstrip("-").isdigit():
+                amount = int(parts[1])
+            elif len(parts) == 3 and parts[1].isdigit() and parts[2].lstrip("-").isdigit():
+                target_id = int(parts[1])
+                amount = int(parts[2])
+            else:
+                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/set 5000</code> или <code>/set 7436871613 5000</code>")
+                return {"ok": True}
+
+            with db() as conn:
+                if target_id != user_id:
+                    target_player = conn.execute("SELECT telegram_id FROM players WHERE telegram_id=%s", (target_id,)).fetchone()
+                    if not target_player:
+                        send_user_msg(chat_id, f"❌ Пользователь с ID <code>{target_id}</code> не найден.")
+                        return {"ok": True}
+                
+                ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (amount, target_id))
+                new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (target_id,)).fetchone()["balance"]
+            
+            msg_text = f"✅ Начислено <b>{amount} ◈</b> пользователю <code>{target_id}</code>." if target_id != user_id else f"✅ Начислено <b>{amount} ◈</b> на твой баланс."
+            send_user_msg(chat_id, f"{msg_text}\nНовый баланс: <b>{new_bal} ◈</b>")
+            return {"ok": True}
+    return {"ok": True}
+
+def verify_cp_sig(body: bytes, sig: str) -> bool:
+    secret = hashlib.sha256(CRYPTOPAY_TOKEN.encode()).digest()
+    return hmac.compare_digest(hmac.new(secret, body, hashlib.sha256).hexdigest(), sig or "")
+
+@app.post("/api/cryptopay/webhook")
+async def cp_webhook(request: Request):
+    require_cryptopay()
+    body = await request.body(); sig = request.headers.get("crypto-pay-api-signature", "")
+    if not verify_cp_sig(body, sig): raise HTTPException(403, "bad signature")
+    u = json.loads(body)
+    if u.get("update_type") != "invoice_paid": return {"ok": True}
+    ext_id = (u.get("payload") or {}).get("payload")
+    if not ext_id: return {"ok": True}
+    with db() as conn:
+        dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
+        if dep:
+            conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(u), dep["id"]))
+            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
+    return {"ok": True}
