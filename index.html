@@ -25,9 +25,9 @@
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:clamp(13px, 3vw, 15px) Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
 button{font:inherit;border:0;cursor:pointer;color:inherit}
 
-/* ВОДЯНОЙ ЗНАК */
 .app{max-width:520px;margin:auto;padding:clamp(12px, 4vw, 20px);position:relative;z-index:1}
 
+/* Водяной знак на фоне (ТЕПЕРЬ SVG) */
 .app::before {
     content: "";
     position: fixed;
@@ -46,9 +46,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
 .brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
 .brand span{color:var(--text)}
-.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 16px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
+.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
 
-/* КАРТОЧКА БАЛАНСА (КАК НА СКРИНЕ) */
+/* КАРТОЧКА БАЛАНСА */
 .balance{
     background:linear-gradient(135deg,#2b0d12,#14090b 72%);
     border:1px solid var(--line);
@@ -59,18 +59,20 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     position: relative;
     overflow: hidden;
 }
+/* Лилия на фоне карточки (ТЕПЕРЬ SVG) */
 .balance::after { 
-    content: "⚜"; 
+    content: ""; 
     position: absolute; 
     right: -10px; 
     bottom: -20px; 
-    font-size: clamp(80px, 25vw, 120px); 
-    color: rgba(212,175,55,0.05); 
+    width: clamp(80px, 25vw, 120px); 
+    height: clamp(80px, 25vw, 120px);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.05' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
     pointer-events: none; 
     z-index: 0; 
-    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
-    font-variant-emoji: text;
-    line-height: 1;
 }
 .balance > * { position: relative; z-index: 1; }
 
@@ -78,16 +80,14 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
 .amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; text-transform:uppercase; }
 
-/* ИКОНКА МОНЕТЫ (ТОТ САМЫЙ ШРИФТ) */
+/* ИКОНКА МОНЕТЫ (ТЕПЕРЬ SVG) */
 .coin{
     color:var(--gold);
-    font-size:clamp(22px, 6vw, 28px);
     margin-right: 4px;
     display:flex; align-items:center;
     filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));
-    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
-    font-variant-emoji: text;
 }
+.coin svg { width: clamp(22px, 6vw, 28px); height: clamp(22px, 6vw, 28px); fill: currentColor; }
 
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
 .action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:transparent;color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
@@ -243,11 +243,26 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 </head>
 <body>
 
+<!-- БИБЛИОТЕКА SVG ИКОНОК -->
+<svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFF5C2" />
+            <stop offset="40%" stop-color="#F5D77B" />
+            <stop offset="100%" stop-color="#D4AF37" />
+        </linearGradient>
+    </defs>
+    <!-- Виндовс Лилия -->
+    <symbol id="ico-lily" viewBox="0 0 24 24">
+        <path d="M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z"/>
+    </symbol>
+</svg>
+
 <div class="app">
- <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">⚜</div></header>
+ <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar"><svg style="width:18px;height:18px;fill:currentColor;"><use href="#ico-lily"/></svg></div></header>
  <section class="balance">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
-  <div class="amount"><span class="coin">⚜</span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
+  <div class="amount"><span class="coin"><svg><use href="#ico-lily"/></svg></span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
   <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
  </section>
 
@@ -287,7 +302,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
               <div class="countdown" id="countdown"></div>
               
               <div class="controls">
-               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ⚜</span></div>
+               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></span></div>
                <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
                
                <div class="labelrow" style="margin-top:13px">
@@ -339,7 +354,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                          <h3 style="color:var(--gold); font-size:24px; margin:0;" id="minesMult">1.00x</h3>
                          <p class="muted" id="minesResultText" style="min-height:16px;"></p>
                      </div>
-                     <button class="play cashout" id="minesCashoutBtn" disabled>ЗАБРАТЬ 0 ⚜</button>
+                     <button class="play cashout" id="minesCashoutBtn" disabled>ЗАБРАТЬ 0 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></button>
                  </div>
              </section>
          </div>
@@ -361,8 +376,8 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
             <div class="roulette-pointer"></div>
             <div class="roulette-track" id="rouletteTrack"></div>
         </div>
-        <h1 id="rouletteResult" style="font-size:26px; margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 ⚜</h1>
-        <button class="dep-btn" id="spinBtn" style="margin-top:6px;">Открыть за 100 ⚜</button>
+        <h1 id="rouletteResult" style="font-size:26px; margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></h1>
+        <button class="dep-btn" id="spinBtn" style="margin-top:6px;">Открыть за 100 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></button>
         <button class="dep-btn" id="closeRouletteBtn" style="margin-top:6px; background:var(--panel2); color:var(--gold); border:1px solid var(--gold-dark); display:none;">Забрать</button>
     </div>
 </div>
@@ -972,11 +987,11 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      
      $('rouletteTitle').textContent = 'Открытие бокса';
      $('rouletteResult').style.opacity = '0';
-     $('rouletteResult').textContent = '0 ⚜';
+     $('rouletteResult').innerHTML = '0 <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
      
      $('spinBtn').style.display = 'block';
      $('spinBtn').disabled = false;
-     $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' ⚜';
+     $('spinBtn').innerHTML = 'Открыть за ' + fmt(cost) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
      
      $('closeRouletteBtn').style.display = 'none';
      
@@ -1049,7 +1064,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
              
              spinTimeout2 = setTimeout(() => {
                  spinning = false;
-                 $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} ⚜` : `Пусто`;
+                 $('rouletteResult').innerHTML = winAmount > 0 ? `+${fmt(winAmount)} <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>` : `Пусто`;
                  $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
                  $('rouletteResult').style.opacity = '1';
                  
@@ -1152,7 +1167,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      
      $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
      const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-     $('minesCashoutBtn').textContent = 'ЗАБРАТЬ ' + fmt(winAmount) + ' ⚜';
+     $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ ' + fmt(winAmount) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
      $('minesCashoutBtn').disabled = currentMinesGame.opened_cells.length === 0;
  }
 
@@ -1202,7 +1217,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
              
              $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
              const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-             $('minesCashoutBtn').textContent = 'ЗАБРАТЬ ' + fmt(winAmount) + ' ⚜';
+             $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ ' + fmt(winAmount) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
              $('minesCashoutBtn').disabled = false;
              $('minesResultText').textContent = 'Найдено безопасных: ' + currentMinesGame.opened_cells.length;
              
@@ -1210,7 +1225,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                  isMinesAnimationPlaying = true; 
                  $('minesResultText').textContent = 'Вы открыли все безопасные клетки!';
                  $('minesCashoutBtn').disabled = true;
-                 $('minesCashoutBtn').textContent = 'ВЫИГРАНО +' + fmt(res.payout) + ' ⚜';
+                 $('minesCashoutBtn').innerHTML = 'ВЫИГРАНО +' + fmt(res.payout) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
                  $('minesCashoutBtn').style.background = 'var(--green)';
                  
                  minesResetTimeout = setTimeout(() => {
@@ -1248,7 +1263,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          renderBalance();
          
          $('minesResultText').textContent = 'Успешный вывод!';
-         $('minesCashoutBtn').textContent = 'ВЫИГРАНО +' + fmt(res.payout) + ' ⚜';
+         $('minesCashoutBtn').innerHTML = 'ВЫИГРАНО +' + fmt(res.payout) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
          $('minesCashoutBtn').style.background = 'var(--green)';
          $('minesStatusTag').textContent = 'ВЫИГРАЛ';
          
@@ -1471,7 +1486,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  async function boot(){
    if (tg?.initDataUnsafe?.user) {
      const u = tg.initDataUnsafe.user;
-     $('avatar').textContent = '⚜';
+     $('avatar').innerHTML = '<svg style="width:18px;height:18px;fill:currentColor;"><use href="#ico-lily"/></svg>';
    }
    
    renderBoxes();
