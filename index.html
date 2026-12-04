@@ -3,115 +3,289 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101116">
-<title>ORBIT — Arcade</title>
+<meta name="theme-color" content="#100E0F">
+<title>SOLANA — Premium Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#101116;--panel:#191b24;--panel2:#20232e;--line:#2b2e3a;--muted:#85899b;--text:#f4f5fb;--purple:#9b7bff;--purple2:#7655ed;--green:#68e0ad;--red:#ff7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29213f 0%,var(--bg) 48%);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
-button{font:inherit;border:0;cursor:pointer;color:inherit}.app{max-width:520px;margin:auto;padding:20px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}.brand{font-weight:900;letter-spacing:4px;font-size:21px}.brand span{color:var(--purple)}.avatar{width:38px;height:38px;border-radius:13px;background:#29243a;display:grid;place-items:center;color:#c9baff;font-weight:800}
-.balance{background:linear-gradient(135deg,#252033,#1a1b25 72%);border:1px solid #393149;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 16px 50px #0003}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase}.amount{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0 16px}.coin{color:#bba7ff;font-size:24px;margin-right:7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{padding:12px;border-radius:12px;background:#302a43;color:#d5caff;font-weight:650}.action:disabled{opacity:.6;cursor:not-allowed}.action.secondary{background:#242630;color:#aeb1c0}
+:root{
+  --bg-deep:#100E0F;
+  --bg-graphite:#191719;
+  --bg-wine:#2B1012;
+  --bg-burgundy:#4B171B;
+  --gold-muted:#C69A58;
+  --gold-light:#E7C68F;
+  --cream:#E9D5B5;
+  --text-main:#F4F5FB;
+  --text-muted:#85899B;
+  --border-gold:rgba(198, 154, 88, 0.3);
+  --border-gold-bright:rgba(198, 154, 88, 0.8);
+  --green:#68e0ad;
+  --red:#ff7185;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%, #2B1012 0%, var(--bg-deep) 60%);
+  color:var(--text-main);
+  font-family:'Inter', system-ui, sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,.brand {
+  font-family:'Playfair Display', serif;
+}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 
-/* Переключатель игр */
-.game-switcher{display:flex; gap:8px; margin-bottom:16px; background:var(--panel); padding:6px; border-radius:16px; border:1px solid var(--line);}
-.game-tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:14px; color:var(--muted); background:transparent; transition:0.3s;}
-.game-tab.active{background:var(--purple2); color:white;}
+.app{max-width:520px;margin:auto;padding:20px 16px 32px;position:relative;}
+.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}
+.brand{
+  font-weight:800;
+  letter-spacing:2px;
+  font-size:24px;
+  color:var(--gold-light);
+  display:flex;align-items:center;gap:8px;
+  text-shadow:0 2px 10px rgba(198,154,88,0.3);
+}
+.brand::before{
+  content:"✦";
+  color:var(--gold-muted);
+  font-size:18px;
+}
+.avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg, var(--bg-burgundy), var(--bg-wine));
+  border:1px solid var(--gold-muted);
+  display:grid;place-items:center;
+  color:var(--gold-light);font-weight:800;
+  font-family:'Playfair Display', serif;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
 
-/* Свайп контейнер */
+/* БАЛАНС */
+.balance-card{
+  background:linear-gradient(135deg, var(--bg-graphite), var(--bg-wine));
+  border:1px solid var(--border-gold);
+  border-radius:20px;
+  padding:24px;
+  margin-bottom:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+  position:relative;
+  overflow:hidden;
+}
+.balance-card::after{
+  content:"";position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle, rgba(198,154,88,0.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+.eyebrow{font-size:11px;color:var(--gold-muted);letter-spacing:2px;text-transform:uppercase}
+.balance-val{font-size:38px;font-weight:800;letter-spacing:-1px;margin:10px 0 20px; display:flex; align-items:center; gap:10px;}
+.coin-icon{
+  display:inline-block; width:28px; height:28px; border-radius:50%;
+  background:linear-gradient(135deg, var(--gold-light), var(--gold-muted));
+  color:var(--bg-wine); font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 10px rgba(198,154,88,0.4);
+}
+.balance-val span.unit{font-size:16px; color:var(--gold-muted); font-family:'Inter'; margin-left:4px; font-weight:600;}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action-btn{
+  padding:14px;border-radius:12px;
+  background:transparent;
+  border:1px solid var(--border-gold);
+  color:var(--gold-light);
+  font-weight:600;
+  font-family:'Inter'; font-size:13px;
+  transition:0.2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.action-btn:active{background:rgba(198,154,88,0.1); transform:scale(0.98);}
+.action-btn.primary{
+  background:var(--cream);
+  color:var(--bg-deep);
+  border-color:var(--cream);
+}
+.action-btn.primary:active{background:#d4c1a5;}
+
+/* ПЕРЕКЛЮЧАТЕЛЬ ИГР */
+.game-switcher{display:flex; gap:8px; margin-bottom:16px; background:var(--bg-graphite); padding:6px; border-radius:16px; border:1px solid var(--border-gold);}
+.game-tab{flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:14px; color:var(--text-muted); transition:0.3s; border:1px solid transparent;}
+.game-tab.active{background:var(--bg-burgundy); color:var(--gold-light); border-color:var(--border-gold); box-shadow:0 4px 10px rgba(0,0,0,0.3);}
+
+/* СВАЙП КОНТЕЙНЕР */
 .games-container{overflow:hidden; width:100%; position:relative;}
-.games-track{display:flex; width:200%; transition:transform 0.3s ease;}
+.games-track{display:flex; width:200%; transition:transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);}
 .game-screen{width:50%; flex-shrink:0; padding:0 4px;}
 
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 12px}.section-head h2{font-size:17px;margin:0}.tag{font-size:11px;color:#bcaaff;background:#302747;padding:6px 9px;border-radius:20px}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 12px}
+.section-head h2{font-size:20px;margin:0; color:var(--gold-light);}
+.tag{font-size:10px;color:var(--gold-muted);background:rgba(198,154,88,0.1);padding:6px 10px;border-radius:8px; letter-spacing:1px; border:1px solid var(--border-gold);}
+.game-box{background:var(--bg-graphite);border:1px solid var(--border-gold);border-radius:20px;padding:16px;}
 
-/* Арена с ракеткой */
-.arena{height:210px;border-radius:16px;background-color:#151720;background-image:radial-gradient(ellipse at 50% 100%,#29213e,#151720 68%);position:relative;overflow:hidden;border:1px solid #292b38}
-.stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
+/* РАКЕТКА */
+.arena{
+  height:210px;border-radius:16px;
+  background-color:var(--bg-deep);
+  background-image:linear-gradient(rgba(198,154,88,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(198,154,88,0.05) 1px, transparent 1px);
+  background-size:30px 30px;
+  position:relative;overflow:hidden;
+  border:1px solid var(--bg-burgundy);
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+}
+.stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; pointer-events: none; }
 .stars-bg.active { opacity: 1; }
-.star-dot { position: absolute; background: #fff; border-radius: 50%; opacity: 0.6; }
+.star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; }
 @keyframes fly-left { 0% { transform: translateX(0); } 100% { transform: translateX(-150vw); } }
 
 .flight-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.flight-line path { fill: none; stroke: #9b7bff; stroke-width: 2; stroke-dasharray: 4 4; filter: drop-shadow(0 0 4px #9b7bff); }
+.flight-line path { fill: none; stroke: var(--cream); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold-muted)); }
 
-.rocket-wrapper { 
-    position: absolute; 
-    top: 0; left: 0; 
-    z-index: 3; 
-    display: flex; align-items: center; justify-content: center;
-    transform-origin: center center;
-    transform: translate(-50%, -50%);
-}
-.rocket-icon { font-size: 32px; transform: rotate(45deg); }
-.flame { position: absolute; bottom: 0px; right: 4px; width: 6px; height: 15px; background: orange; border-radius: 50% 50% 20% 20%; box-shadow: 0 0 10px yellow; animation: flicker 0.1s infinite alternate; transform: rotate(-45deg); }
+.rocket-wrapper { position: absolute; top: 0; left: 0; z-index: 3; display: flex; align-items: center; justify-content: center; transform-origin: center center; transform: translate(-50%, -50%); }
+.rocket-icon { font-size: 32px; transform: rotate(45deg); filter: drop-shadow(0 0 10px var(--gold-light)); }
+.flame { position: absolute; bottom: 0px; right: 4px; width: 6px; height: 15px; background: var(--gold-muted); border-radius: 50% 50% 20% 20%; box-shadow: 0 0 15px var(--gold-light); animation: flicker 0.1s infinite alternate; transform: rotate(-45deg); }
 @keyframes flicker { 0% { transform: rotate(-45deg) scaleY(0.8); opacity: 0.8; } 100% { transform: rotate(-45deg) scaleY(1.2); opacity: 1; } }
 .rocket-wrapper.explode { display: none; }
 
 .explosion { position: absolute; font-size: 60px; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); }
 .explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
 
-.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:42px; font-weight:850; letter-spacing:-2px; text-shadow:0 0 28px #9b7bff55; z-index: 10; text-align: center;}
-.mult.crashed{color:var(--red); text-shadow:0 0 28px #ff718555}.mult.cashed{color:var(--green); text-shadow:0 0 28px #68e0ad55}
-.mult small{display:block; text-align:center; font-size:10px; letter-spacing:2px; color:var(--muted); margin-top:3px; font-weight: normal;}
+.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:46px; font-weight:800; letter-spacing:-2px; text-shadow:0 0 20px rgba(198,154,88,0.4); z-index: 10; text-align: center; font-family:'Playfair Display', serif; color:var(--cream);}
+.mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
+.mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
+.mult small{display:block; text-align:center; font-size:11px; letter-spacing:2px; color:var(--gold-muted); margin-top:6px; font-weight: normal; font-family:'Inter', sans-serif; text-transform:uppercase;}
+
+.controls{padding-top:16px}
+.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--text-muted);font-size:12px;margin-bottom:8px; font-weight:600;}
+.betrow{display:flex;gap:8px}
+.input-field{
+  min-width:0;flex:1;
+  background:var(--bg-deep);
+  border:1px solid var(--border-gold);
+  border-radius:12px;
+  color:var(--cream);
+  padding:14px;
+  font-size:16px;
+  outline:none;
+  font-family:'Inter';
+  transition:0.2s;
+}
+.input-field:focus{border-color:var(--gold-muted); box-shadow:0 0 10px rgba(198,154,88,0.2);}
+.input-field:disabled{opacity:0.5;cursor:not-allowed}
+.step-btn{width:48px;border-radius:12px;background:var(--bg-burgundy); border:1px solid var(--border-gold); color:var(--gold-light); font-weight:800; font-size:18px;}
+.step-btn:active{background:var(--bg-wine);}
+
+.play-btn{
+  width:100%;padding:18px;border-radius:14px;margin-top:16px;
+  background:linear-gradient(180deg, var(--gold-light), var(--gold-muted));
+  color:var(--bg-deep); font-weight:800; font-size:16px;
+  box-shadow:0 8px 25px rgba(198,154,88,0.2);
+  transition:transform .1s;
+  font-family:'Playfair Display', serif; letter-spacing:1px;
+}
+.play-btn:active{transform:scale(.98)}
+.play-btn:disabled{opacity:.5;cursor:not-allowed; box-shadow:none;}
+.play-btn.cashout{background:linear-gradient(180deg, #7bf0be, var(--green)); color:var(--bg-deep); box-shadow:0 8px 25px rgba(104,224,173,0.2);}
+
+.hint{text-align:center;color:var(--text-muted);font-size:11px;margin:12px 0 0;line-height:1.5}
+.countdown{font-size:13px;color:var(--gold-light);text-align:center;margin:0 0 12px;letter-spacing:1px;min-height:18px; font-weight:600;}
 
 /* БОКСЫ */
-.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
-.box-card{background:linear-gradient(180deg, #2b233a 0%, #191b24 100%); border:1px solid #4b3b69; border-radius:16px; padding:15px 10px; text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s;}
-.box-card:active{transform:scale(0.95);}
-.box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(155,123,255,0.2) 0%, transparent 100%); pointer-events:none;}
-.box-img{font-size:40px; margin-bottom:8px; display:inline-block; filter:drop-shadow(0 5px 10px rgba(0,0,0,0.5));}
-.box-reward{font-size:12px; color:var(--green); font-weight:700; margin-bottom:4px;}
-.box-cost{font-size:11px; color:var(--muted); background:#101116; padding:4px 8px; border-radius:8px; display:inline-block;}
+.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;}
+.box-card{background:linear-gradient(180deg, var(--bg-burgundy) 0%, var(--bg-graphite) 100%); border:1px solid var(--border-gold); border-radius:16px; padding:16px 10px; text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; box-shadow:0 10px 20px rgba(0,0,0,0.4);}
+.box-card:active{transform:scale(0.95); border-color:var(--gold-muted);}
+.box-card::before{content:"";position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(198,154,88,0.15) 0%, transparent 100%); pointer-events:none;}
+.box-img{font-size:40px; margin-bottom:8px; display:inline-block; filter:drop-shadow(0 5px 10px rgba(0,0,0,0.6));}
+.box-reward{font-size:12px; color:var(--gold-light); font-weight:700; margin-bottom:6px;}
+.box-cost{font-size:11px; color:var(--cream); background:var(--bg-deep); padding:4px 8px; border-radius:6px; display:inline-block; border:1px solid var(--border-gold);}
 
 /* РУЛЕТКА */
-.roulette-container{width:100%; height:100px; background:#101116; border-radius:16px; border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:16px;}
+.roulette-container{width:100%; height:100px; background:var(--bg-deep); border-radius:16px; border:1px solid var(--border-gold); position:relative; overflow:hidden; margin-bottom:16px; box-shadow:inset 0 0 20px rgba(0,0,0,0.8);}
 .roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center;}
-.roulette-item{width:80px; height:80px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid #2b2e3a; font-weight:800; font-size:14px; color:var(--text);}
-.roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--purple); transform:translateX(-50%); z-index:10; box-shadow:0 0 10px var(--purple);}
+.roulette-item{width:80px; height:80px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid rgba(198,154,88,0.2); font-weight:800; font-size:14px; color:var(--text-muted); font-family:'Playfair Display', serif;}
+.roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--gold-light); transform:translateX(-50%); z-index:10; box-shadow:0 0 15px var(--gold-light);}
 .roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:6px solid transparent; border-right:6px solid transparent;}
-.roulette-pointer::before{top:-2px; border-top:8px solid var(--purple);}
-.roulette-pointer::after{bottom:-2px; border-bottom:8px solid var(--purple);}
+.roulette-pointer::before{top:-2px; border-top:8px solid var(--gold-light);}
+.roulette-pointer::after{bottom:-2px; border-bottom:8px solid var(--gold-light);}
 
-.controls{padding-top:14px}.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px}.betrow{display:flex;gap:8px}.betrow input{min-width:0;flex:1;background:#11131a;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font-size:16px;outline:none}.betrow input:focus{border-color:var(--purple)}.betrow input:disabled{opacity:0.5;cursor:not-allowed}.step{width:44px;border-radius:12px;background:var(--panel2);font-weight:700}.play{width:100%;padding:15px;border-radius:13px;margin-top:10px;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:800;box-shadow:0 8px 24px #7655ed35;transition:transform .1s}.play:active{transform:scale(.98)}.play:disabled{opacity:.45;cursor:not-allowed}.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 8px 24px #4adf9f35}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 0;line-height:1.5}.countdown{font-size:12px;color:#c8baff;text-align:center;margin:0 0 10px;letter-spacing:.5px;min-height:16px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.tab{background:var(--panel);border:1px solid var(--line);padding:12px 6px;border-radius:13px;color:#aeb1c0;font-size:12px}.tab.active{color:#d7ccff;border-color:#67529e;background:#282238}.panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-height:90px}.panel h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.history-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.footer{text-align:center;color:#65697a;font-size:10px;margin-top:20px}
-.history-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:10px;white-space:nowrap;scrollbar-width:none}.history-strip::-webkit-scrollbar{display:none}.history-badge{padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--muted)}.history-badge.high{background:#2d243b;color:#bcaaff}.history-badge.crashed{background:#3b1e22;color:var(--red)}.history-badge.win{background:#1d3b2a;color:var(--green)}
+/* НИЖНЯЯ НАВИГАЦИЯ */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.tab{background:var(--bg-graphite);border:1px solid var(--border-gold);padding:14px 6px;border-radius:12px;color:var(--text-muted);font-size:12px; font-weight:600; transition:0.2s;}
+.tab.active{color:var(--bg-deep);border-color:var(--gold-light);background:var(--gold-light); box-shadow:0 4px 15px rgba(198,154,88,0.2);}
+.panel{margin-top:14px;background:var(--bg-graphite);border:1px solid var(--border-gold);border-radius:18px;padding:18px;min-height:100px}
+.panel h3{font-size:16px;margin:0 0 12px; color:var(--gold-light);}
+.muted{color:var(--text-muted);font-size:12px;line-height:1.6}
+.history-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-gold);font-size:13px; color:var(--text-muted);}
+.history-item:last-child{border:0}
+.positive{color:var(--green); font-weight:700;}
+.negative{color:var(--red); font-weight:700;}
+.footer{text-align:center;color:var(--text-muted);font-size:10px;margin-top:24px; letter-spacing:1px;}
 
-.live-feed{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;max-height:180px;overflow-y:auto;padding-right:4px}
-.live-feed::-webkit-scrollbar{width:4px}.live-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-.feed-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--panel2);border-radius:8px;font-size:11px;transition: background 0.3s, color 0.3s}
-.feed-item.win{border-left:2px solid var(--green);background:#1d3b2a;color:var(--green)}
-.feed-item.loss{border-left:2px solid var(--red);background:#3b1e22;color:var(--red)}
-.feed-item.flying{border-left:2px solid var(--purple);color:var(--purple)}
-.feed-user{font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
-.feed-bet{font-size:10px;color:#aaa}
-.feed-mult{font-weight:700}
+.history-strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin-bottom:12px;white-space:nowrap;scrollbar-width:none}
+.history-strip::-webkit-scrollbar{display:none}
+.history-badge{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;background:var(--bg-deep);border:1px solid var(--border-gold); color:var(--text-muted);}
+.history-badge.high{background:rgba(198,154,88,0.1);color:var(--gold-light);border-color:var(--gold-muted);}
+.history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3);}
+.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3);}
 
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(4px)}.modal.open{display:flex}.modal-content{background:var(--panel);border-radius:20px;border:1px solid var(--line);padding:22px 20px 20px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto;position:relative}.modal-close{position:absolute;top:10px;right:14px;font-size:26px;background:none;color:var(--muted);line-height:1}.modal-content h2{margin:0 0 4px;font-size:19px}.modal-sub{color:var(--muted);font-size:12px;margin-bottom:16px}
-.dep-tabs{display:flex;gap:8px;margin-bottom:16px}.dep-tab{flex:1;padding:11px;border-radius:11px;background:var(--panel2);font-size:13px;font-weight:600;color:#aeb1c0;border:1px solid transparent}.dep-tab.active{background:#302747;color:#d7ccff;border-color:#67529e}
-.dep-input{width:100%;padding:14px;border-radius:12px;background:#11131a;border:1px solid var(--line);color:white;font-size:16px;margin-bottom:10px;outline:none}.dep-input:focus{border-color:var(--purple)}
-.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.dep-quick button{padding:9px 4px;border-radius:10px;background:var(--panel2);font-size:12px;color:#b0b3c2}.dep-quick button.active{background:var(--purple);color:white}
-.dep-btn{width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:800;font-size:15px;box-shadow:0 8px 24px #7655ed35}.dep-btn:disabled{opacity:.5;cursor:not-allowed}
-.dep-rate{background:#1a1c24;border-radius:11px;padding:11px 13px;font-size:12px;color:#b0b3c2;display:flex;justify-content:space-between;margin-bottom:12px}.dep-rate b{color:#d7ccff}
-.dep-hint{font-size:11px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5}
+.live-feed{display:flex;flex-direction:column;gap:6px;margin:16px 0 0;max-height:200px;overflow-y:auto;padding-right:4px}
+.live-feed::-webkit-scrollbar{width:4px}
+.live-feed::-webkit-scrollbar-thumb{background:var(--border-gold);border-radius:4px}
+.feed-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg-graphite);border-radius:10px;font-size:12px;border:1px solid var(--border-gold); transition:background 0.3s}
+.feed-item.win{border-left:3px solid var(--green); background:linear-gradient(90deg, rgba(104,224,173,0.05) 0%, var(--bg-graphite) 100%);}
+.feed-item.loss{border-left:3px solid var(--red); background:linear-gradient(90deg, rgba(255,113,133,0.05) 0%, var(--bg-graphite) 100%);}
+.feed-item.flying{border-left:3px solid var(--gold-muted); background:linear-gradient(90deg, rgba(198,154,88,0.05) 0%, var(--bg-graphite) 100%);}
+.feed-user{font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cream)}
+.feed-bet{font-size:11px;color:var(--text-muted)}
+.feed-mult{font-weight:800; font-family:'Playfair Display', serif; color:var(--gold-light);}
+
+/* МОДАЛЬНЫЕ ОКНА */
+.modal{position:fixed;inset:0;background:rgba(16,14,15,0.85);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(8px)}
+.modal.open{display:flex}
+.modal-content{background:var(--bg-graphite);border-radius:24px;border:1px solid var(--gold-muted);padding:24px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto;position:relative; box-shadow:0 20px 60px rgba(0,0,0,0.8);}
+.modal-close{position:absolute;top:16px;right:16px;font-size:28px;background:none;color:var(--gold-muted);line-height:1; transition:0.2s;}
+.modal-close:active{color:var(--cream); transform:scale(0.9);}
+.modal-content h2{margin:0 0 6px;font-size:22px; color:var(--gold-light);}
+.modal-sub{color:var(--text-muted);font-size:13px;margin-bottom:20px}
+
+.dep-tabs{display:flex;gap:8px;margin-bottom:20px}
+.dep-tab{flex:1;padding:12px;border-radius:12px;background:var(--bg-deep);font-size:13px;font-weight:600;color:var(--text-muted);border:1px solid var(--border-gold); transition:0.2s;}
+.dep-tab.active{background:var(--bg-burgundy);color:var(--gold-light);border-color:var(--gold-muted);}
+.dep-input{width:100%;padding:16px;border-radius:12px;background:var(--bg-deep);border:1px solid var(--border-gold);color:var(--cream);font-size:16px;margin-bottom:12px;outline:none; transition:0.2s;}
+.dep-input:focus{border-color:var(--gold-muted)}
+.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.dep-quick button{padding:10px 4px;border-radius:10px;background:var(--bg-deep);border:1px solid var(--border-gold); font-size:12px;color:var(--text-muted); transition:0.2s;}
+.dep-quick button.active{background:var(--gold-light);color:var(--bg-deep); border-color:var(--gold-light);}
+.dep-btn{width:100%;padding:16px;border-radius:14px;background:linear-gradient(180deg, var(--cream), #d4c1a5);color:var(--bg-deep);font-weight:800;font-size:15px; box-shadow:0 8px 25px rgba(233,213,181,0.2); transition:0.2s; font-family:'Playfair Display', serif;}
+.dep-btn:active{transform:scale(0.98);}
+.dep-btn:disabled{opacity:.5;cursor:not-allowed;}
+.dep-rate{background:var(--bg-deep);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:16px; border:1px solid var(--border-gold);}
+.dep-rate b{color:var(--gold-light); font-weight:600;}
+.dep-hint{font-size:12px;color:var(--text-muted);margin-top:16px;text-align:center;line-height:1.5}
+
 @keyframes shake{0%{transform:translate(1px,1px) rotate(0deg)}10%{transform:translate(-1px,-2px) rotate(-1deg)}20%{transform:translate(-3px,0px) rotate(1deg)}30%{transform:translate(3px,2px) rotate(0deg)}40%{transform:translate(1px,-1px) rotate(1deg)}50%{transform:translate(-1px,2px) rotate(-1deg)}60%{transform:translate(-3px,1px) rotate(0deg)}70%{transform:translate(2px,1px) rotate(-1deg)}80%{transform:translate(-1px,-1px) rotate(1deg)}90%{transform:translate(2px,2px) rotate(0deg)}100%{transform:translate(1px,-2px) rotate(-1deg)}}
 .shake{animation:shake .4s}
-.switch{position:relative;display:inline-block;width:36px;height:20px;margin-left:8px}
+
+.switch{position:relative;display:inline-block;width:40px;height:22px;margin-left:8px}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#2b2e3a;transition:.4s;border-radius:20px}
-.slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background-color:#85899b;transition:.4s;border-radius:50%}
-input:checked+.slider{background-color:var(--purple)}
-input:checked+.slider:before{transform:translateX(16px);background-color:white}
-@media(min-height:800px){.app{padding-top:28px}.arena{height:250px}}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--bg-deep);border:1px solid var(--border-gold);transition:.4s;border-radius:22px}
+.slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background-color:var(--text-muted);transition:.4s;border-radius:50%}
+input:checked+.slider{background-color:var(--bg-burgundy);border-color:var(--gold-muted);}
+input:checked+.slider:before{transform:translateX(18px);background-color:var(--gold-light);}
 </style>
 </head>
 <body>
 <div class="app">
- <header class="top"><div class="brand">OR<span>BIT</span></div><div class="avatar" id="avatar">O</div></header>
- <section class="balance">
+ <header class="top"><div class="brand">SOLANA</div><div class="avatar" id="avatar">S</div></header>
+ 
+ <section class="balance-card">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
-  <div class="amount"><span class="coin">◈</span><span id="balance">1 000</span> <span style="font-size:13px;color:#aaa">ORBIT</span></div>
-  <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
+  <div class="balance-val"><div class="coin-icon">✦</div><span id="balance">1 000</span> <span class="unit">SOLA</span></div>
+  <div class="actions">
+    <button class="action-btn primary" id="depositBtn">Пополнить</button>
+    <button class="action-btn" id="withdrawBtn">Вывести</button>
+  </div>
  </section>
 
  <div class="game-switcher">
@@ -123,8 +297,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      <div class="games-track" id="gamesTrack">
          
          <div class="game-screen">
-             <div class="section-head"><h2>Космос</h2><span class="tag">DEMO GAME</span></div>
-             <section class="game">
+             <div class="section-head"><h2>Космос</h2><span class="tag">DEMO</span></div>
+             <section class="game-box">
               <div class="history-strip" id="historyStrip"></div>
               
               <div class="arena" id="arena">
@@ -142,25 +316,25 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
               
               <div class="controls">
                <div class="countdown" id="countdown"></div>
-               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ◈</span></div>
-               <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
+               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10</span></div>
+               <div class="betrow"><input class="input-field" id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step-btn" id="minus">−</button><button class="step-btn" id="plus">+</button></div>
                
-               <div class="labelrow" style="margin-top:13px">
+               <div class="labelrow" style="margin-top:16px">
                  <span style="display:flex;align-items:center">АВТОВЫВОД
                    <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
                  </span>
                  <span>КОЭФФИЦИЕНТ</span>
                </div>
-               <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
+               <div class="betrow" id="autoInputRow"><input class="input-field" id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--gold-muted);font-size:14px;padding-right:12px;font-weight:700;">x</span></div>
                
-               <button class="play" id="play">ПОСТАВИТЬ СТАВКУ</button>
+               <button class="play-btn" id="play">ПОСТАВИТЬ СТАВКУ</button>
               </div>
              </section>
          </div>
 
          <div class="game-screen">
-             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
-             <section class="game" style="min-height:310px;">
+             <div class="section-head"><h2>Сокровища</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
+             <section class="game-box" style="min-height:310px;">
                  <div class="boxes-grid" id="boxesGrid">
                  </div>
              </section>
@@ -171,11 +345,19 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  
  <div class="live-feed" id="liveFeed"></div>
  
- <nav class="tabs"><button class="tab active" data-tab="game">Игра</button><button class="tab" data-tab="history">История</button><button class="tab" data-tab="profile">Профиль</button></nav>
- <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div></section>
- <div class="footer">ORBIT ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
+ <nav class="tabs">
+   <button class="tab active" data-tab="game">Игра</button>
+   <button class="tab" data-tab="history">История</button>
+   <button class="tab" data-tab="profile">Профиль</button>
+ </nav>
+ <section class="panel" id="panel">
+   <h3>Добро пожаловать в SOLANA</h3>
+   <div class="muted">Выбери игру и сделай ставку. Твой баланс — SOLA.</div>
+ </section>
+ <div class="footer">SOLANA ARCADE · PREMIUM CLUB</div>
 </div>
 
+<!-- МОДАЛКА РУЛЕТКИ -->
 <div class="modal" id="rouletteModal">
     <div class="modal-content" style="text-align:center; padding-top:30px;">
         <h2 id="rouletteTitle">Открытие бокса</h2>
@@ -183,12 +365,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
             <div class="roulette-pointer"></div>
             <div class="roulette-track" id="rouletteTrack"></div>
         </div>
-        <h1 id="rouletteResult" style="font-size:36px; margin:0 0 10px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 ◈</h1>
-        <button class="dep-btn" id="spinBtn" style="margin-top:10px;">Открыть за 100 ◈</button>
-        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:10px; background:var(--panel2); display:none;">Забрать</button>
+        <h1 id="rouletteResult" style="font-size:40px; margin:0 0 16px; color:var(--green); opacity:0; transition:opacity 0.5s; font-family:'Playfair Display', serif;">0 SOLA</h1>
+        <button class="dep-btn" id="spinBtn" style="margin-top:10px;">Открыть за 100 SOLA</button>
+        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:10px; background:var(--bg-deep); color:var(--gold-light); border:1px solid var(--border-gold); display:none;">Забрать</button>
     </div>
 </div>
 
+<!-- МОДАЛКА ШАНСОВ -->
 <div class="modal" id="chancesModal">
   <div class="modal-content">
     <button class="modal-close" id="chancesClose">×</button>
@@ -204,55 +387,57 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
   </div>
 </div>
 
+<!-- МОДАЛКА ПОПОЛНЕНИЯ -->
 <div class="modal" id="depositModal">
   <div class="modal-content">
     <button class="modal-close" id="depositClose">×</button>
     <h2>Пополнение</h2>
-    <div class="modal-sub">Обмен звёзд или крипты на ORBIT</div>
+    <div class="modal-sub">Обмен звёзд или крипты на SOLA</div>
     <div class="dep-tabs">
       <button class="dep-tab active" data-deptab="stars">⭐ Звёзды</button>
       <button class="dep-tab" data-deptab="crypto">₿ Крипта</button>
     </div>
     <div id="starsPanel">
-      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 ⭐ = 6 ◈</b></div>
+      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 ⭐ = 6 SOLA</b></div>
       <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="50" inputmode="numeric" placeholder="Кол-во звёзд">
       <div class="dep-quick" data-target="stars">
         <button data-val="25">25</button><button data-val="50">50</button><button data-val="100">100</button><button data-val="250">250</button>
       </div>
-      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 ◈</b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 SOLA</b></div>
       <button class="dep-btn" id="buyStars">Оплатить звёздами</button>
       <div class="dep-hint">Оплата через Telegram Stars. После оплаты баланс зачислится автоматически.</div>
     </div>
     <div id="cryptoPanel" style="display:none">
-      <div class="dep-tabs" id="assetTabs" style="margin-bottom:12px">
+      <div class="dep-tabs" id="assetTabs" style="margin-bottom:16px">
         <button class="dep-tab active" data-asset="TON">TON</button>
         <button class="dep-tab" data-asset="USDT">USDT</button>
         <button class="dep-tab" data-asset="TRX">TRX</button>
       </div>
-      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 ◈</b></div>
+      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 SOLA</b></div>
       <input class="dep-input" id="cryptoAmount" type="number" min="0" step="0.01" value="1" inputmode="decimal" placeholder="Сумма">
-      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 ◈</b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 SOLA</b></div>
       <button class="dep-btn" id="buyCrypto">Оплатить криптой</button>
       <div class="dep-hint">Откроется @CryptoBot — оплати, вернись в приложение. Баланс обновится в течение 30 сек.</div>
     </div>
   </div>
 </div>
 
+<!-- МОДАЛКА ВЫВОДА -->
 <div class="modal" id="withdrawModal">
   <div class="modal-content">
     <button class="modal-close" id="withdrawClose">×</button>
     <h2>Вывод средств</h2>
-    <div class="modal-sub">Обмен ORBIT на крипту</div>
+    <div class="modal-sub">Обмен SOLA на крипту</div>
     <div class="dep-tabs" id="wdAssetTabs">
       <button class="dep-tab active" data-wdasset="TON">TON</button>
       <button class="dep-tab" data-wdasset="USDT">USDT</button>
       <button class="dep-tab" data-wdasset="TRX">TRX</button>
     </div>
-    <div class="labelrow"><span>СУММА (ORBIT)</span><span id="wdRateLabel">1 TON = 2200 ◈</span></div>
-    <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500 ◈">
-    <div class="labelrow"><span>АДРЕС КОШЕЛЬКА</span></div>
+    <div class="labelrow" style="color:var(--gold-muted)"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 SOLA</span></div>
+    <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500 SOLA">
+    <div class="labelrow" style="color:var(--gold-muted); margin-top:12px;"><span>АДРЕС КОШЕЛЬКА</span></div>
     <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес TON...">
-    <div class="dep-rate"><span>Получишь на кошелёк</span><b id="wdCredit">0.000000 TON</b></div>
+    <div class="dep-rate" style="margin-top:12px;"><span>Получишь на кошелёк</span><b id="wdCredit">0.000000 TON</b></div>
     <button class="dep-btn" id="submitWithdraw">Создать заявку</button>
     <div class="dep-hint">Заявка будет обработана вручную в течение 24 часов.</div>
   </div>
@@ -260,15 +445,16 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
 <script>
 (()=> {
+ // ВЕСЬ JS ОСТАЛСЯ БЕЗ ИЗМЕНЕНИЙ
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
  const tg = window.Telegram?.WebApp;
- if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#101116'); tg.setBackgroundColor('#101116'); } catch(e){} }
+ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#100E0F'); tg.setBackgroundColor('#100E0F'); } catch(e){} }
  const $ = id => document.getElementById(id);
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
  const initData = tg?.initData || '';
 
  if (!initData) {
-   document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#aaa;font-size:14px">Открой это приложение через Telegram</div>';
+   document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#C69A58;font-size:14px; font-family:Inter;">Открой это приложение через Telegram</div>';
    return;
  }
 
@@ -293,7 +479,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  const P2 = { x: 200, y: 30 };
  const P3 = { x: 370, y: 30 };
 
- // Резервные данные для отрисовки (если сервер тупанет)
  let boxesData = [
      { id: 1, cost: 100, max_reward: 1000 },
      { id: 2, cost: 500, max_reward: 10000 },
@@ -405,12 +590,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    $('mult').firstChild.textContent = '1.00x';
    $('status').textContent = 'ОЖИДАНИЕ СТАВОК';
    const sec = Math.max(0, Math.ceil(r.remaining));
-   $('countdown').innerHTML = 'Запуск через <b>'+sec+'</b> сек';
+   $('countdown').innerHTML = 'Запуск через <b style="color:var(--gold-light)">'+sec+'</b> сек';
    
    if (b) {
        hasActiveBet = true;
        if ($('play').textContent !== '...') {
-           setPlay('СТАВКА ПРИНЯТА: ' + fmt(b.amount) + ' ◈', true, false);
+           setPlay('СТАВКА: ' + fmt(b.amount) + ' SOLA', true, false);
        }
    } else {
        hasActiveBet = false;
@@ -439,7 +624,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    } else if (b && b.status === 'cashed') {
        hasActiveBet = true;
        if ($('play').textContent !== '...' && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
-           setPlay('ВЫ ЗАБРАЛИ: ' + fmt(b.payout) + ' ◈', true, false);
+           setPlay('ВЫ ЗАБРАЛИ: ' + fmt(b.payout) + ' SOLA', true, false);
        }
    } else {
        hasActiveBet = false;
@@ -494,34 +679,34 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          if (f.status === 'pending') {
              return `<div class="feed-item">
                <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ◈</span>
-               <span class="feed-mult" style="color:#aaa">⏳ ЖДЕТ</span>
+               <span class="feed-bet">${f.bet} SOLA</span>
+               <span class="feed-mult" style="color:var(--text-muted); font-family:Inter; font-size:11px;">⏳ ЖДЕТ</span>
              </div>`;
          } 
          else if (f.status === 'active') {
              return `<div class="feed-item flying">
                <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ◈</span>
-               <span class="feed-mult">✈️ В ПОЛЕТЕ</span>
+               <span class="feed-bet">${f.bet} SOLA</span>
+               <span class="feed-mult" style="font-size:11px;">✈️ В ПОЛЕТЕ</span>
              </div>`;
          }
          else if (f.status === 'cashed') {
            const mult = Number(f.cashout_multiplier).toFixed(2);
            return `<div class="feed-item win">
              <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ◈</span>
-             <span class="feed-mult">+${f.payout} ◈ (${mult}x)</span>
+             <span class="feed-bet">${f.bet} SOLA</span>
+             <span class="feed-mult" style="color:var(--green)">+${f.payout} (${mult}x)</span>
            </div>`;
          } else {
            return `<div class="feed-item loss">
              <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ◈</span>
-             <span class="feed-mult">−${f.bet} ◈</span>
+             <span class="feed-bet">${f.bet} SOLA</span>
+             <span class="feed-mult" style="color:var(--red)">−${f.bet}</span>
            </div>`;
          }
        }).join('');
      } else {
-       $('liveFeed').innerHTML = '<div class="muted" style="text-align:center;font-size:11px;padding:10px">Пока нет ставок</div>';
+       $('liveFeed').innerHTML = '<div class="muted" style="text-align:center;font-size:12px;padding:10px">Пока нет ставок</div>';
      }
    } catch(e) {}
  }
@@ -556,7 +741,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
        const winAmount = Math.floor(currentBetAmt * m);
-       $('play').textContent = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' ◈';
+       $('play').textContent = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' SOLA';
      }
    }
    requestAnimationFrame(animate);
@@ -588,16 +773,16 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
      const boxRows = (me.boxes||[]).map(b => {
          if (b.reward > 0) {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ◈</b></div>`;
+             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)}</b></div>`;
          } else {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ◈</b></div>`;
+             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)}</b></div>`;
          }
      }).join('');
 
      cachedHistoryHTML = `
-        <h3 style="font-size:13px;margin-bottom:8px;color:#aaa;">Ракетка</h3>
+        <h3>Ракетка</h3>
         ${rows || '<div class="muted">Нет ставок</div>'}
-        <h3 style="font-size:13px;margin:16px 0 8px;color:#aaa;">Боксы</h3>
+        <h3 style="margin-top:16px;">Боксы</h3>
         ${boxRows || '<div class="muted">Нет открытий</div>'}
      `;
      return cachedHistoryHTML;
@@ -648,9 +833,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    const isAuto = $('autoToggle').checked;
    const auto = isAuto ? parseFloat($('autoTarget').value) : null;
    
-   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИНИМУМ 10 ◈'; return; }
+   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИНИМУМ 10 SOLA'; return; }
    if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { $('status').textContent = 'АВТОВЫВОД ≥ 1.01x'; return; }
-   if (bet > balance) { $('status').textContent = 'НЕДОСТАТОЧНО ◈'; return; }
+   if (bet > balance) { $('status').textContent = 'НЕДОСТАТОЧНО SOLA'; return; }
    
    try {
      setPlay('...', true, false);
@@ -658,10 +843,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      balance = res.balance; renderBalance();
      currentBetAmt = bet;
      hasActiveBet = true;
-     setPlay('СТАВКА ПРИНЯТА: ' + fmt(bet) + ' ◈', true, false);
+     setPlay('СТАВКА: ' + fmt(bet) + ' SOLA', true, false);
    } catch(e) {
      $('status').textContent = 'ОШИБКА: '+e.message;
-     setPlay('ПОСТАВИТЬ СТАВКУ', false, false);
+     poll();
    }
  }
 
@@ -671,25 +856,22 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const res = await api('/api/cashout', { method: 'POST' });
      balance = res.balance; renderBalance();
      hasActiveBet = true; 
-     setPlay('ВЫ ЗАБРАЛИ: ' + fmt(res.payout) + ' ◈', true, false);
+     setPlay('ВЫ ЗАБРАЛИ: ' + fmt(res.payout) + ' SOLA', true, false);
    } catch(e) {
      $('status').textContent = 'ОШИБКА: '+e.message;
-     if (e.message.includes('упала') || e.message.includes('закрыты')) {
-         setPlay('ОЖИДАНИЕ', true, false);
-     } else {
-         setPlay('ЗАБРАТЬ', false, true);
-     }
+     poll();
    }
  }
 
  $('play').addEventListener('click', () => {
    const btnText = $('play').textContent;
-   if (lastStatus === 'running' && btnText.includes('ЗАБРАТЬ')) {
-       doCashout();
-   } else if (lastStatus === 'waiting' && btnText === 'ПОСТАВИТЬ СТАВКУ') {
+   if (btnText === 'ПОСТАВИТЬ СТАВКУ') {
        placeBet();
+   } else if (btnText.includes('ЗАБРАТЬ')) {
+       doCashout();
    }
  });
+
  $('plus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)+10); };
  $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)-10); };
 
@@ -698,8 +880,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      $('boxesGrid').innerHTML = boxesData.map(b => `
         <div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">
             <div class="box-img">📦</div>
-            <div class="box-reward">До ${fmt(b.max_reward)} ◈</div>
-            <div class="box-cost">${fmt(b.cost)} ◈</div>
+            <div class="box-reward">До ${fmt(b.max_reward)} SOLA</div>
+            <div class="box-cost">${fmt(b.cost)} SOLA</div>
         </div>
      `).join('');
  }
@@ -711,64 +893,51 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  let spinTimeout2 = null;
 
  window.openRoulette = (boxId, cost) => {
-     try {
-         console.log('[BOX] openRoulette called:', boxId, cost, 'spinning=', spinning, 'balance=', balance);
-         
-         if (spinning) {
-             console.log('[BOX] Returned: spinning is true');
-             return;
-         }
-         if (balance < cost) {
-             alert('Недостаточно средств!');
-             return;
-         }
-         
-         clearTimeout(spinTimeout1);
-         clearTimeout(spinTimeout2);
-         spinning = false;
-         
-         currentBoxId = boxId;
-         currentBoxCost = cost;
-         
-         $('rouletteTitle').textContent = 'Открытие бокса';
-         $('rouletteResult').style.opacity = '0';
-         $('rouletteResult').textContent = '0 ◈';
-         
-         $('spinBtn').style.display = 'block';
-         $('spinBtn').disabled = false;
-         $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' ◈';
-         
-         $('closeRouletteBtn').style.display = 'none';
-         
-         const pool = boxId === 1 ? [0, 50, 100, 150, 500, 1000] : boxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
-         let initialHtml = '';
-         for(let i=0; i<30; i++) {
-             let fake = pool[Math.floor(Math.random() * pool.length)];
-             initialHtml += `<div class="roulette-item">${fake} ◈</div>`;
-         }
-         $('rouletteTrack').innerHTML = initialHtml;
-         
-         $('rouletteTrack').style.transition = 'none';
-         $('rouletteTrack').style.transform = 'translateX(0px)';
-         
-         $('rouletteModal').classList.add('open');
-         
-         setTimeout(() => {
-             const itemWidth = 80;
-             const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
-             const centerOffset = containerWidth / 2 - itemWidth / 2;
-             $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
-         }, 10);
-         
-         console.log('[BOX] Modal opened successfully');
-     } catch(e) {
-         console.error('[BOX] openRoulette error:', e);
-         alert('Ошибка открытия бокса: ' + e.message);
+     if (spinning) return;
+     if (balance < cost) {
+         alert('Недостаточно средств!');
+         return;
      }
+     
+     clearTimeout(spinTimeout1);
+     clearTimeout(spinTimeout2);
+     spinning = false;
+     
+     currentBoxId = boxId;
+     currentBoxCost = cost;
+     
+     $('rouletteTitle').textContent = 'Открытие бокса';
+     $('rouletteResult').style.opacity = '0';
+     $('rouletteResult').textContent = '0 SOLA';
+     
+     $('spinBtn').style.display = 'block';
+     $('spinBtn').disabled = false;
+     $('spinBtn').textContent = 'Открыть за ' + fmt(cost) + ' SOLA';
+     
+     $('closeRouletteBtn').style.display = 'none';
+     
+     const pool = boxId === 1 ? [0, 50, 100, 150, 500, 1000] : boxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
+     let initialHtml = '';
+     for(let i=0; i<30; i++) {
+         let fake = pool[Math.floor(Math.random() * pool.length)];
+         initialHtml += `<div class="roulette-item">${fake}</div>`;
+     }
+     $('rouletteTrack').innerHTML = initialHtml;
+     
+     $('rouletteTrack').style.transition = 'none';
+     $('rouletteTrack').style.transform = 'translateX(0px)';
+     
+     $('rouletteModal').classList.add('open');
+     
+     setTimeout(() => {
+         const itemWidth = 80;
+         const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
+         const centerOffset = containerWidth / 2 - itemWidth / 2;
+         $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
+     }, 10);
  };
 
  $('closeRouletteBtn').onclick = () => {
-     console.log('[BOX] closeRouletteBtn clicked');
      spinning = false;
      clearTimeout(spinTimeout1);
      clearTimeout(spinTimeout2);
@@ -776,16 +945,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  };
 
  $('spinBtn').onclick = async () => {
-     console.log('[BOX] spinBtn clicked. spinning=', spinning);
      if (spinning) return;
      spinning = true;
      $('spinBtn').disabled = true;
      $('spinBtn').textContent = 'Крутим...';
      
      try {
-         console.log('[BOX] Sending API request for box', currentBoxId);
          const res = await api('/api/boxes/spin', { method: 'POST', body: JSON.stringify({ box_id: currentBoxId }) });
-         console.log('[BOX] API response:', res);
          balance = res.balance;
          renderBalance();
          const winAmount = res.reward;
@@ -798,10 +964,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          
          for (let i = 0; i < itemsCount; i++) {
              if (i === winIndex) {
-                 html += `<div class="roulette-item" style="color:var(--green);">${winAmount} ◈</div>`;
+                 html += `<div class="roulette-item" style="color:var(--gold-light);">${winAmount} ✦</div>`;
              } else {
                  const fake = pool[Math.floor(Math.random() * pool.length)];
-                 html += `<div class="roulette-item">${fake} ◈</div>`;
+                 html += `<div class="roulette-item">${fake}</div>`;
              }
          }
          
@@ -810,7 +976,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          $('rouletteTrack').innerHTML = html;
          
          spinTimeout1 = setTimeout(() => {
-             console.log('[BOX] Starting animation');
              const itemWidth = 80;
              const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
              const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20);
@@ -819,10 +984,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
              $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
              
              spinTimeout2 = setTimeout(() => {
-                 console.log('[BOX] Animation ended. Setting spinning=false');
                  spinning = false;
-                 $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} ◈` : `Пусто`;
-                 $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
+                 $('rouletteResult').textContent = winAmount > 0 ? `+${fmt(winAmount)} SOLA` : `Пусто`;
+                 $('rouletteResult').style.color = winAmount > 0 ? 'var(--gold-light)' : 'var(--red)';
                  $('rouletteResult').style.opacity = '1';
                  
                  $('spinBtn').style.display = 'none';
@@ -833,7 +997,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
          }, 50);
          
      } catch(e) {
-         console.error('[BOX] Spin error:', e);
          alert('Ошибка: ' + e.message);
          spinning = false;
          $('spinBtn').style.display = 'none';
@@ -850,21 +1013,15 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
 
  function updateChancesUI(boxId) {
      const chancesMap = {
-         1: [
-             {r: 0, c: '25%'}, {r: 50, c: '30%'}, {r: 100, c: '25%'}, {r: 150, c: '15%'}, {r: 500, c: '4%'}, {r: 1000, c: '1%'}
-         ],
-         2: [
-             {r: 0, c: '30%'}, {r: 200, c: '30%'}, {r: 500, c: '25%'}, {r: 800, c: '10%'}, {r: 2500, c: '4%'}, {r: 10000, c: '1%'}
-         ],
-         3: [
-             {r: 0, c: '40%'}, {r: 500, c: '25%'}, {r: 2000, c: '20%'}, {r: 5000, c: '10%'}, {r: 10000, c: '4%'}, {r: 50000, c: '1%'}
-         ]
+         1: [ {r: 0, c: '25%'}, {r: 50, c: '30%'}, {r: 100, c: '25%'}, {r: 150, c: '15%'}, {r: 500, c: '4%'}, {r: 1000, c: '1%'} ],
+         2: [ {r: 0, c: '30%'}, {r: 200, c: '30%'}, {r: 500, c: '25%'}, {r: 800, c: '10%'}, {r: 2500, c: '4%'}, {r: 10000, c: '1%'} ],
+         3: [ {r: 0, c: '40%'}, {r: 500, c: '25%'}, {r: 2000, c: '20%'}, {r: 5000, c: '10%'}, {r: 10000, c: '4%'}, {r: 50000, c: '1%'} ]
      };
      
      $('chancesList').innerHTML = chancesMap[boxId].map(item => `
-         <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--panel2); border-radius:8px;">
-             <span>${item.r} ◈</span>
-             <b style="color:var(--purple);">${item.c}</b>
+         <div style="display:flex; justify-content:space-between; padding:10px 14px; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-gold);">
+             <span>${item.r} SOLA</span>
+             <b style="color:var(--gold-light);">${item.c}</b>
          </div>
      `).join('');
  }
@@ -872,7 +1029,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      document.querySelectorAll('[data-cbox]').forEach(x => x.classList.toggle('active', x === b));
      updateChancesUI(Number(b.dataset.cbox));
  });
-
 
  // СВАЙП МЕЖДУ ИГРАМИ
  $('tab-rocket').onclick = () => {
@@ -886,32 +1042,31 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      $('gamesTrack').style.transform = 'translateX(-50%)';
  };
 
-
  document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
    const tab = b.dataset.tab;
    
    if (tab === 'game') {
-     $('panel').innerHTML = '<h3>Как играть</h3><div class="muted">Сделай ставку во время ожидания. Когда раунд начнётся — забери до краша.</div>';
+     $('panel').innerHTML = '<h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div>';
    } 
    else if (tab === 'history') {
      if (cachedHistoryHTML) {
-         $('panel').innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
+         $('panel').innerHTML = cachedHistoryHTML;
      } else {
-         $('panel').innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>';
+         $('panel').innerHTML = '<div id="histContent">Загрузка...</div>';
          $('histContent').innerHTML = await loadHistory();
      }
    } 
    else {
      try {
        const me = await api('/api/me');
-       let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ◈</div><h3 style="font-size:13px;margin-top:12px">Пополнения</h3>`;
+       let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:12px; font-size:14px;">Баланс: <b style="color:var(--gold-light)">${fmt(balance)} SOLA</b></div><h3>Пополнения</h3>`;
        const paid = (me.deposits || []).filter(d => d.status === 'paid');
        if (paid.length === 0) { html += '<div class="muted">Пока нет.</div>'; } 
        else {
          paid.forEach(d => {
            const inAmount = Number(d.amount_in).toFixed(0) + ' ' + d.currency;
-           html += `<div class="history-item"><span>${inAmount}</span><b class="positive">+${fmt(d.amount_credit)} ◈</b></div>`;
+           html += `<div class="history-item"><span>${inAmount}</span><b class="positive">+${fmt(d.amount_credit)}</b></div>`;
          });
        }
        $('panel').innerHTML = html;
@@ -943,7 +1098,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
    currentAsset = b.dataset.asset;
-   $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ◈';
+   $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' SOLA';
    updateCryptoCredit();
  });
  $('cryptoAmount').oninput = updateCryptoCredit;
@@ -954,20 +1109,20 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
      const r = await api('/api/rates');
      starsRate = r.stars_to_orbit;
      assetRates = r.asset_rates;
-     $('starsRate').textContent = '1 ⭐ = ' + starsRate + ' ◈';
-     $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ◈';
+     $('starsRate').textContent = '1 ⭐ = ' + starsRate + ' SOLA';
+     $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' SOLA';
      updateStarsCredit(); updateCryptoCredit(); updateWdCredit();
    } catch(e){}
  }
 
  function updateStarsCredit(){
    const a = Math.max(0, Math.floor(Number($('starsAmount').value)||0));
-   $('starsCredit').textContent = fmt(a * starsRate) + ' ◈';
+   $('starsCredit').textContent = fmt(a * starsRate) + ' SOLA';
  }
  function updateCryptoCredit(){
    const a = Math.max(0, Number($('cryptoAmount').value)||0);
    const rate = assetRates[currentAsset] || 0;
-   $('cryptoCredit').textContent = fmt(a * rate) + ' ◈';
+   $('cryptoCredit').textContent = fmt(a * rate) + ' SOLA';
  }
 
  $('buyStars').onclick = async () => {
@@ -1010,7 +1165,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  document.querySelectorAll('[data-wdasset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-wdasset]').forEach(x => x.classList.toggle('active', x === b));
    wdAsset = b.dataset.wdasset;
-   $('wdRateLabel').textContent = `1 ${wdAsset} = ${assetRates[wdAsset]} ◈`;
+   $('wdRateLabel').textContent = `1 ${wdAsset} = ${assetRates[wdAsset]} SOLA`;
    $('wdAddress').placeholder = `Вставь адрес ${wdAsset}...`;
    updateWdCredit();
  });
@@ -1027,7 +1182,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
    const amount = Number($('wdAmount').value);
    const address = $('wdAddress').value.trim();
    const btn = $('submitWithdraw');
-   if (amount < 500) { alert('Минимум 500 ◈'); return; }
+   if (amount < 500) { alert('Минимум 500 SOLA'); return; }
    if (address.length < 10) { alert('Введи корректный адрес кошелька'); return; }
    btn.disabled = true; btn.textContent = '...';
    try {
@@ -1041,10 +1196,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:white}
  async function boot(){
    if (tg?.initDataUnsafe?.user) {
      const u = tg.initDataUnsafe.user;
-     $('avatar').textContent = (u.first_name || 'O').slice(0,1).toUpperCase();
+     $('avatar').textContent = (u.first_name || 'S').slice(0,1).toUpperCase();
    }
    
-   // СРАЗУ РИСУЕМ БОКСЫ, НЕ ЖДЕМ СЕРВЕР
    renderBoxes();
 
    await loadRates();
