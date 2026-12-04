@@ -315,7 +315,7 @@ def mines_start(data: MinesStartIn, authorization: str | None = Header(default=N
         
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.bet, user["id"]))
         
-        # Генерируем сетку (25 ячеек). True = мина.
+        # Генерация поля: True - мина, False - безопасно
         grid = [True] * data.mines_count + [False] * (25 - data.mines_count)
         random.shuffle(grid)
         
@@ -340,12 +340,13 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
         opened = game["opened_cells"]
         if data.cell_index in opened: raise HTTPException(400, "Эта клетка уже открыта")
         
+        # ПРОВЕРКА МИНЫ (ИСПРАВЛЕНО)
         grid = game["grid_state"]
-        is_mine = grid[data.cell_index]
+        is_mine = bool(grid[data.cell_index])  # Принудительно приводим к bool
         
         if is_mine:
             conn.execute("UPDATE mines_games SET status='lost', ended_at=NOW() WHERE id=%s", (game["id"],))
-            return {"ok": True, "is_mine": True, "cell": data.cell_index, "balance": user["balance"]}
+            return {"ok": True, "is_mine": True, "cell": data.cell_index}
             
         else:
             opened.append(data.cell_index)
@@ -356,7 +357,8 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
                 payout = int(game["bet"] * new_mult)
                 conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
                 conn.execute("UPDATE mines_games SET status='cashed', opened_cells=%s, multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s", (opened, new_mult, payout, game["id"]))
-                return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": user["balance"] + payout}
+                b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+                return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": b["balance"]}
             
             conn.execute("UPDATE mines_games SET opened_cells=%s, multiplier=%s WHERE id=%s", (opened, new_mult, game["id"]))
             return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult}
