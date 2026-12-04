@@ -49,17 +49,29 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False,
 def db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
+# ФУНКЦИЯ ОТПРАВКИ С ЛОГАМИ ОШИБОК
 def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
+    if not ids:
+        print("⚠️ WARNING: ADMIN_ID или ADMIN_IDS не указаны в переменных окружения!")
+        return
     for admin_id in ids:
         try:
-            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-        except: pass
+            res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
+                                json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=5)
+            if not res.ok:
+                print(f"❌ TELEGRAM ERROR при отправке админу {admin_id}: {res.text}")
+        except Exception as e:
+            print(f"❌ PYTHON ERROR при отправке админу {admin_id}: {e}")
 
 def send_user_msg(chat_id, text):
     try:
-        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-    except: pass
+        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
+                            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
+        if not res.ok:
+            print(f"❌ TELEGRAM ERROR при отправке юзеру {chat_id}: {res.text}")
+    except Exception as e:
+        print(f"❌ PYTHON ERROR при отправке юзеру {chat_id}: {e}")
 
 def verify_init_data(init_data: str) -> dict:
     if not init_data: raise HTTPException(401, "Telegram authorization required")
@@ -434,7 +446,10 @@ def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=No
         amount_out = data.amount_orbit / rate
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.amount_orbit, user["id"]))
         wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status) VALUES (%s,%s,%s,%s,%s,'pending') RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address)).fetchone()["id"]
+    
+    # ОТПРАВЛЯЕМ УВЕДОМЛЕНИЕ
     send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
+    
     return {"withdrawal_id": wid, "status": "pending"}
 
 @app.get("/api/withdrawals")
@@ -449,4 +464,114 @@ def admin_withdrawals(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     with db() as conn:
-        w = conn.execute("
+        w = conn.execute("SELECT w.*, p.username FROM withdrawals w JOIN players p ON w.telegram_id=p.telegram_id ORDER BY w.id DESC").fetchall()
+    return {"withdrawals": w}
+
+class ApproveIn(BaseModel):
+    w_id: int
+    comment: str = "Paid manually"
+
+@app.post("/api/admin/withdrawals/approve")
+def admin_approve(data: ApproveIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
+    with db() as conn:
+        conn.execute("UPDATE withdrawals SET status='paid', admin_comment=%s, completed_at=NOW() WHERE id=%s", (data.comment, data.w_id))
+    return {"ok": True}
+
+@app.post("/api/admin/withdrawals/reject")
+def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
+    with db() as conn:
+        w = conn.execute("SELECT * FROM withdrawals WHERE id=%s AND status='pending' FOR UPDATE", (data.w_id,)).fetchone()
+        if w:
+            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
+            conn.execute("UPDATE withdrawals SET status='rejected', admin_comment=%s, completed_at=NOW() WHERE id=%s", (data.comment, data.w_id))
+    return {"ok": True}
+
+@app.post("/api/telegram/webhook")
+async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = Header(default="")):
+    if not TG_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TG_WEBHOOK_SECRET): raise HTTPException(403)
+    update = await request.json()
+    
+    pcq = update.get("pre_checkout_query")
+    if pcq:
+        try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
+        except: pass
+        return {"ok": True}
+        
+    sp = (update.get("message") or {}).get("successful_payment")
+    if sp:
+        ext_id = sp.get("invoice_payload")
+        if ext_id:
+            with db() as conn:
+                dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
+                if dep:
+                    conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(sp), dep["id"]))
+                    conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
+            return {"ok": True}
+
+    msg = update.get("message")
+    if msg and "text" in msg:
+        text = msg["text"].strip()
+        chat_id = msg["chat"]["id"]
+        user_id = msg["from"]["id"]
+        
+        if text.startswith("/start"):
+            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
+        elif text.startswith("/add ") or text.startswith("/set "):
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+            
+            parts = text.split()
+            cmd = parts[0]
+            
+            target_id = user_id
+            amount = 0
+            
+            if len(parts) == 2 and parts[1].lstrip("-").isdigit():
+                amount = int(parts[1])
+            elif len(parts) == 3 and parts[1].isdigit() and parts[2].lstrip("-").isdigit():
+                target_id = int(parts[1])
+                amount = int(parts[2])
+            else:
+                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/set 5000</code> или <code>/set 7436871613 5000</code>")
+                return {"ok": True}
+
+            with db() as conn:
+                if target_id != user_id:
+                    target_player = conn.execute("SELECT telegram_id FROM players WHERE telegram_id=%s", (target_id,)).fetchone()
+                    if not target_player:
+                        send_user_msg(chat_id, f"❌ Пользователь с ID <code>{target_id}</code> не найден в базе.")
+                        return {"ok": True}
+                
+                ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (amount, target_id))
+                new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (target_id,)).fetchone()["balance"]
+            
+            msg_text = f"✅ Начислено <b>{amount} ◈</b> пользователю <code>{target_id}</code>." if target_id != user_id else f"✅ Начислено <b>{amount} ◈</b> на твой баланс."
+            send_user_msg(chat_id, f"{msg_text}\nНовый баланс: <b>{new_bal} ◈</b>")
+            return {"ok": True}
+    return {"ok": True}
+
+def verify_cp_sig(body: bytes, sig: str) -> bool:
+    secret = hashlib.sha256(CRYPTOPAY_TOKEN.encode()).digest()
+    return hmac.compare_digest(hmac.new(secret, body, hashlib.sha256).hexdigest(), sig or "")
+
+@app.post("/api/cryptopay/webhook")
+async def cp_webhook(request: Request):
+    require_cryptopay()
+    body = await request.body(); sig = request.headers.get("crypto-pay-api-signature", "")
+    if not verify_cp_sig(body, sig): raise HTTPException(403, "bad signature")
+    u = json.loads(body)
+    if u.get("update_type") != "invoice_paid": return {"ok": True}
+    ext_id = (u.get("payload") or {}).get("payload")
+    if not ext_id: return {"ok": True}
+    with db() as conn:
+        dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
+        if dep:
+            conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(u), dep["id"]))
+            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
+    return {"ok": True}
