@@ -22,45 +22,49 @@
     --red:#ff7185;
 }
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:13px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:clamp(13px, 3vw, 15px) Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
 button{font:inherit;border:0;cursor:pointer;color:inherit}
 
 /* СВЕТОВЫЕ ЭФФЕКТЫ И СВЕЧЕНИЯ */
-.app{max-width:520px;margin:auto;padding:12px 12px 24px;position:relative;z-index:1}
+.app{max-width:520px;margin:auto;padding:clamp(12px, 4vw, 20px);position:relative;z-index:1}
 
 .app::before {
     content: "";
     position: fixed;
     top: 50%; left: 50%;
-    width: 400px; height: 400px;
+    width: clamp(300px, 80vw, 600px); 
+    height: clamp(300px, 80vw, 600px);
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 60%);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.03' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
     pointer-events: none;
     z-index: -1;
 }
 
-.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
-.brand{font-weight:900;letter-spacing:3px;font-size:16px;color:var(--gold);display:flex;align-items:center;gap:6px; text-shadow: 0 0 10px rgba(212,175,55,0.3);}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
+.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); display:flex; align-items:center; gap:clamp(4px, 1vw, 6px); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
 .brand span{color:var(--text)}
-.avatar{width:30px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:13px; box-shadow: 0 0 10px rgba(212,175,55,0.1);}
+.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:clamp(8px, 2vw, 13px);background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 14px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
 
-.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--gold-dark);border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05); position: relative; overflow: hidden;}
-.balance::after { content: ""; position: absolute; right: -10px; bottom: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%); pointer-events: none; z-index: 0;}
+.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--gold-dark);border-radius:clamp(14px, 4vw, 22px);padding:clamp(12px, 3vw, 20px);margin-bottom:clamp(12px, 3vw, 16px);box-shadow:0 8px 24px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05); position: relative; overflow: hidden;}
+.balance::after { content: "⚜"; position: absolute; right: -5px; bottom: -15px; font-size: clamp(60px, 20vw, 100px); color: rgba(212,175,55,0.05); pointer-events: none; z-index: 0;}
 .balance > * { position: relative; z-index: 1; }
-.eyebrow{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
-.amount{display:flex;align-items:baseline;gap:4px;font-size:22px;font-weight:800;letter-spacing:-0.5px;margin:2px 0 10px;white-space:nowrap;}
-.amount .sola-label { font-size:10px; color:var(--muted); font-weight: normal; }
-.coin{color:var(--gold);font-size:18px;margin-right:2px; display:flex; align-items:center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.action{padding:8px 4px;border-radius:8px;background:var(--panel2);color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:12px; display:flex; justify-content:center; align-items:center; gap:4px;}
+.eyebrow{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
+.amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
+.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; }
+.coin{color:var(--gold);font-size:clamp(18px, 5vw, 24px); display:flex; align-items:center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
+.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
 .action:hover { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
 .action:active{transform: scale(0.98);}
 .action:disabled{opacity:.6;cursor:not-allowed}
 .action.secondary{background:var(--panel);color:var(--muted);border-color:var(--line)}
 
 /* Переключатель игр */
-.game-switcher{display:flex; gap:4px; margin-bottom:12px; background:var(--panel); padding:3px; border-radius:10px; border:1px solid var(--line); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
-.game-tab{flex:1; padding:6px 2px; border-radius:6px; font-weight:700; font-size:12px; color:var(--muted); background:transparent; transition:0.3s; border: 1px solid transparent; white-space:nowrap;}
+.game-switcher{display:flex; gap:clamp(4px, 1.5vw, 8px); margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); padding:clamp(3px, 1vw, 6px); border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
+.game-tab{flex:1; padding:clamp(6px, 2vw, 10px); border-radius:clamp(6px, 2vw, 10px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--muted); background:transparent; transition:0.3s; border: 1px solid transparent; white-space:nowrap;}
 .game-tab.active{background:var(--gold-dark); color:var(--text); border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.3);}
 
 /* Свайп контейнер */
@@ -68,13 +72,13 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .games-track{display:flex; width:200%; transition:transform 0.3s ease;}
 .game-screen{width:50%; flex-shrink:0; padding:0 4px;}
 
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px}
-.section-head h2{font-size:13px;margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
-.tag{font-size:9px;color:var(--gold-light);background:rgba(212,175,55,0.1);padding:3px 6px;border-radius:10px;border:1px solid var(--gold-dark)}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px; box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px clamp(8px, 2vw, 12px)}
+.section-head h2{font-size:clamp(14px, 4vw, 17px);margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
+.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:rgba(212,175,55,0.1);padding:clamp(3px, 1vw, 6px) clamp(6px, 2vw, 9px);border-radius:10px;border:1px solid var(--gold-dark)}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(8px, 2.5vw, 14px); box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
 
 /* Арена с ракеткой */
-.arena{height:150px;border-radius:12px;background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(212,175,55,0.05);}
+.arena{height:clamp(150px, 45vw, 210px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(212,175,55,0.05);}
 .stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
 .stars-bg.active { opacity: 1; }
 .star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; box-shadow: 0 0 4px var(--gold); }
@@ -99,125 +103,124 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     opacity: 0.8;
 }
 
-.explosion { position: absolute; font-size: 40px; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
+.explosion { position: absolute; font-size: clamp(40px, 10vw, 60px); opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
 .explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8));}
 
-.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:28px; font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
+.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:clamp(28px, 9vw, 42px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
 .mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
 .mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
-.mult small{display:block; text-align:center; font-size:8px; letter-spacing:1px; color:var(--muted); margin-top:2px; font-weight: normal;}
+.mult small{display:block; text-align:center; font-size:clamp(8px, 2.5vw, 10px); letter-spacing:1px; color:var(--muted); margin-top:2px; font-weight: normal;}
 
 /* БОКСЫ SOLANA STYLE */
-.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; align-items:end;}
-.box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:12px; padding:10px 4px; text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; display:flex; flex-direction:column; justify-content:flex-end; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
+.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(6px, 2vw, 10px); align-items:end;}
+.box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:clamp(10px, 3vw, 16px); padding:clamp(10px, 3vw, 15px) clamp(4px, 1.5vw, 10px); text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; display:flex; flex-direction:column; justify-content:flex-end; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
 .box-card:hover { box-shadow: inset 0 0 20px rgba(212,175,55,0.1), 0 0 10px rgba(212,175,55,0.1); border-color: var(--gold-dark); }
 .box-card:active{transform:scale(0.95);}
 .box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(212,175,55,0.05) 0%, transparent 100%); pointer-events:none;}
 
 .box-svg {
     width: 100%;
-    max-width: 50px;
-    margin: 0 auto 6px;
+    max-width: clamp(50px, 15vw, 80px);
+    margin: 0 auto clamp(6px, 2vw, 10px);
     filter: drop-shadow(0 6px 10px rgba(0,0,0,0.8));
     transition: transform 0.2s;
 }
 
+/* Градация редкости */
 .box-common { transform: scale(1); }
 .box-rare { transform: scale(1.15); border-color: var(--gold-dark); background:linear-gradient(180deg, #3a1215 0%, #14090b 100%); }
 .box-epic { transform: scale(1.3); border-color: var(--gold); background:linear-gradient(180deg, #4a1010 0%, #14090b 100%); box-shadow: 0 0 15px rgba(212,175,55,0.15); }
 
-.box-reward{font-size:10px; color:var(--gold-light); font-weight:700; margin-bottom:2px;}
-.box-cost{font-size:9px; color:var(--text); background:#050203; padding:3px 6px; border-radius:6px; display:flex; align-items:center; justify-content:center; gap:2px; border:1px solid var(--line);}
+.box-reward{font-size:clamp(10px, 3vw, 12px); color:var(--gold-light); font-weight:700; margin-bottom:2px;}
+.box-cost{font-size:clamp(9px, 2.5vw, 11px); color:var(--text); background:#050203; padding:clamp(3px, 1vw, 4px) clamp(6px, 2vw, 8px); border-radius:6px; display:flex; align-items:center; justify-content:center; gap:2px; border:1px solid var(--line);}
 
 /* РУЛЕТКА */
-.roulette-container{width:100%; height:80px; background:#050203; border-radius:12px; border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:10px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8);}
+.roulette-container{width:100%; height:clamp(80px, 25vw, 100px); background:#050203; border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:10px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8);}
 .roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center;}
-.roulette-item{width:60px; height:60px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid var(--line); font-weight:800; font-size:12px; color:var(--text);}
+.roulette-item{width:clamp(60px, 18vw, 80px); height:clamp(60px, 18vw, 80px); flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid var(--line); font-weight:800; font-size:clamp(12px, 3.5vw, 14px); color:var(--text);}
 .roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--gold); transform:translateX(-50%); z-index:10; box-shadow:0 0 10px var(--gold);}
 .roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:5px solid transparent; border-right:5px solid transparent;}
 .roulette-pointer::before{top:-2px; border-top:6px solid var(--gold);}
 .roulette-pointer::after{bottom:-2px; border-bottom:6px solid var(--gold);}
 
-.controls{padding-top:8px}
-.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;margin-bottom:4px}
-.betrow{display:flex;gap:4px}
-.betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px;font-size:13px;outline:none;transition: 0.2s;}
+.controls{padding-top:clamp(8px, 2.5vw, 14px)}
+.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:clamp(10px, 3vw, 12px);margin-bottom:clamp(4px, 1.5vw, 8px)}
+.betrow{display:flex;gap:clamp(4px, 1.5vw, 8px)}
+.betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:clamp(8px, 2vw, 12px);color:var(--text);padding:clamp(8px, 2.5vw, 13px);font-size:clamp(14px, 4vw, 16px);outline:none;transition: 0.2s;}
 .betrow input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
 .betrow input:disabled{opacity:0.5;cursor:not-allowed}
-.step{width:32px;border-radius:8px;background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:14px; display:flex; align-items:center; justify-content:center;}
-.play{width:100%;padding:10px;border-radius:10px;margin-top:8px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:14px; text-shadow: 0 1px 0 rgba(255,255,255,0.2);}
+.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
+.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-shadow: 0 1px 0 rgba(255,255,255,0.2);}
 .play:hover { box-shadow:0 6px 25px rgba(212,175,55,0.4); }
 .play:active{transform:scale(.98)}
 .play:disabled{opacity:.45;cursor:not-allowed; box-shadow: none;}
 .play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 6px 20px rgba(104,224,173,0.3)}
-.hint{text-align:center;color:var(--muted);font-size:10px;margin:8px 0 0;line-height:1.4}
-.countdown{font-size:11px;color:var(--gold-light);text-align:center;margin:0 0 6px;letter-spacing:.5px;min-height:12px}
+.hint{text-align:center;color:var(--muted);font-size:clamp(9px, 2.5vw, 11px);margin:8px 0 0;line-height:1.4}
+.countdown{font-size:clamp(10px, 3vw, 12px);color:var(--gold-light);text-align:center;margin:0 0 clamp(6px, 2vw, 10px);letter-spacing:.5px;min-height:14px}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
-.tab{background:var(--panel);border:1px solid var(--line);padding:8px 2px;border-radius:8px;color:var(--muted);font-size:10px;transition: 0.2s;}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px, 1.5vw, 8px);margin-top:clamp(12px, 3vw, 18px)}
+.tab{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2.5vw, 12px) clamp(2px, 1vw, 6px);border-radius:clamp(8px, 2.5vw, 13px);color:var(--muted);font-size:clamp(11px, 3vw, 13px);transition: 0.2s;}
 .tab.active{color:var(--gold);border-color:var(--gold-dark);background:rgba(212,175,55,0.1); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
-.panel{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:70px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
-.panel h3{font-size:12px;margin:0 0 4px;color:var(--gold)}
-.muted{color:var(--muted);font-size:10px;line-height:1.4}
-.history-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:11px}
+.panel{margin-top:clamp(10px, 2.5vw, 12px);background:var(--panel);border:1px solid var(--line);border-radius:clamp(10px, 3vw, 17px);padding:clamp(10px, 3vw, 15px);min-height:80px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
+.panel h3{font-size:clamp(12px, 3.5vw, 14px);margin:0 0 6px;color:var(--gold)}
+.muted{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);line-height:1.4}
+.history-item{display:flex;justify-content:space-between;padding:clamp(4px, 1.5vw, 9px) 0;border-bottom:1px solid var(--line);font-size:clamp(10px, 3vw, 12px)}
 .history-item:last-child{border:0}
 .positive{color:var(--green)}
 .negative{color:var(--red)}
-.footer{text-align:center;color:var(--muted);font-size:9px;margin-top:14px}
+.footer{text-align:center;color:var(--muted);font-size:clamp(8px, 2vw, 10px);margin-top:16px}
 
-.history-strip{display:flex;gap:4px;overflow-x:auto;padding:2px 0;margin-bottom:6px;white-space:nowrap;scrollbar-width:none}
+.history-strip{display:flex;gap:clamp(3px, 1vw, 6px);overflow-x:auto;padding:4px 0;margin-bottom:8px;white-space:nowrap;scrollbar-width:none}
 .history-strip::-webkit-scrollbar{display:none}
-.history-badge{padding:2px 5px;border-radius:4px;font-size:9px;font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.history-badge{padding:clamp(2px, 0.5vw, 4px) clamp(4px, 1.5vw, 8px);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .history-badge.high{background:rgba(212,175,55,0.15);color:var(--gold-light);border-color:var(--gold-dark)}
 .history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3)}
 .history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
 
-.live-feed{display:flex;flex-direction:column;gap:3px;margin:8px 0 0;max-height:140px;overflow-y:auto;padding-right:4px}
+.live-feed{display:flex;flex-direction:column;gap:clamp(2px, 1vw, 4px);margin:10px 0 0;max-height:clamp(140px, 40vw, 180px);overflow-y:auto;padding-right:4px}
 .live-feed::-webkit-scrollbar{width:3px}
 .live-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.feed-item{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:var(--panel2);border-radius:6px;font-size:10px;transition: background 0.3s, color 0.3s;border-left:2px solid transparent;}
+.feed-item{display:flex;justify-content:space-between;align-items:center;padding:clamp(4px, 1.5vw, 6px) clamp(6px, 2vw, 10px);background:var(--panel2);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);transition: background 0.3s, color 0.3s;border-left:2px solid transparent;}
 .feed-item.win{border-left-color:var(--green);background:rgba(104,224,173,0.05);color:var(--green)}
 .feed-item.loss{border-left-color:var(--red);background:rgba(255,113,133,0.05);color:var(--red)}
 .feed-item.flying{border-left-color:var(--gold);color:var(--gold)}
-.feed-user{font-weight:600;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.feed-bet{font-size:9px;color:var(--muted); display:flex; align-items:center; gap:2px;}
+.feed-user{font-weight:600;max-width:clamp(60px, 20vw, 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.feed-bet{font-size:clamp(8px, 2vw, 10px);color:var(--muted); display:flex; align-items:center; gap:2px;}
 .feed-mult{font-weight:700}
 
 .modal{position:fixed;inset:0;background:rgba(5,2,3,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;backdrop-filter:blur(8px)}
 .modal.open{display:flex}
-.modal-content{background:linear-gradient(180deg,#1f0d12 0%,#0a0506 100%);border-radius:14px;border:1px solid var(--gold-dark);padding:16px 14px 14px;width:100%;max-width:360px;max-height:85vh;overflow-y:auto;position:relative;box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 0 30px rgba(212,175,55,0.05);}
-.modal-close{position:absolute;top:8px;right:12px;font-size:22px;background:none;color:var(--muted);line-height:1}
-.modal-content h2{margin:0 0 4px;font-size:16px;color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
-.modal-sub{color:var(--muted);font-size:10px;margin-bottom:10px}
+.modal-content{background:linear-gradient(180deg,#1f0d12 0%,#0a0506 100%);border-radius:clamp(14px, 4vw, 20px);border:1px solid var(--gold-dark);padding:clamp(14px, 4vw, 22px);width:100%;max-width:clamp(300px, 90vw, 420px);max-height:85vh;overflow-y:auto;position:relative;box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 0 30px rgba(212,175,55,0.05);}
+.modal-close{position:absolute;top:8px;right:12px;font-size:24px;background:none;color:var(--muted);line-height:1}
+.modal-content h2{margin:0 0 4px;font-size:clamp(16px, 4.5vw, 19px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
+.modal-sub{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);margin-bottom:12px}
 
-.dep-tabs{display:flex;gap:4px;margin-bottom:10px}
-.dep-tab{flex:1;padding:8px;border-radius:6px;background:var(--panel2);font-size:11px;font-weight:600;color:var(--muted);border:1px solid transparent; display:flex; justify-content:center; align-items:center; gap:4px;}
+.dep-tabs{display:flex;gap:clamp(4px, 1.5vw, 8px);margin-bottom:12px}
+.dep-tab{flex:1;padding:clamp(8px, 2.5vw, 11px);border-radius:clamp(6px, 2vw, 11px);background:var(--panel2);font-size:clamp(11px, 3vw, 13px);font-weight:600;color:var(--muted);border:1px solid transparent; display:flex; justify-content:center; align-items:center; gap:4px;}
 .dep-tab.active{background:rgba(212,175,55,0.1);color:var(--gold);border-color:var(--gold-dark)}
-.dep-input{width:100%;padding:10px;border-radius:8px;background:#050203;border:1px solid var(--line);color:var(--text);font-size:13px;margin-bottom:8px;outline:none}
+.dep-input{width:100%;padding:clamp(10px, 3vw, 14px);border-radius:clamp(8px, 2vw, 12px);background:#050203;border:1px solid var(--line);color:var(--text);font-size:clamp(14px, 4vw, 16px);margin-bottom:8px;outline:none}
 .dep-input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
-.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
-.dep-quick button{padding:6px 2px;border-radius:6px;background:var(--panel2);font-size:10px;color:var(--muted);border:1px solid var(--line);}
+.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.dep-quick button{padding:clamp(6px, 2vw, 9px) 2px;border-radius:clamp(6px, 2vw, 10px);background:var(--panel2);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);border:1px solid var(--line);}
 .dep-quick button.active{background:var(--gold);color:#14090b;border-color:var(--gold);}
-.dep-btn{width:100%;padding:10px;border-radius:8px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;font-size:13px;box-shadow:0 4px 15px rgba(212,175,55,0.2); display:flex; justify-content:center; align-items:center; gap:4px;}
+.dep-btn{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;font-size:clamp(13px, 4vw, 15px);box-shadow:0 4px 15px rgba(212,175,55,0.2); display:flex; justify-content:center; align-items:center; gap:4px;}
 .dep-btn:disabled{opacity:.5;cursor:not-allowed}
-.dep-rate{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:8px;border:1px solid var(--line);}
+.dep-rate{background:var(--panel2);border-radius:8px;padding:clamp(8px, 2vw, 11px) clamp(8px, 2.5vw, 13px);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);display:flex;justify-content:space-between;margin-bottom:10px;border:1px solid var(--line);}
 .dep-rate b{color:var(--gold-light)}
-.dep-hint{font-size:9px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.3}
+.dep-hint{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);margin-top:10px;text-align:center;line-height:1.3}
 
 @keyframes shake{0%{transform:translate(1px,1px) rotate(0deg)}10%{transform:translate(-1px,-2px) rotate(-1deg)}20%{transform:translate(-3px,0px) rotate(1deg)}30%{transform:translate(3px,2px) rotate(0deg)}40%{transform:translate(1px,-1px) rotate(1deg)}50%{transform:translate(-1px,2px) rotate(-1deg)}60%{transform:translate(-3px,1px) rotate(0deg)}70%{transform:translate(2px,1px) rotate(-1deg)}80%{transform:translate(-1px,-1px) rotate(1deg)}90%{transform:translate(2px,2px) rotate(0deg)}100%{transform:translate(1px,-2px) rotate(-1deg)}}
 .shake{animation:shake .4s}
 
-.switch{position:relative;display:inline-block;width:28px;height:16px;margin-left:4px}
+.switch{position:relative;display:inline-block;width:clamp(28px, 8vw, 36px);height:clamp(16px, 4vw, 20px);margin-left:4px}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--panel2);transition:.4s;border-radius:16px;border:1px solid var(--line);}
-.slider:before{position:absolute;content:"";height:10px;width:10px;left:2px;bottom:2px;background-color:var(--muted);transition:.4s;border-radius:50%}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--panel2);transition:.4s;border-radius:20px;border:1px solid var(--line);}
+.slider:before{position:absolute;content:"";height:clamp(10px, 3vw, 14px);width:clamp(10px, 3vw, 14px);left:2px;bottom:2px;background-color:var(--muted);transition:.4s;border-radius:50%}
 input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
-input:checked+.slider:before{transform:translateX(12px);background-color:var(--gold-light)}
-
-@media(min-height:800px){.app{padding-top:16px}.arena{height:170px}}
+input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));background-color:var(--gold-light)}
 
 /* СТИЛИ ДЛЯ SVG ИКОНОК */
-.svg-icon { width: 1em; height: 1em; fill: currentColor; display: inline-block; vertical-align: middle; filter: drop-shadow(0 0 3px rgba(212,175,55,0.4)); }
+.svg-icon { width: 1.1em; height: 1.1em; fill: currentColor; display: inline-block; vertical-align: middle; filter: drop-shadow(0 0 3px rgba(212,175,55,0.4)); }
 </style>
 </head>
 <body>
@@ -236,60 +239,49 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
         </linearGradient>
     </defs>
 
-    <!-- Монета (Лилия) -->
     <symbol id="ico-coin" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="11" fill="#14090b" stroke="url(#goldGrad)" stroke-width="1.5"/>
         <path d="M12 4C11.5 4 11 4.5 11 5V6C9.5 6.5 8 8 8 10C8 11.5 9 12.5 9 13C9 13.5 8.5 14 7 14C4 14 2 11 2 11C2 11 3 15 6 16.5C6.5 16.8 7 17 7 17.5C7 18 6 19 6 19C6 19 7.5 19.5 9 19C9.5 18.8 10 18.5 11 19V22H13V19C14 18.5 14.5 18.8 15 19C16.5 19.5 18 19 18 19C18 19 17 18 17 17.5C17 17 17.5 16.8 18 16.5C21 15 22 11 22 11C22 11 20 14 17 14C15.5 14 15 13.5 15 13C15 12.5 16 11.5 16 10C16 8 14.5 6.5 13 6V5C13 4.5 12.5 4 12 4Z" fill="url(#goldGrad)"/>
     </symbol>
 
-    <!-- Ракета (для иконки в заголовке) -->
     <symbol id="ico-rocket" viewBox="0 0 24 24">
         <path d="M21 3L14 10L14 16L10 14L8 10L14 10L21 3Z" fill="url(#goldGrad)"/>
         <path d="M14 16L10 20L10 14L14 16Z" fill="url(#goldGradDark)"/>
         <path d="M8 10L4 14L10 14L8 10Z" fill="url(#goldGradDark)"/>
     </symbol>
 
-    <!-- Бокс -->
     <symbol id="ico-box" viewBox="0 0 24 24">
         <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#goldGrad)"/>
         <path d="M2 7V17L12 22V12L2 7Z" fill="url(#goldGradDark)"/>
         <path d="M22 7V17L12 22V12L22 7Z" fill="#14090b" stroke="url(#goldGrad)" stroke-width="1"/>
-        <!-- Лилия на боксе -->
         <path d="M12 8C11.8 8 11.5 8.2 11.5 8.5V9C11 9.2 10.5 9.8 10.5 10.5C10.5 11 11 11.5 11 11.8C11 12 10.8 12.2 10.2 12.2C9 12.2 8 11 8 11C8 11 8.5 12.5 9.5 13C9.7 13.1 9.8 13.2 9.8 13.5C9.8 13.8 9.5 14 9.5 14C9.5 14 10 14.2 10.5 14C10.7 13.9 11 13.8 11.2 14V15H12.8V14C13 13.8 13.3 13.9 13.5 14C14 14.2 14.5 14 14.5 14C14.5 14 14.2 13.8 14.2 13.5C14.2 13.2 14.3 13.1 14.5 13C15.5 12.5 16 11 16 11C16 11 15 12.2 13.8 12.2C13.2 12.2 13 12 13 11.8C13 11.5 13.5 11 13.5 10.5C13.5 9.8 13 9.2 12.5 9V8.5C12.5 8.2 12.2 8 12 8Z" fill="#14090b"/>
     </symbol>
 
-    <!-- Звезда (для пополнения) -->
     <symbol id="ico-star" viewBox="0 0 24 24">
         <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" fill="url(#goldGrad)" stroke="#14090b" stroke-width="1"/>
     </symbol>
 
-    <!-- Крипта -->
     <symbol id="ico-crypto" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="10" fill="url(#goldGrad)" stroke="#14090b" stroke-width="1.5"/>
         <path d="M10 6V8H8V16H10V18H12V16H14C15.1 16 16 15.1 16 14C16 13.1 15.4 12.3 14.6 12.1C15.3 11.8 15.8 11.1 15.8 10.2C15.8 9 14.8 8 13.5 8H12V6H10ZM10 10H13.5C14 10 14.5 10.5 14.5 11C14.5 11.5 14 12 13.5 12H10V10ZM10 14H14C14.6 14 15 14.4 15 15C15 15.6 14.6 16 14 16H10V14Z" fill="#14090b"/>
     </symbol>
 
-    <!-- Взрыв -->
     <symbol id="ico-explosion" viewBox="0 0 24 24">
         <path d="M12 2L13.5 8.5L20 7L15 12L20 17L13.5 15.5L12 22L10.5 15.5L4 17L9 12L4 7L10.5 8.5L12 2Z" fill="url(#goldGrad)" stroke="#14090b" stroke-width="1"/>
     </symbol>
 
-    <!-- Плюс -->
     <symbol id="ico-plus" viewBox="0 0 24 24">
         <path d="M11 5H13V11H19V13H13V19H11V13H5V11H11V5Z" fill="currentColor"/>
     </symbol>
 
-    <!-- Стрелка вверх-вправо (Вывод) -->
     <symbol id="ico-arrow-up" viewBox="0 0 24 24">
         <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </symbol>
 
-    <!-- Песочные часы (Ожидание) -->
     <symbol id="ico-hourglass" viewBox="0 0 24 24">
         <path d="M6 2H18V6L12 12L18 18V22H6V18L12 12L6 6V2Z" fill="currentColor"/>
     </symbol>
 
-    <!-- Самолетик (В полете) -->
     <symbol id="ico-plane" viewBox="0 0 24 24">
         <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </symbol>
@@ -297,12 +289,12 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
 
 <div class="app">
  <header class="top">
-     <div class="brand"><svg class="svg-icon" style="font-size:18px"><use href="#ico-rocket"/></svg> SOL<span>ANA</span></div>
+     <div class="brand"><svg class="svg-icon" style="font-size:1.2em;"><use href="#ico-rocket"/></svg> SOL<span>ANA</span></div>
      <div class="avatar" id="avatar">S</div>
  </header>
  <section class="balance">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
-  <div class="amount"><span class="coin"><svg class="svg-icon" style="font-size:20px"><use href="#ico-coin"/></svg></span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
+  <div class="amount"><span class="coin"><svg class="svg-icon"><use href="#ico-coin"/></svg></span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
   <div class="actions">
       <button class="action" id="depositBtn"><svg class="svg-icon"><use href="#ico-plus"/></svg> Пополнить</button>
       <button class="action secondary" id="withdrawBtn"><svg class="svg-icon"><use href="#ico-arrow-up"/></svg> Вывести</button>
@@ -338,14 +330,14 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
                     </g>
                 </svg>
 
-                <div class="explosion" id="explosion"><svg class="svg-icon" style="font-size:50px;"><use href="#ico-explosion"/></svg></div>
+                <div class="explosion" id="explosion"><svg class="svg-icon"><use href="#ico-explosion"/></svg></div>
                 <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
               </div>
               
               <div class="controls">
                <div class="countdown" id="countdown"></div>
                
-               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 2vw, 8px);">
                    <div>
                        <div class="labelrow"><span>СТАВКА</span><span>МИН 10</span></div>
                        <div class="betrow">
@@ -374,7 +366,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
 
          <div class="game-screen">
              <div class="section-head"><h2><svg class="svg-icon"><use href="#ico-box"/></svg> Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
-             <section class="game" style="min-height:260px;">
+             <section class="game" style="min-height:clamp(260px, 60vw, 310px);">
                  <div class="boxes-grid" id="boxesGrid"></div>
              </section>
          </div>
@@ -391,13 +383,13 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
 
 <!-- Модальные окна -->
 <div class="modal" id="rouletteModal">
-    <div class="modal-content" style="text-align:center; padding-top:20px;">
+    <div class="modal-content" style="text-align:center; padding-top:clamp(15px, 4vw, 20px);">
         <h2 id="rouletteTitle">Открытие бокса</h2>
-        <div class="roulette-container" style="margin-top:12px;">
+        <div class="roulette-container" style="margin-top:10px;">
             <div class="roulette-pointer"></div>
             <div class="roulette-track" id="rouletteTrack"></div>
         </div>
-        <h1 id="rouletteResult" style="font-size:26px; margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s; display:flex; justify-content:center; align-items:center; gap:6px;">0 <svg class="svg-icon"><use href="#ico-coin"/></svg></h1>
+        <h1 id="rouletteResult" style="font-size:clamp(24px, 6vw, 30px); margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s; display:flex; justify-content:center; align-items:center; gap:4px;">0 <svg class="svg-icon"><use href="#ico-coin"/></svg></h1>
         <button class="dep-btn" id="spinBtn" style="margin-top:6px;">Открыть за 100 <svg class="svg-icon"><use href="#ico-coin"/></svg></button>
         <button class="dep-btn" id="closeRouletteBtn" style="margin-top:6px; background:var(--panel2); color:var(--gold); border:1px solid var(--gold-dark); display:none;">Забрать</button>
     </div>
@@ -425,12 +417,12 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
       <button class="dep-tab" data-deptab="crypto"><svg class="svg-icon"><use href="#ico-crypto"/></svg> Крипта</button>
     </div>
     <div id="starsPanel">
-      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 <svg class="svg-icon" style="font-size:12px"><use href="#ico-star"/></svg> = 6 <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg></b></div>
+      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 <svg class="svg-icon"><use href="#ico-star"/></svg> = 6 <svg class="svg-icon"><use href="#ico-coin"/></svg></b></div>
       <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="50" inputmode="numeric" placeholder="Кол-во звёзд">
       <div class="dep-quick" data-target="stars">
         <button data-val="25">25</button><button data-val="50">50</button><button data-val="100">100</button><button data-val="250">250</button>
       </div>
-      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg></b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 <svg class="svg-icon"><use href="#ico-coin"/></svg></b></div>
       <button class="dep-btn" id="buyStars">Оплатить звёздами</button>
     </div>
     <div id="cryptoPanel" style="display:none">
@@ -439,9 +431,9 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
         <button class="dep-tab" data-asset="USDT">USDT</button>
         <button class="dep-tab" data-asset="TRX">TRX</button>
       </div>
-      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg></b></div>
+      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 <svg class="svg-icon"><use href="#ico-coin"/></svg></b></div>
       <input class="dep-input" id="cryptoAmount" type="number" min="0" step="0.01" value="1" inputmode="decimal" placeholder="Сумма">
-      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg></b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 <svg class="svg-icon"><use href="#ico-coin"/></svg></b></div>
       <button class="dep-btn" id="buyCrypto">Оплатить криптой</button>
     </div>
   </div>
@@ -456,7 +448,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
       <button class="dep-tab" data-wdasset="USDT">USDT</button>
       <button class="dep-tab" data-wdasset="TRX">TRX</button>
     </div>
-    <div class="labelrow" style="margin-top:8px;"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 <svg class="svg-icon" style="font-size:10px"><use href="#ico-coin"/></svg></span></div>
+    <div class="labelrow" style="margin-top:8px;"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 <svg class="svg-icon"><use href="#ico-coin"/></svg></span></div>
     <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500">
     <div class="labelrow"><span>АДРЕС</span></div>
     <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес TON...">
@@ -492,6 +484,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
  let cachedHistoryHTML = '';
  let explosionEndTime = 0;
  
+ // Траектория в координатах SVG
  const P0 = { x: 30, y: 180 };
  const P1 = { x: 100, y: 180 };
  const P2 = { x: 250, y: 50 };
@@ -991,7 +984,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
      $('rouletteModal').classList.add('open');
      
      setTimeout(() => {
-         const itemWidth = 60;
+         const itemWidth = $('rouletteTrack').firstElementChild ? $('rouletteTrack').firstElementChild.clientWidth : 80;
          const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
          const centerOffset = containerWidth / 2 - itemWidth / 2;
          $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
@@ -1037,7 +1030,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
          $('rouletteTrack').innerHTML = html;
          
          spinTimeout1 = setTimeout(() => {
-             const itemWidth = 60;
+             const itemWidth = $('rouletteTrack').firstElementChild ? $('rouletteTrack').firstElementChild.clientWidth : 80;
              const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
              const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20);
              
@@ -1159,7 +1152,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
  document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
    currentAsset = b.dataset.asset;
-   $('cryptoRate').innerHTML = `1 ${currentAsset} = ${assetRates[currentAsset]||0} <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg>`;
+   $('cryptoRate').innerHTML = `1 ${currentAsset} = ${assetRates[currentAsset]||0} <svg class="svg-icon"><use href="#ico-coin"/></svg>`;
    updateCryptoCredit();
  });
  $('cryptoAmount').oninput = updateCryptoCredit;
@@ -1170,20 +1163,20 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
      const r = await api('/api/rates');
      starsRate = r.stars_to_orbit;
      assetRates = r.asset_rates;
-     $('starsRate').innerHTML = `1 <svg class="svg-icon" style="font-size:12px"><use href="#ico-star"/></svg> = ${starsRate} <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg>`;
-     $('cryptoRate').innerHTML = `1 ${currentAsset} = ${assetRates[currentAsset]||0} <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg>`;
+     $('starsRate').innerHTML = `1 <svg class="svg-icon"><use href="#ico-star"/></svg> = ${starsRate} <svg class="svg-icon"><use href="#ico-coin"/></svg>`;
+     $('cryptoRate').innerHTML = `1 ${currentAsset} = ${assetRates[currentAsset]||0} <svg class="svg-icon"><use href="#ico-coin"/></svg>`;
      updateStarsCredit(); updateCryptoCredit(); updateWdCredit();
    } catch(e){}
  }
 
  function updateStarsCredit(){
    const a = Math.max(0, Math.floor(Number($('starsAmount').value)||0));
-   $('starsCredit').innerHTML = fmt(a * starsRate) + ' <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg>';
+   $('starsCredit').innerHTML = fmt(a * starsRate) + ' <svg class="svg-icon"><use href="#ico-coin"/></svg>';
  }
  function updateCryptoCredit(){
    const a = Math.max(0, Number($('cryptoAmount').value)||0);
    const rate = assetRates[currentAsset] || 0;
-   $('cryptoCredit').innerHTML = fmt(a * rate) + ' <svg class="svg-icon" style="font-size:12px"><use href="#ico-coin"/></svg>';
+   $('cryptoCredit').innerHTML = fmt(a * rate) + ' <svg class="svg-icon"><use href="#ico-coin"/></svg>';
  }
 
  $('buyStars').onclick = async () => {
@@ -1226,7 +1219,7 @@ input:checked+.slider:before{transform:translateX(12px);background-color:var(--g
  document.querySelectorAll('[data-wdasset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-wdasset]').forEach(x => x.classList.toggle('active', x === b));
    wdAsset = b.dataset.wdasset;
-   $('wdRateLabel').innerHTML = `1 ${wdAsset} = ${assetRates[wdAsset]} <svg class="svg-icon" style="font-size:10px"><use href="#ico-coin"/></svg>`;
+   $('wdRateLabel').innerHTML = `1 ${wdAsset} = ${assetRates[wdAsset]} <svg class="svg-icon"><use href="#ico-coin"/></svg>`;
    $('wdAddress').placeholder = `Вставь адрес ${wdAsset}...`;
    updateWdCredit();
  });
