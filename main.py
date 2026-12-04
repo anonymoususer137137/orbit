@@ -166,7 +166,6 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS deposits (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), provider TEXT NOT NULL, external_id TEXT UNIQUE NOT NULL, amount_in NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, rate_snapshot NUMERIC(20,8) NOT NULL, amount_credit BIGINT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','failed')), raw JSONB, paid_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS withdrawals (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), amount_debit BIGINT NOT NULL, amount_out NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','rejected')), admin_comment TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ)")
         conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
-        # ТАБЛИЦА ДЛЯ МИН
         conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
     
     asyncio.create_task(game_loop())
@@ -201,7 +200,6 @@ def state(authorization: str | None = Header(default=None)):
         if r: bet = conn.execute("SELECT * FROM bets WHERE round_id=%s AND telegram_id=%s", (r["id"], user["id"])).fetchone()
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         
-        # Последняя активная игра в мины
         mines_game = conn.execute("SELECT * FROM mines_games WHERE telegram_id=%s AND status='active' ORDER BY id DESC LIMIT 1", (user["id"],)).fetchone()
         
     if not r: return {"balance": p["balance"], "round": None, "bet": None, "mines": mines_game}
@@ -315,7 +313,6 @@ def mines_start(data: MinesStartIn, authorization: str | None = Header(default=N
         
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.bet, user["id"]))
         
-        # Генерация поля: True - мина, False - безопасно
         grid = [True] * data.mines_count + [False] * (25 - data.mines_count)
         random.shuffle(grid)
         
@@ -340,9 +337,8 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
         opened = game["opened_cells"]
         if data.cell_index in opened: raise HTTPException(400, "Эта клетка уже открыта")
         
-        # ПРОВЕРКА МИНЫ (ИСПРАВЛЕНО)
         grid = game["grid_state"]
-        is_mine = bool(grid[data.cell_index])  # Принудительно приводим к bool
+        is_mine = bool(grid[data.cell_index])
         
         if is_mine:
             conn.execute("UPDATE mines_games SET status='lost', ended_at=NOW() WHERE id=%s", (game["id"],))
@@ -352,7 +348,6 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
             opened.append(data.cell_index)
             new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
             
-            # Если открыли все безопасные клетки - автовывод
             if len(opened) == 25 - game["mines_count"]:
                 payout = int(game["bet"] * new_mult)
                 conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
@@ -509,27 +504,47 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
         user_id = msg["from"]["id"]
         
         if text.startswith("/start"):
-            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <сумма> — установить баланс")
+            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
         elif text.startswith("/add ") or text.startswith("/set "):
             if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
                 send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
                 return {"ok": True}
+            
             parts = text.split()
-            if len(parts) != 2 or not parts[1].lstrip("-").isdigit():
-                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/add 5000</code> или <code>/set 1000</code>")
-                return {"ok": True}
-            amount = int(parts[1])
             cmd = parts[0]
+            
+            target_id = user_id
+            amount = 0
+            
+            if len(parts) == 2 and parts[1].lstrip("-").isdigit():
+                # Старый формат: /set 5000 или /add 5000
+                amount = int(parts[1])
+            elif len(parts) == 3 and parts[1].isdigit() and parts[2].lstrip("-").isdigit():
+                # Новый формат: /set 273981256 5000
+                target_id = int(parts[1])
+                amount = int(parts[2])
+            else:
+                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/set 5000</code> или <code>/set 273981256 5000</code>")
+                return {"ok": True}
+
             with db() as conn:
+                # Проверяем, существует ли пользователь, если ID другой
+                if target_id != user_id:
+                    target_player = conn.execute("SELECT telegram_id FROM players WHERE telegram_id=%s", (target_id,)).fetchone()
+                    if not target_player:
+                        send_user_msg(chat_id, f"❌ Пользователь с ID <code>{target_id}</code> не найден в базе.")
+                        return {"ok": True}
+                
+                # Убедимся, что админ существует
                 ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
-                if cmd == "/add":
-                    conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (amount, user_id))
-                    msg_text = f"✅ Начислено <b>{amount} ◈</b> на твой баланс."
-                else:
-                    conn.execute("UPDATE players SET balance=%s WHERE telegram_id=%s", (amount, user_id))
-                    msg_text = f"✅ Баланс изменен на <b>{amount} ◈</b>."
-                new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user_id,)).fetchone()["balance"]
-            send_user_msg(chat_id, f"{msg_text}\nТекущий баланс: <b>{new_bal} ◈</b>")
+                
+                # Начисляем баланс (как ты и просил - прибавление)
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (amount, target_id))
+                
+                new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (target_id,)).fetchone()["balance"]
+            
+            msg_text = f"✅ Начислено <b>{amount} ◈</b> пользователю <code>{target_id}</code>." if target_id != user_id else f"✅ Начислено <b>{amount} ◈</b> на твой баланс."
+            send_user_msg(chat_id, f"{msg_text}\nНовый баланс: <b>{new_bal} ◈</b>")
             return {"ok": True}
     return {"ok": True}
 
