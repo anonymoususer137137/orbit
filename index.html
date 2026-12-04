@@ -86,16 +86,20 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     position: absolute; 
     top: 0; left: 0; 
     z-index: 3; 
-    display: flex; align-items: center; justify-content: center;
+    /* Убираем transform из CSS, управляем только позицией через JS */
+}
+.rocket-rotator {
+    position: relative;
+    width: 48px; /* Уменьшенный размер */
+    height: 48px;
     transform-origin: center center;
-    transform: translate(-50%, -50%);
+    display: flex; align-items: center; justify-content: center;
 }
 
 /* ЗОЛОТАЯ РАКЕТА SOLANA */
 .rocket-svg {
-    width: 65px;
-    height: 65px;
-    transform: rotate(45deg);
+    width: 100%;
+    height: 100%;
     filter: drop-shadow(0 10px 20px rgba(212, 175, 55, 0.3));
 }
 
@@ -103,9 +107,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     position: absolute;
     bottom: -15px;
     left: 50%;
-    transform: translateX(-50%) rotate(45deg);
+    transform: translateX(-50%);
     width: 10px;
-    height: 35px;
+    height: 30px;
     background: linear-gradient(to top, transparent, #ffd700, #ff8c00, #fff);
     border-radius: 50% 50% 20% 20%;
     filter: blur(3px);
@@ -114,8 +118,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     z-index: -1;
 }
 @keyframes flicker { 
-    0% { height: 25px; opacity: 0.8; transform: translateX(-50%) rotate(45deg) scaleY(0.8); } 
-    100% { height: 40px; opacity: 1; transform: translateX(-50%) rotate(45deg) scaleY(1.2); } 
+    0% { transform: translateX(-50%) scaleY(0.8); opacity: 0.8; } 
+    100% { transform: translateX(-50%) scaleY(1.2); opacity: 1; } 
 }
 .rocket-wrapper.explode { display: none; }
 
@@ -264,53 +268,44 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
                     <path id="flightPathLine" d="M 30 190"/>
                 </svg>
                 
-                <!-- ЗОЛОТАЯ РАКЕТА SOLANA -->
+                <!-- ЕДИНЫЙ БЛОК РАКЕТЫ И ПЛАМЕНИ -->
                 <div class="rocket-wrapper" id="rocketWrapper">
-                    <svg class="rocket-svg" viewBox="0 0 100 100">
-                        <defs>
-                            <!-- Металлическое золото -->
-                            <linearGradient id="goldBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#FFF5C2" />
-                                <stop offset="25%" stop-color="#F5D77B" />
-                                <stop offset="60%" stop-color="#D4AF37" />
-                                <stop offset="100%" stop-color="#5B3B0C" />
-                            </linearGradient>
-                            <!-- Золото для крыльев -->
-                            <linearGradient id="goldWing" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#5B3B0C" />
-                                <stop offset="40%" stop-color="#D4AF37" />
-                                <stop offset="80%" stop-color="#F5D77B" />
-                                <stop offset="100%" stop-color="#FFF5C2" />
-                            </linearGradient>
-                            <linearGradient id="nozzle" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#1a1a1a" />
-                                <stop offset="100%" stop-color="#000" />
-                            </linearGradient>
-                        </defs>
-                        
-                        <!-- Сопло -->
-                        <path d="M 40 85 L 60 85 L 55 95 L 45 95 Z" fill="url(#nozzle)" stroke="#D4AF37" stroke-width="1"/>
-                        
-                        <!-- Крылья -->
-                        <path d="M 20 60 L 40 70 L 40 85 L 15 75 Z" fill="url(#goldWing)" />
-                        <path d="M 80 60 L 60 70 L 60 85 L 85 75 Z" fill="url(#goldWing)" />
-                        
-                        <!-- Корпус -->
-                        <path d="M 50 5 C 65 30 65 60 60 85 L 40 85 C 35 60 35 30 50 5 Z" fill="url(#goldBody)" />
-                        
-                        <!-- Блик -->
-                        <path d="M 50 15 C 58 35 58 55 55 75" stroke="#FFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
-                        
-                        <!-- Тиснение лилии (Fleur-de-lis) на корпусе -->
-                        <g transform="translate(35, 30) scale(0.3)" opacity="0.15">
-                            <path d="M50 10 C40 30 20 20 15 45 C25 40 35 50 40 65 C30 65 20 75 15 90 C30 80 45 80 50 90 C55 80 70 80 85 90 C80 75 70 65 60 65 C65 50 75 40 85 45 C80 20 60 30 50 10 Z" fill="#000"/>
-                        </g>
+                    <div class="rocket-rotator" id="rocketRotator">
+                        <svg class="rocket-svg" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="goldBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFF5C2" />
+                                    <stop offset="25%" stop-color="#F5D77B" />
+                                    <stop offset="60%" stop-color="#D4AF37" />
+                                    <stop offset="100%" stop-color="#5B3B0C" />
+                                </linearGradient>
+                                <linearGradient id="goldWing" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#5B3B0C" />
+                                    <stop offset="40%" stop-color="#D4AF37" />
+                                    <stop offset="80%" stop-color="#F5D77B" />
+                                    <stop offset="100%" stop-color="#FFF5C2" />
+                                </linearGradient>
+                                <linearGradient id="nozzle" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#1a1a1a" />
+                                    <stop offset="100%" stop-color="#000" />
+                                </linearGradient>
+                            </defs>
+                            
+                            <path d="M 40 85 L 60 85 L 55 95 L 45 95 Z" fill="url(#nozzle)" stroke="#D4AF37" stroke-width="1"/>
+                            <path d="M 20 60 L 40 70 L 40 85 L 15 75 Z" fill="url(#goldWing)" />
+                            <path d="M 80 60 L 60 70 L 60 85 L 85 75 Z" fill="url(#goldWing)" />
+                            <path d="M 50 5 C 65 30 65 60 60 85 L 40 85 C 35 60 35 30 50 5 Z" fill="url(#goldBody)" />
+                            <path d="M 50 15 C 58 35 58 55 55 75" stroke="#FFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+                            
+                            <g transform="translate(35, 30) scale(0.3)" opacity="0.15">
+                                <path d="M50 10 C40 30 20 20 15 45 C25 40 35 50 40 65 C30 65 20 75 15 90 C30 80 45 80 50 90 C55 80 70 80 85 90 C80 75 70 65 60 65 C65 50 75 40 85 45 C80 20 60 30 50 10 Z" fill="#000"/>
+                            </g>
 
-                        <!-- Иллюминатор -->
-                        <circle cx="50" cy="45" r="6" fill="#14090b" stroke="#F5D77B" stroke-width="2"/>
-                        <circle cx="48" cy="43" r="2" fill="#FFF" opacity="0.6"/>
-                    </svg>
-                    <div class="flame" id="rocketFlame"></div>
+                            <circle cx="50" cy="45" r="6" fill="#14090b" stroke="#F5D77B" stroke-width="2"/>
+                            <circle cx="48" cy="43" r="2" fill="#FFF" opacity="0.6"/>
+                        </svg>
+                        <div class="flame" id="rocketFlame"></div>
+                    </div>
                 </div>
                 
                 <div class="explosion" id="explosion">💥</div>
@@ -528,12 +523,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      return { x, y };
  }
 
+ // ИСПРАВЛЕННЫЙ УГОЛ (Привязка к касательной)
  function getBezierAngle(t) {
      const mt = 1 - t;
      const dx = 3*mt*mt*(P1.x - P0.x) + 6*mt*t*(P2.x - P1.x) + 3*t*t*(P3.x - P2.x);
      const dy = 3*mt*mt*(P1.y - P0.y) + 6*mt*t*(P2.y - P1.y) + 3*t*t*(P3.y - P2.y);
      let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-     return angle + 45; 
+     return angle + 90; 
  }
 
  function resetArena(){
@@ -544,7 +540,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    $('rocketWrapper').className = 'rocket-wrapper';
    $('rocketWrapper').style.left = startPt.x + 'px';
    $('rocketWrapper').style.top = startPt.y + 'px';
-   $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${getBezierAngle(0)}deg)`;
+   // Сбрасываем поворот на начальный угол касательной
+   $('rocketRotator').style.transform = `rotate(${getBezierAngle(0)}deg)`;
    $('rocketWrapper').style.opacity = '1';
    
    $('explosion').classList.remove('active');
@@ -719,7 +716,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 
      $('rocketWrapper').style.left = (pt.x + shakeX) + 'px';
      $('rocketWrapper').style.top = (pt.y + shakeY) + 'px';
-     $('rocketWrapper').style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+     // Поворачиваем только ротатор, чтобы не сбить центровку
+     $('rocketRotator').style.transform = `rotate(${angle}deg)`;
      
      let d = `M ${P0.x} ${P0.y} `;
      const steps = 50;
@@ -868,12 +866,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 
  // ============ ЛОГИКА БОКСОВ ============
  
- // SVG для сундуков (SOLANA Style с лилией)
  const getBoxSVG = (type) => {
      const isRare = type === 2;
      const isEpic = type === 3;
      
-     // Цвета
      const bgColor = isEpic ? '#3a0a10' : (isRare ? '#2b0d12' : '#14090b');
      const goldColor = isEpic ? '#F5D77B' : (isRare ? '#D4AF37' : '#8a5a19');
      
@@ -891,17 +887,13 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
              </linearGradient>
          </defs>
          
-         <!-- Тень -->
          <ellipse cx="50" cy="90" rx="35" ry="10" fill="rgba(0,0,0,0.8)"/>
          
-         <!-- Основание -->
          <rect x="20" y="45" width="60" height="40" rx="4" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}"/>
          
-         <!-- Крышка -->
          <path d="M 15 45 L 50 25 L 85 45 L 50 55 Z" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}" stroke-linejoin="round"/>
          <path d="M 15 45 Q 50 55 85 45 L 85 50 Q 50 60 15 50 Z" fill="url(#goldGrad${type})" />
          
-         <!-- Уголки / Замок -->
          ${isEpic ? `
              <rect x="40" y="48" width="20" height="15" rx="2" fill="url(#goldGrad${type})"/>
              <path d="M 20 45 L 30 50 L 30 60 L 20 55 Z" fill="url(#goldGrad${type})"/>
@@ -914,7 +906,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
              <rect x="45" y="50" width="10" height="8" rx="1" fill="url(#goldGrad${type})"/>
          `}
          
-         <!-- Эмблема лилии на замке -->
          <g transform="translate(45, 50) scale(0.4)" fill="${isEpic ? '#14090b' : '#050203'}">
              <path d="M50 10 C40 30 20 20 15 45 C25 40 35 50 40 65 C30 65 20 75 15 90 C30 80 45 80 50 90 C55 80 70 80 85 90 C80 75 70 65 60 65 C65 50 75 40 85 45 C80 20 60 30 50 10 Z" />
          </g>
