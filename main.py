@@ -57,7 +57,7 @@ def send_admin_msg(text, reply_markup=None):
     for admin_id in ids:
         payload = {"chat_id": admin_id, "text": text, "parse_mode": "HTML"}
         if reply_markup: 
-            payload["reply_markup"] = reply_markup
+            payload["reply_markup"] = reply_markup # Передаем dict напрямую!
         try:
             res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=5)
             if not res.ok:
@@ -578,7 +578,7 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
                 msg_parts.append("❌ <b>ADMIN_ID:</b> Не задан.")
             else:
                 actual_admin = ADMIN_IDS[0] if ADMIN_IDS else ADMIN_ID
-                msg_parts.append(f"✅ <b>ADMIN_ID:</b> Настроен ({actual_admin}).")
+                msg_parts.append(f"✅ <b>ADMIN_ID:</b> Настроен ({actual_admin}). Твой ID: {user_id}.")
             try:
                 with db() as conn:
                     conn.execute("SELECT 1")
@@ -633,23 +633,37 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
             if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
                 send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
                 return {"ok": True}
+            
+            try:
+                with db() as conn:
+                    pending = conn.execute("SELECT * FROM withdrawals WHERE status='pending' ORDER BY id ASC LIMIT 10").fetchall()
+                    
+                if not pending:
+                    send_user_msg(chat_id, "📭 Нет активных заявок на вывод.")
+                    return {"ok": True}
+                    
+                for w in pending:
+                    text_msg = f"🔔 <b>Заявка на вывод #{w['id']}</b>\nUser: <code>{w['telegram_id']}</code>\nСумма: {w['amount_debit']} ◈\nВыплатить: {float(w['amount_out']):.6f} {w['currency']}\nАдрес: <code>{w['address']}</code>"
+                    reply_markup = {
+                        "inline_keyboard": [[
+                            {"text": "✅ Оплачено", "callback_data": f"approve_{w['id']}"},
+                            {"text": "❌ Отклонить", "callback_data": f"reject_{w['id']}"}
+                        ]]
+                    }
+                    # ИСПРАВЛЕНО: прямая отправка через requests с json=payload
+                    payload = {
+                        "chat_id": chat_id,
+                        "text": text_msg,
+                        "parse_mode": "HTML",
+                        "reply_markup": reply_markup
+                    }
+                    res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=5)
+                    if not res.ok:
+                        send_user_msg(chat_id, f"❌ Ошибка Telegram: {res.text}")
+                    time.sleep(0.3)
+            except Exception as e:
+                send_user_msg(chat_id, f"❌ Ошибка Python: {e}")
                 
-            with db() as conn:
-                pending = conn.execute("SELECT * FROM withdrawals WHERE status='pending' ORDER BY id ASC LIMIT 10").fetchall()
-                
-            if not pending:
-                send_user_msg(chat_id, "📭 Нет активных заявок на вывод.")
-                return {"ok": True}
-                
-            for w in pending:
-                text_msg = f"🔔 <b>Заявка на вывод #{w['id']}</b>\nUser: <code>{w['telegram_id']}</code>\nСумма: {w['amount_debit']} ◈\nВыплатить: {w['amount_out']:.6f} {w['currency']}\nАдрес: <code>{w['address']}</code>"
-                reply_markup = {
-                    "inline_keyboard": [[
-                        {"text": "✅ Оплачено", "callback_data": f"approve_{w['id']}"},
-                        {"text": "❌ Отклонить", "callback_data": f"reject_{w['id']}"}
-                    ]]
-                }
-                send_admin_msg(text_msg, reply_markup=reply_markup)
             return {"ok": True}
 
         elif text.startswith("/add ") or text.startswith("/set "):
