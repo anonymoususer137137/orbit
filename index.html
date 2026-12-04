@@ -25,9 +25,9 @@
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:clamp(13px, 3vw, 15px) Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
 button{font:inherit;border:0;cursor:pointer;color:inherit}
 
+/* ВОДЯНОЙ ЗНАК */
 .app{max-width:520px;margin:auto;padding:clamp(12px, 4vw, 20px);position:relative;z-index:1}
 
-/* Водяной знак на фоне */
 .app::before {
     content: "";
     position: fixed;
@@ -44,59 +44,92 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 }
 
 .top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
-.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); display:flex; align-items:center; gap:clamp(4px, 1vw, 6px); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
+.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
 .brand span{color:var(--text)}
-.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:clamp(8px, 2vw, 13px);background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 14px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
+.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 16px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
 
-.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--gold-dark);border-radius:clamp(14px, 4vw, 22px);padding:clamp(12px, 3vw, 20px);margin-bottom:clamp(12px, 3vw, 16px);box-shadow:0 8px 24px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05); position: relative; overflow: hidden;}
-.balance::after { content: "⚜"; position: absolute; right: -5px; bottom: -15px; font-size: clamp(60px, 20vw, 100px); color: rgba(212,175,55,0.05); pointer-events: none; z-index: 0;}
+/* КАРТОЧКА БАЛАНСА (КАК НА СКРИНЕ) */
+.balance{
+    background:linear-gradient(135deg,#2b0d12,#14090b 72%);
+    border:1px solid var(--line);
+    border-radius:clamp(14px, 4vw, 22px);
+    padding:clamp(12px, 3vw, 20px);
+    margin-bottom:clamp(12px, 3vw, 16px);
+    box-shadow:0 8px 24px rgba(0,0,0,0.8);
+    position: relative;
+    overflow: hidden;
+}
+.balance::after { 
+    content: "⚜"; 
+    position: absolute; 
+    right: -10px; 
+    bottom: -20px; 
+    font-size: clamp(80px, 25vw, 120px); 
+    color: rgba(212,175,55,0.05); 
+    pointer-events: none; 
+    z-index: 0; 
+    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+    font-variant-emoji: text;
+    line-height: 1;
+}
 .balance > * { position: relative; z-index: 1; }
+
 .eyebrow{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
 .amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
-.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; }
-.coin{color:var(--gold);font-size:clamp(18px, 5vw, 24px); display:flex; align-items:center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));}
+.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; text-transform:uppercase; }
+
+/* ИКОНКА МОНЕТЫ (ТОТ САМЫЙ ШРИФТ) */
+.coin{
+    color:var(--gold);
+    font-size:clamp(22px, 6vw, 28px);
+    margin-right: 4px;
+    display:flex; align-items:center;
+    filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));
+    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+    font-variant-emoji: text;
+}
+
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
-.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
-.action:hover { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
+.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:transparent;color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
+.action:hover { background: rgba(212,175,55,0.05); }
 .action:active{transform: scale(0.98);}
 .action:disabled{opacity:.6;cursor:not-allowed}
-.action.secondary{background:var(--panel);color:var(--muted);border-color:var(--line)}
+.action.secondary{border-color:var(--line); color:var(--muted);}
 
-/* Переключатель игр */
-.game-switcher{display:flex; gap:clamp(4px, 1.5vw, 8px); margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); padding:clamp(3px, 1vw, 6px); border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
-.game-tab{flex:1; padding:clamp(6px, 2vw, 10px); border-radius:clamp(6px, 2vw, 10px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--muted); background:transparent; transition:0.3s; border: 1px solid transparent; white-space:nowrap;}
-.game-tab.active{background:var(--gold-dark); color:var(--text); border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.3);}
+/* ПЕРЕКЛЮЧАТЕЛЬ ИГР */
+.game-switcher{display:flex; gap:0; margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); border-radius:clamp(8px, 2.5vw, 12px); border:1px solid var(--line); overflow:hidden;}
+.game-tab{flex:1; padding:clamp(8px, 2.5vw, 12px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--gold); background:transparent; transition:0.3s; border: none; white-space:nowrap;}
+.game-tab.active{background:linear-gradient(90deg, #b8860b, #d4af37); color:#14090b;}
 
-/* Свайп контейнер */
+/* СВАЙП */
 .games-container{overflow:hidden; width:100%; position:relative;}
 .games-track{display:flex; width:300%; transition:transform 0.3s ease;}
 .game-screen{width:33.333%; flex-shrink:0; padding:0 4px;}
 
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px clamp(8px, 2vw, 12px)}
 .section-head h2{font-size:clamp(14px, 4vw, 17px);margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
-.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:rgba(212,175,55,0.1);padding:clamp(3px, 1vw, 6px) clamp(6px, 2vw, 9px);border-radius:10px;border:1px solid var(--gold-dark)}
+.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:transparent;padding:clamp(2px, 0.5vw, 4px) clamp(6px, 2vw, 9px);border-radius:12px;border:1px solid var(--gold-dark)}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(8px, 2.5vw, 14px); box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
 
-/* Арена с ракеткой */
-.arena{height:clamp(150px, 45vw, 210px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(212,175,55,0.05);}
+/* АРЕНА РАКЕТКИ */
+.arena{height:clamp(160px, 50vw, 220px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#1f0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
 .stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
 .stars-bg.active { opacity: 1; }
 .star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; box-shadow: 0 0 4px var(--gold); }
 @keyframes fly-left { 0% { transform: translateX(0); } 100% { transform: translateX(-150vw); } }
 
-/* ЕДИНЫЙ SVG ДЛЯ ЛИНИИ И РАКЕТЫ */
 .flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible;}
-.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.8; }
+.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.6; }
 
 .explosion { position: absolute; font-size: clamp(40px, 10vw, 60px); opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
 .explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8));}
 
-.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:clamp(28px, 9vw, 42px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
+.mult{position:absolute; top:40%; left:50%; transform:translate(-50%, -50%); font-size:clamp(32px, 10vw, 48px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.2); z-index: 10; text-align: center;}
 .mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
 .mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
-.mult small{display:block; text-align:center; font-size:clamp(8px, 2.5vw, 10px); letter-spacing:1px; color:var(--muted); margin-top:2px; font-weight: normal;}
+.mult small{display:block; text-align:center; font-size:clamp(9px, 2.5vw, 11px); letter-spacing:2px; color:var(--muted); margin-top:8px; font-weight: normal; text-transform:uppercase;}
 
-/* БОКСЫ SOLANA STYLE */
+/* БОКСЫ */
 .boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(6px, 2vw, 10px); align-items:end;}
 .box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:clamp(10px, 3vw, 16px); padding:clamp(10px, 3vw, 15px) clamp(4px, 1.5vw, 10px); text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; display:flex; flex-direction:column; justify-content:flex-end; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
 .box-card:hover { box-shadow: inset 0 0 20px rgba(212,175,55,0.1), 0 0 10px rgba(212,175,55,0.1); border-color: var(--gold-dark); }
@@ -110,19 +143,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .box-reward{font-size:clamp(10px, 3vw, 12px); color:var(--gold-light); font-weight:700; margin-bottom:2px;}
 .box-cost{font-size:clamp(9px, 2.5vw, 11px); color:var(--text); background:#050203; padding:clamp(3px, 1vw, 4px) clamp(6px, 2vw, 8px); border-radius:6px; display:flex; align-items:center; justify-content:center; gap:2px; border:1px solid var(--line);}
 
-/* ИГРА МИНЫ */
+/* МИНЫ */
 .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.5vw, 8px); margin: 0 auto; width: 100%; max-width: 320px; }
-.mines-cell { 
-    aspect-ratio: 1; 
-    background: radial-gradient(circle at 30% 30%, #4a2c11 0%, #2b1608 100%); 
-    border-radius: 8px; 
-    box-shadow: inset 0 -4px 0 #1a0d05, 0 4px 6px rgba(0,0,0,0.4); 
-    cursor: pointer; 
-    position: relative; 
-    overflow: hidden; 
-    transition: transform 0.1s;
-    border: 1px solid #5a3410;
-}
+.mines-cell { aspect-ratio: 1; background: radial-gradient(circle at 30% 30%, #4a2c11 0%, #2b1608 100%); border-radius: 8px; box-shadow: inset 0 -4px 0 #1a0d05, 0 4px 6px rgba(0,0,0,0.4); cursor: pointer; position: relative; overflow: hidden; transition: transform 0.1s; border: 1px solid #5a3410;}
 .mines-cell:active { transform: scale(0.95); }
 .mines-cell::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(#6b4018 1px, transparent 1px); background-size: 6px 6px; opacity: 0.3; pointer-events: none; }
 .mines-cell.revealed { background: #0a0506; box-shadow: inset 0 4px 8px rgba(0,0,0,0.8); border-color: #1f0d12; cursor: default; }
@@ -145,8 +168,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:clamp(8px, 2vw, 12px);color:var(--text);padding:clamp(8px, 2.5vw, 13px);font-size:clamp(14px, 4vw, 16px);outline:none;transition: 0.2s;}
 .betrow input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
 .betrow input:disabled{opacity:0.5;cursor:not-allowed}
-.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
-.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-shadow: 0 1px 0 rgba(255,255,255,0.2);}
+.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:#050203;font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
+.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-transform:uppercase;}
 .play:hover { box-shadow:0 6px 25px rgba(212,175,55,0.4); }
 .play:active{transform:scale(.98)}
 .play:disabled{opacity:.45;cursor:not-allowed; box-shadow: none;}
@@ -215,13 +238,13 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
 input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));background-color:var(--gold-light)}
 
-@media(min-height:800px){.app{padding-top:16px}.arena{height:220px}}
+@media(min-height:800px){.app{padding-top:16px}.arena{height:240px}}
 </style>
 </head>
 <body>
 
 <div class="app">
- <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">S</div></header>
+ <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">⚜</div></header>
  <section class="balance">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
   <div class="amount"><span class="coin">⚜</span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
@@ -258,11 +281,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                     </g>
                 </svg>
                 <div class="explosion" id="explosion">💥</div>
-                <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
+                <div class="mult" id="mult">1.00x<small id="status">ОЖИДАНИЕ</small></div>
               </div>
               
+              <div class="countdown" id="countdown"></div>
+              
               <div class="controls">
-               <div class="countdown" id="countdown"></div>
                <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ⚜</span></div>
                <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
                
@@ -1447,7 +1471,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  async function boot(){
    if (tg?.initDataUnsafe?.user) {
      const u = tg.initDataUnsafe.user;
-     $('avatar').textContent = (u.first_name || 'S').slice(0,1).toUpperCase();
+     $('avatar').textContent = '⚜';
    }
    
    renderBoxes();
