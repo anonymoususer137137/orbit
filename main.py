@@ -49,28 +49,24 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False,
 def db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
-def send_admin_msg(text):
+def send_admin_msg(text, reply_markup=None):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
     if not ids:
-        print("⚠️ WARNING: ADMIN_ID или ADMIN_IDS не указаны в переменных окружения!")
         return
     for admin_id in ids:
+        payload = {"chat_id": admin_id, "text": text, "parse_mode": "HTML"}
+        if reply_markup: payload["reply_markup"] = json.dumps(reply_markup)
         try:
-            res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
-                                json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-            if not res.ok:
-                print(f"❌ TELEGRAM ERROR при отправке админу {admin_id}: {res.text}")
-        except Exception as e:
-            print(f"❌ PYTHON ERROR при отправке админу {admin_id}: {e}")
+            res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=5)
+            if not res.ok: print(f"❌ TELEGRAM ERROR ADMIN: {res.text}")
+        except Exception as e: print(f"❌ PYTHON ERROR ADMIN: {e}")
 
 def send_user_msg(chat_id, text):
     try:
         res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
                             json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-        if not res.ok:
-            print(f"❌ TELEGRAM ERROR при отправке юзеру {chat_id}: {res.text}")
-    except Exception as e:
-        print(f"❌ PYTHON ERROR при отправке юзеру {chat_id}: {e}")
+        if not res.ok: print(f"❌ TELEGRAM ERROR USER: {res.text}")
+    except Exception as e: print(f"❌ PYTHON ERROR USER: {e}")
 
 def verify_init_data(init_data: str) -> dict:
     if not init_data: raise HTTPException(401, "Telegram authorization required")
@@ -446,7 +442,15 @@ def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=No
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (data.amount_orbit, user["id"]))
         wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status) VALUES (%s,%s,%s,%s,%s,'pending') RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address)).fetchone()["id"]
     
-    send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
+    send_admin_msg(
+        f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>",
+        reply_markup={
+            "inline_keyboard": [[
+                {"text": "✅ Оплачено", "callback_data": f"approve_{wid}"},
+                {"text": "❌ Отклонить", "callback_data": f"reject_{wid}"}
+            ]]
+        }
+    )
     
     return {"withdrawal_id": wid, "status": "pending"}
 
@@ -493,6 +497,47 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
     if not TG_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TG_WEBHOOK_SECRET): raise HTTPException(403)
     update = await request.json()
     
+    # Обработка кнопок "Оплачено" / "Отклонить"
+    cq = update.get("callback_query")
+    if cq:
+        user_id = cq["from"]["id"]
+        if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerCallbackQuery", json={"callback_query_id": cq["id"], "text": "Нет прав"})
+            return {"ok": True}
+            
+        data = cq["data"]
+        action, wid = data.split("_")
+        wid = int(wid)
+        
+        # Отвечаем на клик, чтобы кнопка перестала "крутиться"
+        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerCallbackQuery", json={"callback_query_id": cq["id"]})
+        
+        with db() as conn:
+            w = conn.execute("SELECT * FROM withdrawals WHERE id=%s FOR UPDATE", (wid,)).fetchone()
+            if not w or w["status"] != 'pending':
+                return {"ok": True}
+                
+            if action == "approve":
+                conn.execute("UPDATE withdrawals SET status='paid', completed_at=NOW() WHERE id=%s", (wid,))
+                send_user_msg(w["telegram_id"], f"✅ Ваша заявка на вывод {w['amount_debit']} ◈ одобрена и выплачена!")
+                new_text = f"✅ <b>ВЫПЛАЧЕНО</b>\nID: {wid}\nUser: {w['telegram_id']}\nСумма: {w['amount_debit']} ◈"
+            else:
+                conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
+                conn.execute("UPDATE withdrawals SET status='rejected', completed_at=NOW() WHERE id=%s", (wid,))
+                send_user_msg(w["telegram_id"], f"❌ Ваша заявка на вывод {w['amount_debit']} ◈ отклонена. Средства возвращены на баланс.")
+                new_text = f"❌ <b>ОТКЛОНЕНО</b>\nID: {wid}\nUser: {w['telegram_id']}\nСумма: {w['amount_debit']} ◈"
+                
+        # Меняем текст сообщения, убирая кнопки
+        try:
+            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/editMessageText", json={
+                "chat_id": cq["message"]["chat"]["id"],
+                "message_id": cq["message"]["message_id"],
+                "text": new_text,
+                "parse_mode": "HTML"
+            })
+        except: pass
+        return {"ok": True}
+
     pcq = update.get("pre_checkout_query")
     if pcq:
         try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
@@ -517,7 +562,7 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
         user_id = msg["from"]["id"]
         
         if text.startswith("/start"):
-            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/check — диагностика\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
+            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/check — диагностика\n/withdrawals — заявки на вывод\n/add <сумма> — выдать баланс\n/set <id> <сумма> — выдать баланс другому игроку")
             
         elif text == "/check":
             if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
@@ -525,63 +570,61 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
                 return {"ok": True}
             
             msg_parts = ["⚙️ <b>ДИАГНОСТИКА СИСТЕМЫ</b>\n"]
-            
-            # 1. ADMIN_ID
             if ADMIN_ID == 0 and not ADMIN_IDS:
-                msg_parts.append("❌ <b>ADMIN_ID:</b> Не задан (уведомления не придут).")
+                msg_parts.append("❌ <b>ADMIN_ID:</b> Не задан.")
             else:
                 msg_parts.append(f"✅ <b>ADMIN_ID:</b> Настроен ({user_id}).")
-
-            # 2. DB
             try:
                 with db() as conn:
                     conn.execute("SELECT 1")
                 msg_parts.append("✅ <b>База данных:</b> Подключена.")
             except Exception as e:
                 msg_parts.append(f"❌ <b>База данных:</b> Ошибка! ({e})")
-
-            # 3. Webhook
             try:
                 r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=5).json()
                 if r.get("ok"):
                     url = r["result"].get("url")
-                    if url:
-                        msg_parts.append(f"✅ <b>Webhook:</b> Установлен.")
-                    else:
-                        msg_parts.append("❌ <b>Webhook:</b> Не установлен!")
-                    if r["result"].get("last_error_message"):
-                        msg_parts.append(f"⚠️ <b>Ошибка Webhook:</b> <code>{r['result']['last_error_message']}</code>")
+                    if url: msg_parts.append(f"✅ <b>Webhook:</b> Установлен.")
+                    else: msg_parts.append("❌ <b>Webhook:</b> Не установлен!")
             except:
                 msg_parts.append("⚠️ <b>Webhook:</b> Ошибка проверки.")
-
-            # 4. CryptoPay
-            if not CRYPTOPAY_TOKEN:
-                msg_parts.append("⚠️ <b>CryptoPay:</b> Токен не задан.")
-            else:
-                msg_parts.append("✅ <b>CryptoPay:</b> Токен задан.")
-
-            # 5. Test Notification
+            if not CRYPTOPAY_TOKEN: msg_parts.append("⚠️ <b>CryptoPay:</b> Токен не задан.")
+            else: msg_parts.append("✅ <b>CryptoPay:</b> Токен задан.")
             msg_parts.append("\n🔔 <b>Тест уведомления:</b>")
             try:
-                test_msg = "🔔 Это тестовое уведомление от бота SOLANA.\nЕсли ты видишь его, значит уведомления о выводе будут приходить сюда!"
-                res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", 
-                                    json={"chat_id": ADMIN_ID or user_id, "text": test_msg, "parse_mode": "HTML"}, timeout=5)
-                if res.ok:
-                    msg_parts.append("✅ Тестовое уведомление отправлено (проверь чат выше).")
-                else:
-                    msg_parts.append(f"❌ Ошибка отправки: {res.text}")
-            except Exception as e:
-                msg_parts.append(f"❌ Ошибка отправки: {e}")
-
-            # 6. Pending withdrawals
+                res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID or user_id, "text": "🔔 Тест", "parse_mode": "HTML"}, timeout=5)
+                if res.ok: msg_parts.append("✅ Тестовое уведомление отправлено.")
+                else: msg_parts.append(f"❌ Ошибка: {res.text}")
+            except Exception as e: msg_parts.append(f"❌ Ошибка: {e}")
             try:
                 with db() as conn:
                     pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
-                msg_parts.append(f"\n⏳ <b>Заявок на вывод в ожидании:</b> {pending}")
-            except:
-                pass
-
+                msg_parts.append(f"\n⏳ <b>Заявок в ожидании:</b> {pending}")
+            except: pass
             send_user_msg(chat_id, "\n".join(msg_parts))
+            return {"ok": True}
+            
+        elif text == "/withdrawals":
+            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
+                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды.")
+                return {"ok": True}
+                
+            with db() as conn:
+                pending = conn.execute("SELECT * FROM withdrawals WHERE status='pending' ORDER BY id ASC LIMIT 10").fetchall()
+                
+            if not pending:
+                send_user_msg(chat_id, "📭 Нет активных заявок на вывод.")
+                return {"ok": True}
+                
+            for w in pending:
+                text_msg = f"🔔 <b>Заявка на вывод #{w['id']}</b>\nUser: <code>{w['telegram_id']}</code>\nСумма: {w['amount_debit']} ◈\nВыплатить: {w['amount_out']:.6f} {w['currency']}\nАдрес: <code>{w['address']}</code>"
+                reply_markup = {
+                    "inline_keyboard": [[
+                        {"text": "✅ Оплачено", "callback_data": f"approve_{w['id']}"},
+                        {"text": "❌ Отклонить", "callback_data": f"reject_{w['id']}"}
+                    ]]
+                }
+                send_admin_msg(text_msg, reply_markup=reply_markup)
             return {"ok": True}
 
         elif text.startswith("/add ") or text.startswith("/set "):
@@ -591,7 +634,6 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
             
             parts = text.split()
             cmd = parts[0]
-            
             target_id = user_id
             amount = 0
             
@@ -608,7 +650,7 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
                 if target_id != user_id:
                     target_player = conn.execute("SELECT telegram_id FROM players WHERE telegram_id=%s", (target_id,)).fetchone()
                     if not target_player:
-                        send_user_msg(chat_id, f"❌ Пользователь с ID <code>{target_id}</code> не найден в базе.")
+                        send_user_msg(chat_id, f"❌ Пользователь с ID <code>{target_id}</code> не найден.")
                         return {"ok": True}
                 
                 ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
