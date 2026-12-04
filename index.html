@@ -43,29 +43,29 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     z-index: -1;
 }
 
-.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 20px)}
-.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
+.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); display:flex; align-items:center; gap:clamp(4px, 1vw, 6px); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
 .brand span{color:var(--text)}
-.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(14px, 4vw, 18px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
+.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:clamp(8px, 2vw, 13px);background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark);font-size:clamp(12px, 3vw, 14px); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
 
-.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(12px, 3vw, 20px);margin-bottom:clamp(12px, 3vw, 16px);box-shadow:0 8px 24px rgba(0,0,0,0.8); position: relative; overflow: hidden;}
-.balance::after { content: "⚜"; position: absolute; right: -5px; bottom: -15px; font-size: clamp(80px, 25vw, 120px); color: rgba(212,175,55,0.03); pointer-events: none; z-index: 0;}
+.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--gold-dark);border-radius:clamp(14px, 4vw, 22px);padding:clamp(12px, 3vw, 20px);margin-bottom:clamp(12px, 3vw, 16px);box-shadow:0 8px 24px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05); position: relative; overflow: hidden;}
+.balance::after { content: "⚜"; position: absolute; right: -5px; bottom: -15px; font-size: clamp(60px, 20vw, 100px); color: rgba(212,175,55,0.05); pointer-events: none; z-index: 0;}
 .balance > * { position: relative; z-index: 1; }
 .eyebrow{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
 .amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
-.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; text-transform:uppercase; }
+.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; }
 .coin{color:var(--gold);font-size:clamp(18px, 5vw, 24px); display:flex; align-items:center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
-.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:transparent;color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
-.action:hover { background: rgba(212,175,55,0.05); }
+.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
+.action:hover { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
 .action:active{transform: scale(0.98);}
 .action:disabled{opacity:.6;cursor:not-allowed}
-.action.secondary{border-color:var(--line); color:var(--muted);}
+.action.secondary{background:var(--panel);color:var(--muted);border-color:var(--line)}
 
 /* Переключатель игр */
-.game-switcher{display:flex; gap:0; margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); border-radius:clamp(8px, 2.5vw, 12px); border:1px solid var(--line); overflow:hidden;}
-.game-tab{flex:1; padding:clamp(8px, 2.5vw, 12px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--gold); background:transparent; transition:0.3s; border: none; white-space:nowrap;}
-.game-tab.active{background:linear-gradient(90deg, #b8860b, #d4af37); color:#14090b;}
+.game-switcher{display:flex; gap:clamp(4px, 1.5vw, 8px); margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); padding:clamp(3px, 1vw, 6px); border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
+.game-tab{flex:1; padding:clamp(6px, 2vw, 10px); border-radius:clamp(6px, 2vw, 10px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--muted); background:transparent; transition:0.3s; border: 1px solid transparent; white-space:nowrap;}
+.game-tab.active{background:var(--gold-dark); color:var(--text); border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.3);}
 
 /* Свайп контейнер */
 .games-container{overflow:hidden; width:100%; position:relative;}
@@ -74,11 +74,11 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px clamp(8px, 2vw, 12px)}
 .section-head h2{font-size:clamp(14px, 4vw, 17px);margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
-.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:transparent;padding:clamp(2px, 0.5vw, 4px) clamp(6px, 2vw, 9px);border-radius:12px;border:1px solid var(--gold-dark)}
+.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:rgba(212,175,55,0.1);padding:clamp(3px, 1vw, 6px) clamp(6px, 2vw, 9px);border-radius:10px;border:1px solid var(--gold-dark)}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(8px, 2.5vw, 14px); box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
 
 /* Арена с ракеткой */
-.arena{height:clamp(160px, 50vw, 220px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#1f0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
+.arena{height:clamp(150px, 45vw, 210px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(212,175,55,0.05);}
 .stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
 .stars-bg.active { opacity: 1; }
 .star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; box-shadow: 0 0 4px var(--gold); }
@@ -86,15 +86,15 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 
 /* ЕДИНЫЙ SVG ДЛЯ ЛИНИИ И РАКЕТЫ */
 .flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible;}
-.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.6; }
+.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.8; }
 
 .explosion { position: absolute; font-size: clamp(40px, 10vw, 60px); opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
 .explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8));}
 
-.mult{position:absolute; top:40%; left:50%; transform:translate(-50%, -50%); font-size:clamp(32px, 10vw, 48px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.2); z-index: 10; text-align: center;}
+.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:clamp(28px, 9vw, 42px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
 .mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
 .mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
-.mult small{display:block; text-align:center; font-size:clamp(9px, 2.5vw, 11px); letter-spacing:2px; color:var(--muted); margin-top:8px; font-weight: normal; text-transform:uppercase;}
+.mult small{display:block; text-align:center; font-size:clamp(8px, 2.5vw, 10px); letter-spacing:1px; color:var(--muted); margin-top:2px; font-weight: normal;}
 
 /* БОКСЫ SOLANA STYLE */
 .boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(6px, 2vw, 10px); align-items:end;}
@@ -145,8 +145,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:clamp(8px, 2vw, 12px);color:var(--text);padding:clamp(8px, 2.5vw, 13px);font-size:clamp(14px, 4vw, 16px);outline:none;transition: 0.2s;}
 .betrow input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
 .betrow input:disabled{opacity:0.5;cursor:not-allowed}
-.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:#050203;font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
-.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-transform:uppercase;}
+.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
+.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-shadow: 0 1px 0 rgba(255,255,255,0.2);}
 .play:hover { box-shadow:0 6px 25px rgba(212,175,55,0.4); }
 .play:active{transform:scale(.98)}
 .play:disabled{opacity:.45;cursor:not-allowed; box-shadow: none;}
@@ -215,13 +215,13 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
 input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));background-color:var(--gold-light)}
 
-@media(min-height:800px){.app{padding-top:16px}.arena{height:240px}}
+@media(min-height:800px){.app{padding-top:16px}.arena{height:220px}}
 </style>
 </head>
 <body>
 
 <div class="app">
- <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">⚜</div></header>
+ <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">S</div></header>
  <section class="balance">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
   <div class="amount"><span class="coin">⚜</span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
@@ -258,12 +258,11 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                     </g>
                 </svg>
                 <div class="explosion" id="explosion">💥</div>
-                <div class="mult" id="mult">1.00x<small id="status">ОЖИДАНИЕ</small></div>
+                <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
               </div>
               
-              <div class="countdown" id="countdown"></div>
-              
               <div class="controls">
+               <div class="countdown" id="countdown"></div>
                <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 ⚜</span></div>
                <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
                
@@ -275,14 +274,14 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                </div>
                <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
                
-               <button class="play" id="play">СДЕЛАТЬ СТАВКУ</button>
+               <button class="play" id="play">СТАВКА</button>
               </div>
              </section>
          </div>
 
          <!-- БОКСЫ -->
          <div class="game-screen">
-             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:1px solid var(--gold-dark); cursor:pointer;">ШАНСЫ</button></div>
+             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
              <section class="game" style="min-height:260px;">
                  <div class="boxes-grid" id="boxesGrid"></div>
              </section>
@@ -433,7 +432,6 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  let cachedHistoryHTML = '';
  let explosionEndTime = 0;
  
- // Состояние игры Мины
  let currentMinesGame = null;
  let currentMinesMultiplier = 1.0;
  let isMinesPlaying = false;
@@ -535,7 +533,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    $('mult').firstChild.textContent = '1.00x';
    $('status').textContent = 'ОЖИДАНИЕ';
    $('countdown').textContent = '';
-   setPlay('СДЕЛАТЬ СТАВКУ', true, false);
+   setPlay('СТАВКА', true, false);
    resetArena();
  }
 
@@ -560,7 +558,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    } else {
        hasActiveBet = false;
        if ($('play').textContent !== '...') {
-           setPlay('СДЕЛАТЬ СТАВКУ', false, false);
+           setPlay('СТАВКА', false, false);
        }
    }
  }
@@ -612,13 +610,13 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    
    $('mult').className = 'mult crashed';
    $('mult').firstChild.textContent = Number(crashVal).toFixed(2) + 'x';
-   $('status').textContent = 'РАКЕТА УПАЛА';
+   $('status').textContent = 'УПАЛА';
    
    $('arena').classList.add('shake');
    setTimeout(() => $('arena').classList.remove('shake'), 400);
    $('countdown').textContent = '';
    
-   setPlay('СДЕЛАТЬ СТАВКУ', true, false);
+   setPlay('ОЖИДАНИЕ', true, false);
  }
 
  function updateHistoryStrip() {
@@ -770,7 +768,6 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      const b = s.bet;
      const m = s.mines;
      
-     // Синхронизация состояния Мин
      if (m) {
          if (!currentMinesGame || currentMinesGame.id !== m.id) {
              currentMinesGame = m;
@@ -863,7 +860,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 
  $('play').addEventListener('click', () => {
    const btnText = $('play').textContent;
-   if (btnText === 'СДЕЛАТЬ СТАВКУ') {
+   if (btnText === 'СТАВКА') {
        placeBet();
    } else if (btnText.includes('ЗАБРАТЬ')) {
        doCashout();
@@ -1301,6 +1298,28 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
            html += `<div class="history-item"><span>${inAmount}</span><b class="positive">+${fmt(d.amount_credit)} ⚜</b></div>`;
          });
        }
+       
+       // ВЫВОДЫ
+       html += `<h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Выводы</h3>`;
+       const wds = (me.withdrawals || []);
+       if (wds.length === 0) { html += '<div class="muted">Пока нет.</div>'; }
+       else {
+           wds.forEach(w => {
+               let statusText = w.status === 'pending' ? '⏳ Ожидает' : w.status === 'paid' ? '✅ Выплачено' : '❌ Отклонено';
+               let cls = w.status === 'paid' ? 'positive' : w.status === 'rejected' ? 'negative' : '';
+               html += `<div class="history-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                   <div style="display:flex; justify-content:space-between; width:100%;">
+                       <span>TXID: <code style="color:#aaa; font-size:10px;">${w.transaction_id}</code></span>
+                       <b class="${cls}">${statusText}</b>
+                   </div>
+                   <div style="display:flex; justify-content:space-between; width:100%; font-size:10px; color:var(--muted);">
+                       <span>${w.amount_debit} ⚜ → ${Number(w.amount_out).toFixed(4)} ${w.currency}</span>
+                       <span>${new Date(w.created_at).toLocaleDateString()}</span>
+                   </div>
+               </div>`;
+           });
+       }
+       
        $('panel').innerHTML = html;
      } catch(e) { $('panel').innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
    }
@@ -1418,8 +1437,8 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    if (address.length < 10) { alert('Введи корректный адрес кошелька'); return; }
    btn.disabled = true; btn.textContent = '...';
    try {
-     await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     alert('Заявка создана! Ожидайте выплату.');
+     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
+     alert(`✅ Заявка создана!\n\nНомер заявки (TXID): ${res.tx_id}\n\nСохраните его для обращения в поддержку.`);
      wdModal.classList.remove('open'); $('wdAmount').value = ''; $('wdAddress').value = '';
      const me = await api('/api/me'); balance = me.balance; renderBalance();
    } catch(e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
@@ -1428,7 +1447,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  async function boot(){
    if (tg?.initDataUnsafe?.user) {
      const u = tg.initDataUnsafe.user;
-     $('avatar').textContent = '⚜';
+     $('avatar').textContent = (u.first_name || 'S').slice(0,1).toUpperCase();
    }
    
    renderBoxes();
