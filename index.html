@@ -414,6 +414,9 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
  const initData = tg?.initData || '';
 
+ // Явная проверка API_BASE для дебага
+ console.log("API_BASE is:", API_BASE);
+
  if (!initData) {
    document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#aaa;font-size:14px">Открой это приложение через Telegram</div>';
    return;
@@ -436,6 +439,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  let currentMinesGame = null;
  let currentMinesMultiplier = 1.0;
  let isMinesPlaying = false;
+ let minesResetTimeout = null;
 
  const P0 = { x: 30, y: 180 };
  const P1 = { x: 100, y: 180 };
@@ -772,6 +776,10 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          if (!currentMinesGame || currentMinesGame.id !== m.id) {
              currentMinesGame = m;
              isMinesPlaying = true;
+             $('minesSetup').style.display = 'none';
+             $('minesGame').style.display = 'block';
+             $('minesStatusTag').textContent = 'В ИГРЕ';
+             $('minesStatusTag').style.color = 'var(--green)';
              renderMinesBoard();
          }
          currentMinesMultiplier = m.multiplier;
@@ -779,6 +787,13 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          if (isMinesPlaying) {
              isMinesPlaying = false;
              currentMinesGame = null;
+             $('minesSetup').style.display = 'block';
+             $('minesGame').style.display = 'none';
+             $('minesStartBtn').textContent = 'НАЧАТЬ';
+             $('minesStartBtn').disabled = false;
+             $('minesStatusTag').textContent = 'ЖДЕТ';
+             $('minesStatusTag').style.color = 'var(--gold-light)';
+             $('minesCashoutBtn').style.background = '';
          }
      }
      
@@ -1065,12 +1080,14 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  $('minesPlus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)+10); };
 
  $('minesStartBtn').onclick = async () => {
+     if ($('minesStartBtn').disabled) return;
      const bet = Math.floor(Number($('minesBet').value));
      const mines = Number($('minesCount').value);
      if (bet < 10) { alert('Минимальная ставка 10 ⚜'); return; }
      if (bet > balance) { alert('Недостаточно средств'); return; }
      
      try {
+         clearTimeout(minesResetTimeout); // Сбрасываем старый таймер
          $('minesStartBtn').textContent = '...';
          $('minesStartBtn').disabled = true;
          
@@ -1085,10 +1102,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          $('minesStatusTag').style.color = 'var(--green)';
          
          currentMinesGame = { id: res.game_id, bet: bet, mines_count: mines, opened_cells: [], multiplier: 1.00 };
+         currentMinesMultiplier = 1.00;
          renderMinesBoard();
          
      } catch(e) {
          alert('Ошибка: ' + e.message);
+     } finally {
          $('minesStartBtn').textContent = 'НАЧАТЬ';
          $('minesStartBtn').disabled = false;
      }
@@ -1101,7 +1120,6 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      for (let i = 0; i < 25; i++) {
          const cell = document.createElement('div');
          cell.className = 'mines-cell';
-         cell.dataset.index = i;
          
          if (currentMinesGame.opened_cells.includes(i)) {
              cell.classList.add('revealed');
@@ -1119,15 +1137,13 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  }
 
  async function handleMinesCellClick(index, cellElement) {
-     if (!currentMinesGame || !currentMinesGame.opened_cells.includes(index) === false) return;
-     if ($('minesCashoutBtn').disabled && currentMinesGame.opened_cells.length > 0) return; // защита от двойного клика
+     if (!currentMinesGame || currentMinesGame.opened_cells.includes(index) || cellElement.classList.contains('revealed')) return;
      
      try {
          cellElement.style.pointerEvents = 'none';
          const res = await api('/api/mines/reveal', { method: 'POST', body: JSON.stringify({ cell_index: index }) });
          
          if (res.is_mine) {
-             // ВЗРЫВ
              cellElement.classList.add('mine');
              $('minesStatusTag').textContent = 'ВЗРЫВ';
              $('minesStatusTag').style.color = 'var(--red)';
@@ -1137,14 +1153,13 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
              $('minesCashoutBtn').textContent = 'ПОТЕРЯНО';
              $('minesCashoutBtn').style.background = 'var(--red)';
              
-             // Открываем все мины
              document.querySelectorAll('.mines-cell:not(.revealed)').forEach((c, i) => {
                  setTimeout(() => {
                      if (i % 3 === 0) c.style.background = 'rgba(255,113,133,0.3)';
                  }, i * 50);
              });
              
-             setTimeout(() => {
+             minesResetTimeout = setTimeout(() => {
                  isMinesPlaying = false;
                  currentMinesGame = null;
                  $('minesSetup').style.display = 'block';
@@ -1153,12 +1168,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                  $('minesStartBtn').disabled = false;
                  $('minesStatusTag').textContent = 'ЖДЕТ';
                  $('minesStatusTag').style.color = 'var(--gold-light)';
+                 $('minesCashoutBtn').style.background = '';
                  loadHistory();
                  poll();
              }, 2500);
              
          } else {
-             // БЕЗОПАСНО
              cellElement.classList.add('revealed');
              currentMinesMultiplier = res.multiplier;
              currentMinesGame.opened_cells.push(index);
@@ -1170,13 +1185,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
              $('minesResultText').textContent = 'Найдено безопасных: ' + currentMinesGame.opened_cells.length;
              
              if (res.auto_win) {
-                 // ВЫИГРАЛИ ВСЁ
                  $('minesResultText').textContent = 'Вы открыли все безопасные клетки!';
                  $('minesCashoutBtn').disabled = true;
                  $('minesCashoutBtn').textContent = 'ВЫИГРАНО +' + fmt(res.payout) + ' ⚜';
                  $('minesCashoutBtn').style.background = 'var(--green)';
                  
-                 setTimeout(() => {
+                 minesResetTimeout = setTimeout(() => {
                      isMinesPlaying = false;
                      currentMinesGame = null;
                      $('minesSetup').style.display = 'block';
@@ -1185,6 +1199,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                      $('minesStartBtn').disabled = false;
                      $('minesStatusTag').textContent = 'ЖДЕТ';
                      $('minesStatusTag').style.color = 'var(--gold-light)';
+                     $('minesCashoutBtn').style.background = '';
                      loadHistory();
                      poll();
                  }, 2500);
@@ -1192,12 +1207,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          }
      } catch(e) {
          console.error(e);
-         cellElement.style.pointerEvents = 'auto'; // Разрешаем клик снова при ошибке
+         cellElement.style.pointerEvents = 'auto';
      }
  }
 
  $('minesCashoutBtn').onclick = async () => {
-     if (!currentMinesGame || currentMinesGame.opened_cells.length === 0) return;
+     if (!currentMinesGame || currentMinesGame.opened_cells.length === 0 || $('minesCashoutBtn').disabled) return;
      
      try {
          $('minesCashoutBtn').disabled = true;
@@ -1212,7 +1227,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          $('minesCashoutBtn').style.background = 'var(--green)';
          $('minesStatusTag').textContent = 'ВЫИГРАЛ';
          
-         setTimeout(() => {
+         minesResetTimeout = setTimeout(() => {
              isMinesPlaying = false;
              currentMinesGame = null;
              $('minesSetup').style.display = 'block';
