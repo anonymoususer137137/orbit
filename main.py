@@ -47,7 +47,6 @@ BOXES_CONFIG = {1: {"cost": 100, "chances": BOX_1_CHANCES}, 2: {"cost": 500, "ch
 app = FastAPI(title="ORBIT API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
-# ---------- ПУЛ СОЕДИНЕНИЙ ----------
 pool = ConnectionPool(
     DATABASE_URL,
     min_size=1,
@@ -60,7 +59,6 @@ pool = ConnectionPool(
 def db():
     return pool.connection()
 
-# ---------- HELPERS ----------
 def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
     if not ids:
@@ -129,7 +127,6 @@ def calc_mines_multiplier(mines_count, opened_count):
     return round(mult, 2)
 
 def mines_public(game: dict) -> dict:
-    """Безопасная проекция mines_games — без grid_state."""
     return {
         "id": game["id"],
         "bet": game["bet"],
@@ -140,7 +137,6 @@ def mines_public(game: dict) -> dict:
         "payout": game["payout"],
     }
 
-# ---------- GAME LOOP ----------
 async def game_loop():
     await asyncio.sleep(2)
     while True:
@@ -173,7 +169,6 @@ async def game_loop():
                     elapsed = (now() - start_time).total_seconds()
                     mult = calc_multiplier(elapsed)
 
-                    # Атомарный автовывод
                     auto_bets = conn.execute(
                         "SELECT b.* FROM bets b WHERE b.round_id=%s AND b.status='active' "
                         "AND b.auto_cashout IS NOT NULL AND b.auto_cashout <= %s FOR UPDATE",
@@ -201,7 +196,6 @@ async def game_loop():
             print(f"Game loop error: {e}")
             await asyncio.sleep(5)
 
-# ---------- STARTUP ----------
 @app.on_event("startup")
 async def startup():
     with db() as conn:
@@ -285,7 +279,6 @@ def me(authorization: str | None = Header(default=None)):
         withdrawals = conn.execute("SELECT id, amount_debit, amount_out, currency, address, status, admin_comment, created_at, completed_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
     return {"telegram_id": user["id"], "balance": player["balance"], "username": player["username"], "first_name": player["first_name"], "history": rounds, "boxes": boxes, "mines": mines, "deposits": deposits, "withdrawals": withdrawals}
 
-# ---------- CRASH BET ----------
 class BetIn(BaseModel):
     amount: int = Field(ge=MIN_BET, le=MAX_BET)
     auto_cashout: float | None = Field(default=None, ge=1.01, le=1000)
@@ -323,7 +316,6 @@ def cashout(authorization: str | None = Header(default=None)):
         b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         return {"ok": True, "balance": b["balance"], "payout": payout, "multiplier": mult}
 
-# ---------- BOXES ----------
 @app.get("/api/boxes/info")
 def boxes_info():
     return {"boxes": [{"id": 1, "cost": 100, "max_reward": 1000}, {"id": 2, "cost": 500, "max_reward": 10000}, {"id": 3, "cost": 2000, "max_reward": 50000}]}
@@ -351,7 +343,6 @@ def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
         new_balance = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
     return {"ok": True, "reward": result, "balance": new_balance}
 
-# ---------- MINES ----------
 class MinesStartIn(BaseModel):
     bet: int = Field(ge=MIN_BET, le=MAX_BET)
     mines_count: int = Field(ge=1, le=24)
@@ -445,7 +436,6 @@ def mines_cashout(authorization: str | None = Header(default=None)):
         b = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
         return {"ok": True, "balance": b["balance"], "payout": payout, "multiplier": new_mult}
 
-# ---------- DEPOSITS / WITHDRAWALS ----------
 class StarsIn(BaseModel):
     amount_stars: int = Field(ge=MIN_STARS, le=MAX_STARS)
 
@@ -574,8 +564,14 @@ def admin_user_action(data: AdminUserAction, authorization: str | None = Header(
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     
     with db() as conn:
+        # Создаем игрока, если его еще нет в базе
+        conn.execute("""
+            INSERT INTO players (telegram_id, username, first_name, balance)
+            VALUES (%s, NULL, 'Player', 0)
+            ON CONFLICT (telegram_id) DO NOTHING
+        """, (data.target_id,))
+        
         p = conn.execute("SELECT telegram_id, username, first_name, balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()
-        if not p: raise HTTPException(404, "Игрок не найден")
         
         if data.action == 'check':
             return {"ok": True, "msg": f"Игрок: @{p['username'] or p['first_name']}\nТекущий баланс: {p['balance']} ◈"}
@@ -622,8 +618,13 @@ def admin_diagnostics(authorization: str | None = Header(default=None)):
 def admin_test_notify(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    send_admin_msg("🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!")
-    return {"ok": True}
+    
+    # Возвращаем ответ от Telegram
+    try:
+        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!", "parse_mode": "HTML"}, timeout=5)
+        return {"ok": True, "tg": res.json()}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
 
 # ---------- WEBHOOKS ----------
 @app.post("/api/telegram/webhook")
