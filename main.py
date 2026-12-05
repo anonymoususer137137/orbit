@@ -125,12 +125,10 @@ def calc_mines_multiplier(mines_count, opened_count):
 def mines_public(game: dict) -> dict:
     return {"id": game["id"], "bet": game["bet"], "mines_count": game["mines_count"], "opened_cells": game["opened_cells"] or [], "status": game["status"], "multiplier": float(game["multiplier"]), "payout": game["payout"]}
 
-# Генератор уникального номера заявки
 def generate_ticket_number(conn):
     while True:
         num = "SLN-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        if not conn.execute("SELECT 1 FROM withdrawals WHERE ticket_number=%s", (num,)).fetchone():
-            return num
+        if not conn.execute("SELECT 1 FROM withdrawals WHERE ticket_number=%s", (num,)).fetchone(): return num
 
 async def game_loop():
     await asyncio.sleep(2)
@@ -167,13 +165,11 @@ async def game_loop():
         except Exception as e:
             print(f"Game loop error: {e}"); await asyncio.sleep(5)
 
-# ЦИКЛ НАПОМИНАНИЙ О ЗАЯВКАХ (24 часа)
 async def reminder_loop():
     await asyncio.sleep(10)
     while True:
         try:
             with db() as conn:
-                # Ищем заявки старше 24ч, не выплаченные, не отклоненные, без напоминания
                 old_orders = conn.execute("""
                     SELECT id, ticket_number, telegram_id, amount_debit 
                     FROM withdrawals 
@@ -186,7 +182,7 @@ async def reminder_loop():
                     msg = f"⏳ <b>Напоминание по заявке {o['ticket_number']}</b>\n\nВаша заявка на вывод <b>{o['amount_debit']} ◈</b> всё ещё находится в обработке (уже более 24 часов).\n\nЕсли у вас есть вопросы, вы можете обратиться в поддержку в приложении."
                     if send_user_msg(o["telegram_id"], msg):
                         conn.execute("UPDATE withdrawals SET reminded = TRUE WHERE id=%s", (o["id"],))
-            await asyncio.sleep(3600) # Проверка раз в час
+            await asyncio.sleep(3600)
         except Exception as e:
             print(f"Reminder loop error: {e}")
             await asyncio.sleep(600)
@@ -194,47 +190,7 @@ async def reminder_loop():
 @app.on_event("startup")
 async def startup():
     with db() as conn:
-        # Добавляем новые колонки в withdrawals, если их нет
-        try: conn.execute("ALTER TABLE withdrawals ADD COLUMN ticket_number TEXT UNIQUE")
-        except: pass
-        try: conn.execute("ALTER TABLE withdrawals ADD COLUMN updated_at TIMESTAMPTZ DEFAULT NOW()")
-        except: pass
-        try: conn.execute("ALTER TABLE withdrawals ADD COLUMN reminded BOOLEAN DEFAULT FALSE")
-        except: pass
-        
-        # Таблица истории статусов
-        conn.execute("""CREATE TABLE IF NOT EXISTS withdrawal_history (
-            id BIGSERIAL PRIMARY KEY, 
-            withdrawal_id BIGINT REFERENCES withdrawals(id),
-            status TEXT NOT NULL,
-            created_at TIMESTAMPTZ DEFAULT NOW()
-        )""")
-        
-        # Таблица тикетов поддержки
-        conn.execute("""CREATE TABLE IF NOT EXISTS support_tickets (
-            id BIGSERIAL PRIMARY KEY, 
-            ticket_number TEXT UNIQUE NOT NULL,
-            withdrawal_id BIGINT REFERENCES withdrawals(id),
-            telegram_id BIGINT NOT NULL,
-            reason TEXT NOT NULL,
-            message TEXT,
-            status TEXT NOT NULL DEFAULT 'new',
-            created_at TIMESTAMPTZ DEFAULT NOW(),
-            updated_at TIMESTAMPTZ DEFAULT NOW()
-        )""")
-        
-        # Таблица ответов в тикетах
-        conn.execute("""CREATE TABLE IF NOT EXISTS support_messages (
-            id BIGSERIAL PRIMARY KEY, 
-            ticket_id BIGINT REFERENCES support_tickets(id),
-            sender_id BIGINT NOT NULL,
-            is_admin BOOLEAN DEFAULT FALSE,
-            message TEXT NOT NULL,
-            delivered BOOLEAN DEFAULT FALSE,
-            created_at TIMESTAMPTZ DEFAULT NOW()
-        )""")
-
-        # Базовые таблицы
+        # Базовые таблицы (Создаются, если их нет)
         conn.execute("CREATE TABLE IF NOT EXISTS players (telegram_id BIGINT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', balance BIGINT NOT NULL DEFAULT 1000, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS rounds (id BIGSERIAL PRIMARY KEY, status TEXT NOT NULL CHECK(status IN ('waiting','running','crashed')), starts_at TIMESTAMPTZ, start_time TIMESTAMPTZ, crash_point NUMERIC(10,2) NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS bets (id BIGSERIAL PRIMARY KEY, round_id BIGINT NOT NULL REFERENCES rounds(id), telegram_id BIGINT NOT NULL, amount BIGINT NOT NULL, auto_cashout NUMERIC(8,2), status TEXT NOT NULL CHECK(status IN ('pending','active','cashed','lost')), cashout_multiplier NUMERIC(8,2), payout BIGINT, created_at TIMESTAMPTZ DEFAULT NOW())")
@@ -242,6 +198,28 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS withdrawals (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), amount_debit BIGINT NOT NULL, amount_out NUMERIC(20,8) NOT NULL, currency TEXT NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','rejected')), admin_comment TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ)")
         conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
+
+        # БЕЗОПАСНОЕ ДОБАВЛЕНИЕ НОВЫХ КОЛОНОК
+        # Используем DO-блок, чтобы не падать, если колонка уже существует
+        conn.execute("""
+            DO $$ 
+            BEGIN 
+                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='ticket_number') THEN
+                    ALTER TABLE withdrawals ADD COLUMN ticket_number TEXT UNIQUE;
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='updated_at') THEN
+                    ALTER TABLE withdrawals ADD COLUMN updated_at TIMESTAMPTZ DEFAULT NOW();
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='reminded') THEN
+                    ALTER TABLE withdrawals ADD COLUMN reminded BOOLEAN DEFAULT FALSE;
+                END IF;
+            END $$;
+        """)
+        
+        # Новые таблицы поддержки
+        conn.execute("CREATE TABLE IF NOT EXISTS withdrawal_history (id BIGSERIAL PRIMARY KEY, withdrawal_id BIGINT REFERENCES withdrawals(id), status TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS support_tickets (id BIGSERIAL PRIMARY KEY, ticket_number TEXT UNIQUE NOT NULL, withdrawal_id BIGINT REFERENCES withdrawals(id), telegram_id BIGINT NOT NULL, reason TEXT NOT NULL, message TEXT, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS support_messages (id BIGSERIAL PRIMARY KEY, ticket_id BIGINT REFERENCES support_tickets(id), sender_id BIGINT NOT NULL, is_admin BOOLEAN DEFAULT FALSE, message TEXT NOT NULL, delivered BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ DEFAULT NOW())")
     
     asyncio.create_task(game_loop())
     asyncio.create_task(reminder_loop())
@@ -417,314 +395,4 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
             payout = int(game["bet"] * new_mult)
             conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
             conn.execute("UPDATE mines_games SET status='cashed', opened_cells=%s, multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s", (opened, new_mult, payout, game["id"]))
-            return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]}
-        conn.execute("UPDATE mines_games SET opened_cells=%s, multiplier=%s WHERE id=%s", (opened, new_mult, game["id"]))
-        return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]}
-
-@app.post("/api/mines/cashout")
-def mines_cashout(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    with db() as conn:
-        game = conn.execute("SELECT * FROM mines_games WHERE telegram_id=%s AND status='active' FOR UPDATE", (user["id"],)).fetchone()
-        if not game: raise HTTPException(400, "Нет активной игры")
-        opened = list(game["opened_cells"] or [])
-        if len(opened) == 0: raise HTTPException(400, "Вы не открыли ни одной клетки")
-        new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
-        payout = int(game["bet"] * new_mult)
-        conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (payout, user["id"]))
-        conn.execute("UPDATE mines_games SET status='cashed', multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s AND status='active'", (new_mult, payout, game["id"]))
-        return {"ok": True, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"], "payout": payout, "multiplier": new_mult}
-
-class StarsIn(BaseModel):
-    amount_stars: int = Field(ge=MIN_STARS, le=MAX_STARS)
-
-class CryptoIn(BaseModel):
-    asset: str
-    amount: float = Field(gt=0)
-
-@app.post("/api/deposit/stars/invoice")
-def stars_invoice(data: StarsIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    credit = int(data.amount_stars * STARS_TO_ORBIT)
-    ext_id = f"stars:{user['id']}:{secrets.token_hex(8)}"
-    with db() as conn:
-        ensure_user(conn, user)
-        conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'stars',%s,%s,'XTR',%s,%s,'pending')", (user["id"], ext_id, data.amount_stars, STARS_TO_ORBIT, credit))
-    r = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink", json={"title": f"{data.amount_stars} ⭐ → {credit} ◈", "description": "Пополнение баланса ORBIT", "payload": ext_id, "currency": "XTR", "prices": [{"label": "ORBIT", "amount": data.amount_stars}]}, timeout=10).json()
-    if not r.get("ok"): raise HTTPException(502, f"Telegram invoice failed: {r.get('description', 'unknown')}")
-    return {"invoice_url": r["result"], "credit": credit}
-
-@app.post("/api/deposit/crypto/invoice")
-def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=None)):
-    require_cryptopay()
-    user = current_user(authorization)
-    current_rates = get_dynamic_rates()
-    if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
-    rate = current_rates[data.asset]
-    credit = int(data.amount * rate)
-    if credit < MIN_CRYPTO_ORBIT or credit > MAX_CRYPTO_ORBIT: raise HTTPException(400, "Amount out of limits")
-    ext_id = f"cp:{user['id']}:{secrets.token_hex(8)}"
-    with db() as conn:
-        ensure_user(conn, user)
-        conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'cryptopay',%s,%s,%s,%s,%s,'pending')", (user["id"], ext_id, data.amount, data.asset, rate, credit))
-    r = requests.post(f"{CRYPTOPAY_API}/createInvoice", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, json={"asset": data.asset, "amount": str(data.amount), "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10).json()
-    if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed: {r.get('error', 'Unknown')}")
-    return {"pay_url": r["result"]["bot_invoice_url"], "credit": credit}
-
-class WithdrawIn(BaseModel):
-    amount_orbit: int = Field(ge=MIN_WITHDRAW_ORBIT)
-    asset: str
-    address: str = Field(min_length=10)
-
-@app.post("/api/withdraw/request")
-def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    is_admin = user["id"] == ADMIN_ID or user["id"] in ADMIN_IDS
-    current_rates = get_dynamic_rates()
-    if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
-    rate = current_rates[data.asset]
-    with db() as conn:
-        ensure_user(conn, user)
-        if not is_admin:
-            total_deposited = conn.execute("SELECT COALESCE(SUM(amount_credit), 0) as total FROM deposits WHERE telegram_id=%s AND status='paid'", (user["id"],)).fetchone()["total"]
-            min_deposit_sola = 5 * SOLA_PER_USDT
-            if total_deposited < min_deposit_sola:
-                raise HTTPException(400, f"Вывод доступен только после пополнения на сумму от $5 (эквивалент {min_deposit_sola} ◈).")
-        p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
-        pending_total = conn.execute("SELECT COALESCE(SUM(amount_debit), 0) as total FROM withdrawals WHERE telegram_id=%s AND status='pending'", (user["id"],)).fetchone()["total"]
-        if pending_total + data.amount_orbit > p["balance"]: raise HTTPException(400, "Сумма всех активных заявок превышает ваш баланс")
-        upd = conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s AND balance>=%s RETURNING balance", (data.amount_orbit, user["id"], data.amount_orbit)).fetchone()
-        if not upd: raise HTTPException(400, "Insufficient balance")
-        amount_out = data.amount_orbit / rate
-        t_num = generate_ticket_number(conn)
-        wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status, ticket_number) VALUES (%s,%s,%s,%s,%s,'pending',%s) RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address, t_num)).fetchone()["id"]
-        conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'pending')", (wid,))
-    send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nНомер: <b>{t_num}</b>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
-    return {"withdrawal_id": wid, "ticket_number": t_num, "status": "pending"}
-
-@app.get("/api/withdrawals")
-def get_withdrawals(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    with db() as conn:
-        w = conn.execute("""
-            SELECT w.id, w.ticket_number, w.amount_debit, w.amount_out, w.currency, w.address, w.status, w.admin_comment, w.created_at, w.updated_at
-            FROM withdrawals w WHERE w.telegram_id=%s ORDER BY w.id DESC
-        """, (user["id"],)).fetchall()
-        for item in w:
-            item["history"] = conn.execute("SELECT status, created_at FROM withdrawal_history WHERE withdrawal_id=%s ORDER BY id", (item["id"],)).fetchall()
-    return {"withdrawals": w}
-
-@app.get("/api/admin/withdrawals")
-def admin_withdrawals(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    with db() as conn:
-        w = conn.execute("SELECT w.*, p.username FROM withdrawals w JOIN players p ON w.telegram_id=p.telegram_id ORDER BY w.id DESC").fetchall()
-        for item in w:
-            item["history"] = conn.execute("SELECT status, created_at FROM withdrawal_history WHERE withdrawal_id=%s ORDER BY id", (item["id"],)).fetchall()
-    return {"withdrawals": w}
-
-class ApproveIn(BaseModel):
-    w_id: int
-    comment: str = "Paid manually"
-
-@app.post("/api/admin/withdrawals/approve")
-def admin_approve(data: ApproveIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
-    with db() as conn:
-        w = conn.execute("SELECT telegram_id, ticket_number, amount_debit, amount_out, currency FROM withdrawals WHERE id=%s AND status='pending' FOR UPDATE", (data.w_id,)).fetchone()
-        if not w: raise HTTPException(404, "Заявка не найдена или уже обработана")
-        conn.execute("UPDATE withdrawals SET status='paid', admin_comment=%s, completed_at=NOW(), updated_at=NOW() WHERE id=%s", (data.comment, data.w_id))
-        conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'paid')", (data.w_id,))
-    send_user_msg(w["telegram_id"], f"✅ <b>Заявка на вывод {w['ticket_number']} выплачена!</b>\n\nСумма: {w['amount_debit']} ◈\nК получению: {float(w['amount_out']):.6f} {w['currency']}")
-    return {"ok": True}
-
-@app.post("/api/admin/withdrawals/reject")
-def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
-    with db() as conn:
-        w = conn.execute("SELECT * FROM withdrawals WHERE id=%s AND status='pending' FOR UPDATE", (data.w_id,)).fetchone()
-        if w:
-            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
-            conn.execute("UPDATE withdrawals SET status='rejected', admin_comment=%s, completed_at=NOW(), updated_at=NOW() WHERE id=%s", (data.comment, data.w_id))
-            conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'rejected')", (data.w_id,))
-            send_user_msg(w["telegram_id"], f"❌ <b>Заявка на вывод {w['ticket_number']} отклонена.</b>\n\nСумма: {w['amount_debit']} ◈ возвращена на ваш баланс.\nПричина: {data.comment}")
-    return {"ok": True}
-
-# СИСТЕМА ПОДДЕРЖКИ
-class TicketCreate(BaseModel):
-    withdrawal_id: int
-    reason: str
-    message: str = ""
-
-@app.post("/api/support/create")
-def create_ticket(data: TicketCreate, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    with db() as conn:
-        w = conn.execute("SELECT id FROM withdrawals WHERE id=%s AND telegram_id=%s", (data.withdrawal_id, user["id"])).fetchone()
-        if not w: raise HTTPException(403, "Заявка не найдена или не принадлежит вам")
-        
-        t_num = "TKT-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        tid = conn.execute("INSERT INTO support_tickets (ticket_number, withdrawal_id, telegram_id, reason, message) VALUES (%s, %s, %s, %s, %s) RETURNING id", (t_num, data.withdrawal_id, user["id"], data.reason, data.message)).fetchone()["id"]
-        conn.execute("INSERT INTO support_messages (ticket_id, sender_id, is_admin, message) VALUES (%s, %s, FALSE, %s)", (tid, user["id"], data.message))
-    send_admin_msg(f"🆘 <b>Новое обращение в поддержку!</b>\nНомер: {t_num}\nЗаявка: {data.withdrawal_id}\nПричина: {data.reason}\nСообщение: {data.message}")
-    return {"ok": True, "ticket_number": t_num}
-
-@app.get("/api/admin/support")
-def admin_support(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    with db() as conn:
-        tickets = conn.execute("""
-            SELECT t.*, w.ticket_number as w_number, w.amount_debit, w.currency, w.amount_out, w.created_at as w_created, w.status as w_status, p.username 
-            FROM support_tickets t 
-            JOIN withdrawals w ON t.withdrawal_id = w.id
-            JOIN players p ON t.telegram_id = p.telegram_id
-            ORDER BY t.id DESC
-        """).fetchall()
-        for t in tickets:
-            t["messages"] = conn.execute("SELECT * FROM support_messages WHERE ticket_id=%s ORDER BY id", (t["id"],)).fetchall()
-    return {"tickets": tickets}
-
-class ReplyIn(BaseModel):
-    ticket_id: int
-    message: str
-
-@app.post("/api/admin/support/reply")
-def admin_support_reply(data: ReplyIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    with db() as conn:
-        t = conn.execute("SELECT telegram_id FROM support_tickets WHERE id=%s", (data.ticket_id,)).fetchone()
-        if not t: raise HTTPException(404, "Тикет не найден")
-        
-        mid = conn.execute("INSERT INTO support_messages (ticket_id, sender_id, is_admin, message, delivered) VALUES (%s, %s, TRUE, %s, FALSE) RETURNING id", (data.ticket_id, user["id"], data.message)).fetchone()["id"]
-        conn.execute("UPDATE support_tickets SET status='answered', updated_at=NOW() WHERE id=%s", (data.ticket_id,))
-    
-    delivered = send_user_msg(t["telegram_id"], f"💬 <b>Ответ поддержки:</b>\n\n{data.message}")
-    
-    with db() as conn:
-        conn.execute("UPDATE support_messages SET delivered=%s WHERE id=%s", (delivered, mid))
-    return {"ok": True, "delivered": delivered}
-
-class CloseTicketIn(BaseModel):
-    ticket_id: int
-    status: str # answered, closed, work
-
-@app.post("/api/admin/support/status")
-def admin_support_status(data: CloseTicketIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
-    with db() as conn:
-        conn.execute("UPDATE support_tickets SET status=%s, updated_at=NOW() WHERE id=%s", (data.status, data.ticket_id))
-    return {"ok": True}
-
-# ПРОЧИЕ АДМИН ЭНДПОИНТЫ
-class AdminUserAction(BaseModel):
-    target_id: int
-    amount: int = 0
-    action: str
-
-@app.post("/api/admin/user_action")
-def admin_user_action(data: AdminUserAction, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    with db() as conn:
-        conn.execute("INSERT INTO players (telegram_id, username, first_name, balance) VALUES (%s, NULL, 'Player', 0) ON CONFLICT (telegram_id) DO NOTHING", (data.target_id,))
-        p = conn.execute("SELECT telegram_id, username, first_name, balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()
-        if data.action == 'check': return {"ok": True, "msg": f"Игрок: @{p['username'] or p['first_name']}\nТекущий баланс: {p['balance']} ◈"}
-        if data.action == 'add':
-            conn.execute("UPDATE players SET balance = balance + %s WHERE telegram_id=%s", (data.amount, data.target_id))
-            msg = f"Начислено {data.amount} ◈"
-        elif data.action == 'set':
-            conn.execute("UPDATE players SET balance = %s WHERE telegram_id=%s", (data.amount, data.target_id))
-            msg = f"Баланс изменен на {data.amount} ◈"
-        else: raise HTTPException(400, "Неверное действие")
-        new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()["balance"]
-        return {"ok": True, "msg": f"{msg}\nНовый баланс: {new_bal} ◈"}
-
-@app.get("/api/admin/diagnostics")
-def admin_diagnostics(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    webhook_status = "❌ Ошибка"
-    try:
-        r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=3).json()
-        if r.get("ok") and r["result"].get("url"): webhook_status = f"✅ Активен ({r['result']['url']})"
-    except: pass
-    with db() as conn: pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
-    return {"admin_id": f"✅ ADMIN_ID: Настроен ({ADMIN_ID}). Твой ID: {user['id']}.", "db": "✅ База данных: Подключена.", "webhook": f"✅ Webhook: {webhook_status}.", "cryptopay": f"{'✅' if CRYPTOPAY_TOKEN else '❌'} CryptoPay: Токен {'задан' if CRYPTOPAY_TOKEN else 'отсутствует'}.", "pending": pending}
-
-@app.post("/api/admin/test_notify")
-def admin_test_notify(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
-    try:
-        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!", "parse_mode": "HTML"}, timeout=5)
-        return {"ok": True, "tg": res.json()}
-    except Exception as e: return {"ok": False, "error": str(e)}
-
-@app.post("/api/telegram/webhook")
-async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = Header(default="")):
-    if not TG_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TG_WEBHOOK_SECRET): raise HTTPException(403)
-    update = await request.json()
-    pcq = update.get("pre_checkout_query")
-    if pcq:
-        try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
-        except: pass
-        return {"ok": True}
-    sp = (update.get("message") or {}).get("successful_payment")
-    if sp:
-        ext_id = sp.get("invoice_payload")
-        if ext_id:
-            with db() as conn:
-                dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
-                if dep:
-                    conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(sp), dep["id"]))
-                    conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
-            return {"ok": True}
-    msg = update.get("message")
-    if msg and "text" in msg:
-        text = msg["text"].strip(); chat_id = msg["chat"]["id"]; user_id = msg["from"]["id"]
-        if text.startswith("/start"):
-            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <сумма> — установить баланс")
-        elif text.startswith("/add ") or text.startswith("/set "):
-            if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
-                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды."); return {"ok": True}
-            parts = text.split()
-            if len(parts) != 2 or not parts[1].lstrip("-").isdigit():
-                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/add 5000</code> или <code>/set 1000</code>"); return {"ok": True}
-            amount = int(parts[1]); cmd = parts[0]
-            with db() as conn:
-                ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
-                if cmd == "/add":
-                    conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (amount, user_id))
-                    msg_text = f"✅ Начислено <b>{amount} ◈</b> на твой баланс."
-                else:
-                    conn.execute("UPDATE players SET balance=%s WHERE telegram_id=%s", (amount, user_id))
-                    msg_text = f"✅ Баланс изменен на <b>{amount} ◈</b>."
-                new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user_id,)).fetchone()["balance"]
-            send_user_msg(chat_id, f"{msg_text}\nТекущий баланс: <b>{new_bal} ◈</b>"); return {"ok": True}
-    return {"ok": True}
-
-def verify_cp_sig(body: bytes, sig: str) -> bool:
-    secret = hashlib.sha256(CRYPTOPAY_TOKEN.encode()).digest()
-    return hmac.compare_digest(hmac.new(secret, body, hashlib.sha256).hexdigest(), sig or "")
-
-@app.post("/api/cryptopay/webhook")
-async def cp_webhook(request: Request):
-    require_cryptopay()
-    body = await request.body(); sig = request.headers.get("crypto-pay-api-signature", "")
-    if not verify_cp_sig(body, sig): raise HTTPException(403, "bad signature")
-    u = json.loads(body)
-    if u.get("update_type") != "invoice_paid": return {"ok": True}
-    ext_id = (u.get("payload") or {}).get("payload")
-    if not ext_id: return {"ok": True}
-    with db() as conn:
-        dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
-        if dep:
-            conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(u), dep["id"]))
-            conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (dep["amount_credit"], dep["telegram_id"]))
-    return {"ok": True}
+            return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetch
