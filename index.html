@@ -63,7 +63,6 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .mult.cashed{color:var(--green); text-shadow:0 0 28px rgba(104,224,173,0.4)}
 .mult small{display:block; text-align:center; font-size:10px; letter-spacing:2px; color:var(--muted); margin-top:3px; font-weight: normal;}
 
-/* СЕТКА БОКСОВ (6 шт) */
 .boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:15px; align-items:start;}
 .box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:16px; padding:10px 5px; text-align:center; position:relative; display:flex; flex-direction:column; justify-content:flex-end;}
 .box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(212,175,55,0.05) 0%, transparent 100%); pointer-events:none;}
@@ -133,7 +132,6 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
 .btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
 
-/* Стили поддержки */
 .support-btn { background: rgba(212,175,55,0.1); border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; padding: 8px 12px; font-size: 11px; font-weight: 700; margin-top: 8px; width: 100%; }
 .ticket-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
 .ticket-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; margin-bottom: 8px; color: var(--gold); }
@@ -1025,10 +1023,37 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
        } else {
          try {
            const me = await api('/api/me');
-           let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ${LILY}</div><h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Пополнения</h3>`;
+           let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ${LILY}</div>`;
+           
+           // МОИ ЗАЯВКИ
+           html += `<h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Мои заявки</h3>`;
+           const withdrawals = me.withdrawals || [];
+           if (withdrawals.length === 0) html += '<div class="muted">Нет заявок.</div>';
+           else {
+               withdrawals.forEach((w, i) => {
+                   const statusLabels = { pending: '⏳ В обработке', paid: '✅ Выплачено', rejected: '❌ Отклонено' };
+                   const statusColors = { pending: 'var(--gold)', paid: 'var(--green)', rejected: 'var(--red)' };
+                   html += `
+                   <div style="background:var(--panel2); border-radius:8px; padding:10px; margin-bottom:8px; animation-delay: ${i*0.03}s;" class="history-item" style="display:block;">
+                       <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                           <b style="color:var(--gold); font-size:12px;">${w.ticket_number || 'SLN-??????'}</b>
+                           <span style="color:${statusColors[w.status]}; font-size:11px;">${statusLabels[w.status]}</span>
+                       </div>
+                       <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">
+                           ${fmt(w.amount_debit)} ◈ → ${Number(w.amount_out).toFixed(4)} ${w.currency}<br>
+                           ${new Date(w.created_at).toLocaleString('ru-RU')}
+                       </div>
+                       <button class="support-btn" onclick="openSupport(${w.id})">🆘 В поддержку</button>
+                   </div>`;
+               });
+           }
+
+           // ПОПОЛНЕНИЯ
+           html += `<h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Пополнения</h3>`;
            const paid = (me.deposits || []).filter(d => d.status === 'paid');
            if (paid.length === 0) html += '<div class="muted">Пока нет.</div>';
            else paid.forEach((d, i) => { html += `<div class="history-item" style="animation-delay: ${i*0.03}s"><span>${Number(d.amount_in).toFixed(0)} ${d.currency}</span><b class="positive">+${fmt(d.amount_credit)} ${LILY}</b></div>`; });
+           
            panel.innerHTML = html;
          } catch(e) { panel.innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
        }
@@ -1089,33 +1114,23 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      } catch(e) { wdHtml = '<div class="muted" style="color:var(--red)">Ошибка загрузки: ' + e.message + '</div>'; }
      
      html += `<div class="admin-section collapsed"><div class="admin-section-header">💸 ЗАЯВКИ НА ВЫВОД <span class="arrow">▼</span></div><div class="admin-section-content" style="padding:0;">${wdHtml}</div></div>`;
-     return html;
- }
-
- // ПОДДЕРЖКА В АДМИНКЕ
- async function loadAdminSupport() {
-     let html = '<h3 style="font-size:14px;margin-bottom:12px;color:var(--gold)">Обращения в поддержку</h3>';
+     
+     // ПОДДЕРЖКА В АДМИНКЕ
+     let supHtml = '';
      try {
          const res = await api('/api/admin/support');
          if (res.tickets && res.tickets.length > 0) {
-             html += res.tickets.map(t => {
-                 const w = t;
+             supHtml = res.tickets.map(t => {
                  const messagesHtml = t.messages.map(m => `
                      <div class="ticket-msg ${m.is_admin ? 'admin' : 'user'}">
                          <b>${m.is_admin ? 'Админ' : 'Игрок'}:</b> ${esc(m.message)}
                          <span class="ticket-msg-time">${new Date(m.created_at).toLocaleString('ru-RU')}</span>
                      </div>
                  `).join('');
-                 
                  return `
                  <div class="ticket-card">
-                     <div class="ticket-header">
-                         <span>${t.ticket_number} / ${t.w_number}</span>
-                         <span style="color:${t.status === 'new' ? 'var(--red)' : 'var(--gold)'}">${t.status.toUpperCase()}</span>
-                     </div>
-                     <div class="muted" style="font-size:11px; margin-bottom:8px;">
-                         Юзер: @${t.username} | Сумма: ${t.amount_debit} ◈
-                     </div>
+                     <div class="ticket-header"><span>${t.ticket_number} / ${t.w_number}</span><span style="color:${t.status === 'new' ? 'var(--red)' : 'var(--gold)'}">${t.status.toUpperCase()}</span></div>
+                     <div class="muted" style="font-size:11px; margin-bottom:8px;">Юзер: @${t.username} | Сумма: ${t.amount_debit} ◈</div>
                      ${messagesHtml}
                      <div style="display:flex; gap:8px; margin-top:8px;">
                          <input class="admin-input" id="reply_${t.id}" placeholder="Ответ..." style="margin-bottom:0;">
@@ -1123,33 +1138,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
                      </div>
                  </div>`;
              }).join('');
-         } else {
-             html += '<div class="muted">Нет обращений</div>';
-         }
-     } catch(e) { html += '<div class="muted" style="color:var(--red)">Ошибка: '+e.message+'</div>'; }
+         } else { supHtml = '<div class="muted">Нет обращений</div>'; }
+     } catch(e) { supHtml = '<div class="muted" style="color:var(--red)">Ошибка: '+e.message+'</div>'; }
+     
+     html += `<div class="admin-section collapsed"><div class="admin-section-header">🆘 ПОДДЕРЖКА <span class="arrow">▼</span></div><div class="admin-section-content">${supHtml}</div></div>`;
      return html;
  }
-
- // Функция создания обращения
- $('supportBtn').onclick = () => {
-     const wid = $('supportWithdrawalId').value;
-     $('supportWithdrawalId').value = wid;
-     $('supportModal').classList.add('open');
- };
- $('supportClose').onclick = () => $('supportModal').classList.remove('open');
- $('supportSubmit').onclick = async () => {
-     const wid = Number($('supportWithdrawalId').value);
-     const reason = $('supportReason').value;
-     const msg = $('supportMessage').value;
-     const btn = $('supportSubmit');
-     btn.disabled = true; btn.textContent = '...';
-     try {
-         await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wid, reason, message: msg }) });
-         showToast('Обращение создано!', 'success');
-         $('supportModal').classList.remove('open');
-     } catch(e) { showToast(e.message, 'error'); }
-     btn.disabled = false; btn.textContent = 'Отправить';
- };
 
  window.approveW = async (id) => {
      const ok = await showConfirm('Подтвердить выплату?', 'Вы уверены, что перевели средства игроку?'); if (!ok) return;
@@ -1261,6 +1255,27 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
      const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
    } catch(e) { showToast('Ошибка: ' + e.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
+ };
+
+ // ФУНКЦИЯ ОТКРЫТИЯ ПОДДЕРЖКИ (Перенесена сюда)
+ window.openSupport = (wid) => {
+     $('supportWithdrawalId').value = wid;
+     $('supportSub').textContent = 'Заявка: #' + wid;
+     $('supportModal').classList.add('open');
+ };
+ $('supportClose').onclick = () => $('supportModal').classList.remove('open');
+ $('supportSubmit').onclick = async () => {
+     const wid = Number($('supportWithdrawalId').value);
+     const reason = $('supportReason').value;
+     const msg = $('supportMessage').value;
+     const btn = $('supportSubmit');
+     btn.disabled = true; btn.textContent = '...';
+     try {
+         await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wid, reason, message: msg }) });
+         showToast('Обращение создано!', 'success');
+         $('supportModal').classList.remove('open');
+     } catch(e) { showToast(e.message, 'error'); }
+     btn.disabled = false; btn.textContent = 'Отправить';
  };
 
  function createRipple(event) {
