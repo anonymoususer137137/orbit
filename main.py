@@ -19,7 +19,8 @@ CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
 SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
-STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "6"))
+# НОВЫЙ КУРС ЗВЕЗД: 1 звезда = 10 SOLA (чтобы соответствовало рынку)
+STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "10")) 
 FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
 
@@ -65,7 +66,6 @@ BOXES_CONFIG = {
 app = FastAPI(title="ORBIT API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
-# Увеличили пул соединений для быстрой работы
 pool = ConnectionPool(DATABASE_URL, min_size=2, max_size=20, kwargs={"row_factory": dict_row}, open=True, timeout=10)
 def db(): return pool.connection()
 
@@ -108,7 +108,6 @@ def require_cryptopay():
 
 def now(): return datetime.now(timezone.utc)
 
-# ОПТИМИЗАЦИЯ: Сначала SELECT. Если нет — INSERT. Не делаем UPDATE каждый раз.
 def ensure_user(conn, user):
     p = conn.execute("SELECT 1 FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
     if not p:
@@ -184,7 +183,6 @@ async def reminder_loop():
             
             for o in old_orders:
                 msg = f"⏳ <b>Напоминание по заявке {o['ticket_number']}</b>\n\nВаша заявка на вывод <b>{o['amount_debit']} ◈</b> всё ещё находится в обработке (уже более 24 часов).\n\nЕсли у вас есть вопросы, вы можете обратиться в поддержку в приложении."
-                # Не блокируем сервер, отправляем в отдельном потоке
                 delivered = await asyncio.to_thread(send_user_msg, o["telegram_id"], msg)
                 if delivered:
                     with db() as conn:
@@ -197,7 +195,6 @@ async def reminder_loop():
 @app.on_event("startup")
 async def startup():
     with db() as conn:
-        # Базовые таблицы
         conn.execute("CREATE TABLE IF NOT EXISTS players (telegram_id BIGINT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', balance BIGINT NOT NULL DEFAULT 1000, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS rounds (id BIGSERIAL PRIMARY KEY, status TEXT NOT NULL CHECK(status IN ('waiting','running','crashed')), starts_at TIMESTAMPTZ, start_time TIMESTAMPTZ, crash_point NUMERIC(10,2) NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS bets (id BIGSERIAL PRIMARY KEY, round_id BIGINT NOT NULL REFERENCES rounds(id), telegram_id BIGINT NOT NULL, amount BIGINT NOT NULL, auto_cashout NUMERIC(8,2), status TEXT NOT NULL CHECK(status IN ('pending','active','cashed','lost')), cashout_multiplier NUMERIC(8,2), payout BIGINT, created_at TIMESTAMPTZ DEFAULT NOW())")
@@ -206,7 +203,6 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
 
-        # Новые колонки
         conn.execute("""
             DO $$ 
             BEGIN 
@@ -216,12 +212,10 @@ async def startup():
             END $$;
         """)
         
-        # Новые таблицы
         conn.execute("CREATE TABLE IF NOT EXISTS withdrawal_history (id BIGSERIAL PRIMARY KEY, withdrawal_id BIGINT REFERENCES withdrawals(id), status TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS support_tickets (id BIGSERIAL PRIMARY KEY, ticket_number TEXT UNIQUE NOT NULL, withdrawal_id BIGINT REFERENCES withdrawals(id), telegram_id BIGINT NOT NULL, reason TEXT NOT NULL, message TEXT, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS support_messages (id BIGSERIAL PRIMARY KEY, ticket_id BIGINT REFERENCES support_tickets(id), sender_id BIGINT NOT NULL, is_admin BOOLEAN DEFAULT FALSE, message TEXT NOT NULL, delivered BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ DEFAULT NOW())")
 
-        # ИНДЕКСЫ ДЛЯ УСКОРЕНИЯ
         conn.execute("CREATE INDEX IF NOT EXISTS idx_bets_round_id ON bets(round_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_bets_telegram_id ON bets(telegram_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_withdrawals_telegram_id ON withdrawals(telegram_id)")
