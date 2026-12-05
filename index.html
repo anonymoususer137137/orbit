@@ -401,10 +401,9 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
     border: 1px solid rgba(255,255,255,0.05);
 }
 
-/* MINES FIX */
 .mines-grid {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;
-    min-height: 240px; /* Не дает сетке схлопнуться, если игра не начата */
+    min-height: 240px; 
     transition: opacity 0.3s;
 }
 .mines-grid.grid-lost .mine-cell:not(.mine-explode) { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
@@ -885,16 +884,24 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 
 <script>
 (()=> {
- // Добавляем глобальный перехватчик ошибок для отладки
  window.onerror = function(message, source, lineno, colno, error) {
      console.error("JS Error: " + message + " at " + source + ":" + lineno + ":" + colno);
      const statusEl = document.getElementById('status');
-     if (statusEl) statusEl.textContent = 'ОШИБКА JS. ПРОВЕРЬТЕ КОНСОЛЬ';
+     if (statusEl) statusEl.innerHTML = 'ОШИБКА JS. ОБНОВИТЕ СТРАНИЦУ';
  };
 
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
  const tg = window.Telegram?.WebApp;
- if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0a0506'); tg.setBackgroundColor('#0a0506'); } catch(e){} }
+ 
+ if (tg) { 
+     try { 
+         tg.ready(); 
+         tg.expand(); 
+         tg.setHeaderColor('#0a0506'); 
+         tg.setBackgroundColor('#0a0506'); 
+     } catch(e){ console.error("TG init error", e); } 
+ }
+
  const $ = id => document.getElementById(id);
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
  const initData = tg?.initData || '';
@@ -907,7 +914,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      const container = $('toastContainer');
      const toast = document.createElement('div');
      toast.className = `toast ${type}`;
-     // ИСПОЛЬЗУЕМ innerHTML ЧТОБЫ SVG РЕНДЕРИЛСЯ
      toast.innerHTML = msg; 
      container.appendChild(toast);
      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-20px) scale(0.9)'; setTimeout(() => toast.remove(), 300); }, 3000);
@@ -959,14 +965,27 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      else { autoInputRow.style.opacity = '0.5'; autoTargetInput.disabled = true; }
  };
 
- async function api(path, opts={}) {
-   const controller = new AbortController(); const timeoutId = setTimeout(() => controller.abort(), 10000);
-   try {
-     const r = await fetch(API_BASE + path, { ...opts, signal: controller.signal, headers: { 'Authorization': 'tma ' + initData, 'Content-Type': 'application/json', ...(opts.headers||{}) } });
+ // Универсальная функция API с таймаутом (через Promise, для совместимости со старыми браузерами)
+ function api(path, opts={}) {
+   const controller = new AbortController();
+   const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 секунд
+   return fetch(API_BASE + path + '?t=' + Date.now(), {
+     ...opts,
+     signal: controller.signal,
+     headers: { 'Authorization': 'tma ' + initData, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+   }).then(async r => {
      clearTimeout(timeoutId);
-     if (!r.ok) { const txt = await r.text(); let msg = txt; try { msg = JSON.parse(txt).detail || txt; } catch(e){} throw new Error(msg); }
+     if (!r.ok) {
+       const txt = await r.text();
+       let msg = txt;
+       try { msg = JSON.parse(txt).detail || txt; } catch(e){}
+       throw new Error(msg);
+     }
      return r.json();
-   } catch(e) { clearTimeout(timeoutId); throw e; }
+   }).catch(e => {
+     clearTimeout(timeoutId);
+     throw e;
+   });
  }
 
  function renderBalance(effect = null) {
@@ -1072,7 +1091,7 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 
  async function fetchLiveFeed() {
    try {
-     const res = await fetch(API_BASE + '/api/feed'); const data = await res.json(); let newHtml = '';
+     const res = await fetch(API_BASE + '/api/feed?t=' + Date.now()); const data = await res.json(); let newHtml = '';
      if (data.feed && data.feed.length > 0) {
        newHtml = data.feed.map(f => {
          const name = esc(f.username ? '@' + f.username : (f.first_name || 'Игрок'));
@@ -1145,9 +1164,10 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      }
    } catch(e) {
      console.error(e); pollErrors++;
-     if (pollErrors > 3) { $('status').textContent = 'ОШИБКА СЕТИ...'; $('countdown').textContent = 'Проверьте соединение'; }
+     $('status').textContent = 'ОШИБКА СЕТИ';
+     $('countdown').textContent = e.message === 'AbortError' ? 'Сервер спит. Ждем...' : 'Ошибка: ' + e.message;
    }
-   pollTimer = setTimeout(poll, 1000);
+   pollTimer = setTimeout(poll, 2000);
  }
 
  async function placeBet(){
@@ -1323,7 +1343,16 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
  // ============ МИНЫ ============
  function renderMinesGrid() {
      const grid = $('minesGrid');
-     if (!minesGame) { grid.innerHTML = ''; return; }
+     if (!minesGame) { 
+         // Если игры нет, рисуем пустую сетку, чтобы блок не схлопывался
+         if (grid.children.length !== 25) {
+             grid.innerHTML = '';
+             for (let i = 0; i < 25; i++) {
+                 const cell = document.createElement('div'); cell.className = 'mine-cell'; grid.appendChild(cell);
+             }
+         }
+         return; 
+     }
      if (grid.children.length !== 25) {
          grid.innerHTML = '';
          for (let i = 0; i < 25; i++) {
@@ -1387,7 +1416,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      try {
          const res = await api('/api/mines/cashout', { method: 'POST' });
          balance = res.balance; renderBalance('win'); 
-         // Теперь showToast использует innerHTML, и иконка отрендерится корректно
          showToast('Вы забрали ' + res.payout + ' ' + LILY, 'success');
          minesGame = null; showMinesSetup();
      } catch(e) { showToast(e.message, 'error'); }
@@ -1737,12 +1765,20 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      setInterval(fetchLiveFeed, 1000); 
      requestAnimationFrame(animate);
 
+     // Если за 8 секунд последний статус так и не обновился — показываем кнопку перезагрузки
+     setTimeout(() => {
+         if (lastStatus === null) {
+             $('status').textContent = 'НЕТ ОТВЕТА ОТ СЕРВЕРА';
+             $('countdown').innerHTML = '<button class="action" style="margin:0 auto; display:inline-block; width:auto; padding:10px 20px;" onclick="location.reload()">ОБНОВИТЬ</button>';
+         }
+     }, 8000);
+
      try { await api('/api/admin/withdrawals'); $('nav-admin').style.display = 'block'; } catch(e) {}
 
      await loadRates();
      
      try {
-         const res = await fetch(API_BASE + '/api/boxes/info');
+         const res = await fetch(API_BASE + '/api/boxes/info?t=' + Date.now());
          const data = await res.json();
          if (data.boxes && data.boxes.length > 0) { boxesData = data.boxes; renderBoxes(); }
      } catch(e) { console.error('Boxes info error', e); }
@@ -1751,7 +1787,7 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      await loadHistory();
 
      try {
-         const res = await fetch(API_BASE + '/api/recent-crashes');
+         const res = await fetch(API_BASE + '/api/recent-crashes?t=' + Date.now());
          const data = await res.json();
          if (data.crashes) { historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' })); updateHistoryStrip(); }
      } catch(e) {}
