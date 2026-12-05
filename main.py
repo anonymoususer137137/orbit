@@ -18,21 +18,24 @@ TG_WEBHOOK_SECRET = os.environ.get("TG_WEBHOOK_SECRET", "")
 CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
-# Сколько SOLA даем за 1 USDT (базовая экономика)
+# ЭКОНОМИКА: Сколько SOLA даем за 1 USDT (привязка к доллару)
 SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
 STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "6"))
 
-# Резервные курсы (если API недоступен). 1 GRAM = 30$, значит 30 * 400 = 12000
-FALLBACK_RATES = {"GRAM": 12000, "USDT": 400, "TRX": 60}
+# Резервные курсы, если API CryptoBot временно недоступен
+FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 
-# Кэш курсов
+# Кэш курсов (чтобы не спамить API)
 RATES_CACHE = {
     "data": FALLBACK_RATES,
     "last_updated": 0
 }
 
 def get_dynamic_rates():
+    """Запрашивает реальный курс у CryptoBot и переводит в SOLA"""
     now_ts = time.time()
+    
+    # Обновляем курс раз в 5 минут (300 секунд)
     if now_ts - RATES_CACHE["last_updated"] < 300:
         return RATES_CACHE["data"]
         
@@ -40,25 +43,29 @@ def get_dynamic_rates():
         return FALLBACK_RATES
 
     try:
-        res = requests.get(f"{CRYPTOPAY_API}/getExchangeRates", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, timeout=5).json()
-        if not res.get("ok"): return RATES_CACHE["data"]
+        res = requests.get(
+            f"{CRYPTOPAY_API}/getExchangeRates", 
+            headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, 
+            timeout=5
+        ).json()
+        
+        if not res.get("ok"):
+            return RATES_CACHE["data"]
 
         rates = res.get("result", [])
         
-        # Ищем реальный курс USDT и TRX (GRAM в CryptoBot нет)
+        # Ищем, сколько USDT стоит 1 TRX
         trx_usdt = next((float(x["rate"]) for x in rates if x["source"] == "TRX" and x["target"] == "USDT"), None)
 
-        new_rates = {"USDT": SOLA_PER_USDT}
+        new_rates = {"USDT": SOLA_PER_USDT} # 1 USDT = 400 SOLA (фикс)
         
-        # Для GRAM ставим фиксированный курс (например, 1 GRAM = 30$, значит 30 * 400 = 12000 SOLA)
-        # Если ты хочешь другой курс, просто поменяй 12000 на нужное число
-        new_rates["GRAM"] = 12000 
-
+        # Пересчитываем TRX в SOLA
         if trx_usdt:
             new_rates["TRX"] = max(1, int(trx_usdt * SOLA_PER_USDT))
         else:
             new_rates["TRX"] = FALLBACK_RATES["TRX"]
 
+        # Обновляем кэш
         RATES_CACHE["data"] = new_rates
         RATES_CACHE["last_updated"] = now_ts
         return new_rates
@@ -459,9 +466,8 @@ def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=No
         ensure_user(conn, user)
         conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'cryptopay',%s,%s,%s,%s,%s,'pending')", (user["id"], ext_id, data.amount, data.asset, rate, credit))
     
-    # ВНИМАНИЕ: Если GRAM не поддерживается CryptoBot, этот запрос вернет ошибку!
     r = requests.post(f"{CRYPTOPAY_API}/createInvoice", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, json={"asset": data.asset, "amount": str(data.amount), "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10).json()
-    if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed: {r.get('error', 'Asset not supported')}")
+    if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed: {r.get('error', 'Unknown')}")
     return {"pay_url": r["result"]["bot_invoice_url"], "credit": credit}
 
 class WithdrawIn(BaseModel):
