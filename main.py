@@ -63,15 +63,24 @@ def db():
 # ---------- HELPERS ----------
 def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
+    if not ids:
+        print("❌ ОШИБКА: ADMIN_ID или ADMIN_IDS не заданы в переменных окружения!")
+        return
+        
     for admin_id in ids:
         try:
-            requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-        except: pass
+            res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=5)
+            print(f"📩 TG Response for Admin {admin_id}: {res.text}")
+        except Exception as e: 
+            print(f"❌ Ошибка отправки админу {admin_id}: {e}")
 
 def send_user_msg(chat_id, text):
     try:
-        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
-    except: pass
+        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=5)
+        if not res.json().get("ok"):
+            print(f"📩 TG Response for User {chat_id}: {res.text}")
+    except Exception as e:
+        print(f"❌ Ошибка отправки юзеру {chat_id}: {e}")
 
 def verify_init_data(init_data: str) -> dict:
     if not init_data: raise HTTPException(401, "Telegram authorization required")
@@ -164,7 +173,7 @@ async def game_loop():
                     elapsed = (now() - start_time).total_seconds()
                     mult = calc_multiplier(elapsed)
 
-                    # Атомарный автовывод: UPDATE ... RETURNING, потом начислить payout
+                    # Атомарный автовывод
                     auto_bets = conn.execute(
                         "SELECT b.* FROM bets b WHERE b.round_id=%s AND b.status='active' "
                         "AND b.auto_cashout IS NOT NULL AND b.auto_cashout <= %s FOR UPDATE",
@@ -557,7 +566,7 @@ def admin_reject(data: ApproveIn, authorization: str | None = Header(default=Non
 class AdminUserAction(BaseModel):
     target_id: int
     amount: int = 0
-    action: str # 'add', 'set', 'check'
+    action: str
 
 @app.post("/api/admin/user_action")
 def admin_user_action(data: AdminUserAction, authorization: str | None = Header(default=None)):
