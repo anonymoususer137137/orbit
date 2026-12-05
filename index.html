@@ -457,11 +457,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
     </div>
     <div id="cryptoPanel" style="display:none">
       <div class="dep-tabs" id="assetTabs" style="margin-bottom:12px">
-        <button class="dep-tab active" data-asset="TON">TON</button><button class="dep-tab" data-asset="USDT">USDT</button><button class="dep-tab" data-asset="TRX">TRX</button>
+        <button class="dep-tab active" data-asset="USDT">USDT</button>
+        <button class="dep-tab" data-asset="TRX">TRX</button>
       </div>
-      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
+      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 USDT = 400 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <input class="dep-input" id="cryptoAmount" type="number" min="0" step="0.01" value="1" inputmode="decimal" placeholder="Сумма">
-      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">400 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <button class="dep-btn" id="buyCrypto">Оплатить криптой</button>
       <div class="dep-hint">Откроется @CryptoBot — оплати, вернись в приложение. Баланс обновится в течение 30 сек.</div>
     </div>
@@ -474,13 +475,14 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
     <h2>Вывод средств</h2>
     <div class="modal-sub">Обмен SOLA на крипту</div>
     <div class="dep-tabs" id="wdAssetTabs">
-      <button class="dep-tab active" data-wdasset="TON">TON</button><button class="dep-tab" data-wdasset="USDT">USDT</button><button class="dep-tab" data-wdasset="TRX">TRX</button>
+      <button class="dep-tab active" data-wdasset="USDT">USDT</button>
+      <button class="dep-tab" data-wdasset="TRX">TRX</button>
     </div>
-    <div class="labelrow"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
+    <div class="labelrow"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 USDT = 400 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
     <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500">
     <div class="labelrow"><span>АДРЕС КОШЕЛЬКА</span></div>
-    <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес TON...">
-    <div class="dep-rate"><span>Получишь на кошелёк</span><b id="wdCredit">0.000000 TON</b></div>
+    <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес USDT...">
+    <div class="dep-rate"><span>Получишь на кошелёк</span><b id="wdCredit">0.000000 USDT</b></div>
     <button class="dep-btn" id="submitWithdraw">Создать заявку</button>
     <div class="dep-hint">Заявка будет обработана вручную в течение 24 часов.</div>
   </div>
@@ -782,16 +784,14 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    setPlay('ОЖИДАНИЕ', true, false);
  }
 
- // ОБНОВЛЕННАЯ ЛОГИКА ЦВЕТОВ ИСТОРИИ
+ // ЛОГИКА ЦВЕТОВ ИСТОРИИ (Зеленый от 10х, Золотой от 2х, Красный ниже)
  function updateHistoryStrip() {
    if (!historyData.length) return;
    $('historyStrip').innerHTML = historyData.slice(0, 10).map(h => {
      let cls = 'crashed'; // По умолчанию красный
      const val = isNaN(h.mult) ? 1.00 : Number(h.mult);
      
-     // Если это выигрыш (win) или краш > 10x, то зеленый
      if (h.status === 'win' || val >= 10) cls = 'win';
-     // Если краш от 2x до 10x, то золотой
      else if (val >= 2) cls = 'high';
      
      return `<div class="history-badge ${cls}">${val.toFixed(2)}x</div>`;
@@ -1536,8 +1536,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  });
  $('starsAmount').oninput = updateStarsCredit;
 
- let currentAsset = 'TON';
- let assetRates = {TON:2200, USDT:400, TRX:60};
+ let currentAsset = 'USDT';
+ let assetRates = {USDT: 400, TRX: 60};
  document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
    currentAsset = b.dataset.asset;
@@ -1588,7 +1588,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    } catch(e) { showToast('Ошибка: ' + e.message, 'error'); btn.disabled = false; btn.textContent = old; }
  };
 
- let wdAsset = 'TON';
+ let wdAsset = 'USDT';
  $('withdrawBtn').onclick = () => { toggleModal('withdrawModal', true); updateWdCredit(); };
  $('withdrawClose').onclick = () => toggleModal('withdrawModal', false);
  $('withdrawModal').onclick = (e) => { if (e.target === $('withdrawModal')) toggleModal('withdrawModal', false); };
