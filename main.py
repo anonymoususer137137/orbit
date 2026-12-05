@@ -19,7 +19,7 @@ CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
 SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
-# НОВЫЙ КУРС ЗВЕЗД: 1 звезда = 10 SOLA (чтобы соответствовало рынку)
+# КУРС ЗВЕЗД: 1 звезда = 10 SOLA
 STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "10")) 
 FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
@@ -203,14 +203,10 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
 
-        conn.execute("""
-            DO $$ 
-            BEGIN 
-                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='ticket_number') THEN ALTER TABLE withdrawals ADD COLUMN ticket_number TEXT UNIQUE; END IF;
-                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='updated_at') THEN ALTER TABLE withdrawals ADD COLUMN updated_at TIMESTAMPTZ DEFAULT NOW(); END IF;
-                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='withdrawals' AND column_name='reminded') THEN ALTER TABLE withdrawals ADD COLUMN reminded BOOLEAN DEFAULT FALSE; END IF;
-            END $$;
-        """)
+        # БЕЗОПАСНОЕ ДОБАВЛЕНИЕ КОЛОНОК
+        conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS ticket_number TEXT UNIQUE")
+        conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()")
+        conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reminded BOOLEAN DEFAULT FALSE")
         
         conn.execute("CREATE TABLE IF NOT EXISTS withdrawal_history (id BIGSERIAL PRIMARY KEY, withdrawal_id BIGINT REFERENCES withdrawals(id), status TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS support_tickets (id BIGSERIAL PRIMARY KEY, ticket_number TEXT UNIQUE NOT NULL, withdrawal_id BIGINT REFERENCES withdrawals(id), telegram_id BIGINT NOT NULL, reason TEXT NOT NULL, message TEXT, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())")
