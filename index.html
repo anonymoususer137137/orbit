@@ -174,17 +174,13 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .negative{color:var(--red)}
 .footer{text-align:center;color:var(--muted);font-size:10px;margin-top:20px}
 
-/* АДМИНКА */
-.admin-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.admin-tab { flex: 1; padding: 8px; border-radius: 8px; background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; border: 1px solid transparent; }
-.admin-tab.active { background: rgba(212,175,55,0.1); color: var(--gold); border-color: var(--gold-dark); }
-.admin-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; animation: slideUpFade 0.25s ease-out; }
-.admin-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-.admin-details { font-size: 11px; color: var(--muted); line-height: 1.4; word-break: break-all; }
-.admin-actions { display: flex; gap: 8px; margin-top: 4px; }
-.admin-actions button { flex: 1; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
-.btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
-.btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
+/* АДМИНКА (АККОРДЕОНЫ) */
+.admin-section { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.admin-section-header { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--gold); user-select: none; }
+.admin-section-header span.arrow { transition: transform 0.3s; font-size: 10px; color: var(--muted); }
+.admin-section.collapsed .admin-section-header span.arrow { transform: rotate(-90deg); }
+.admin-section-content { padding: 15px; border-top: 1px solid var(--line); display: block; }
+.admin-section.collapsed .admin-section-content { display: none; }
 
 .admin-input { width: 100%; padding: 10px; border-radius: 8px; background: #050203; border: 1px solid var(--line); color: var(--text); font-size: 14px; outline: none; margin-bottom: 8px; }
 .admin-btn { width: 100%; padding: 10px; border-radius: 8px; font-weight: 700; margin-bottom: 8px; }
@@ -192,12 +188,13 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .admin-btn-gold { background: rgba(212,175,55,0.1); border: 1px solid var(--gold); color: var(--gold); }
 .admin-btn-red { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
 
-.history-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:10px;white-space:nowrap;scrollbar-width:none}
-.history-strip::-webkit-scrollbar{display:none}
-.history-badge{padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
-.history-badge.high{background:rgba(212,175,55,0.15);color:var(--gold-light);border-color:var(--gold-dark)}
-.history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3)}
-.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
+.admin-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; animation: slideUpFade 0.25s ease-out; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.admin-details { font-size: 11px; color: var(--muted); line-height: 1.4; word-break: break-all; }
+.admin-actions { display: flex; gap: 8px; margin-top: 4px; }
+.admin-actions button { flex: 1; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+.btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
+.btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
 
 /* ЛЕНТА СТАВОК */
 .live-feed{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;max-height:180px;overflow-y:auto;padding-right:4px; scroll-behavior: smooth;}
@@ -222,7 +219,7 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .modal-content h2{margin:0 0 4px;font-size:19px;color:var(--gold)}
 .modal-sub{color:var(--muted);font-size:12px;margin-bottom:16px}
 
-/* КАСТОМНЫЕ УВЕДОМЛЕНИЯ (ВМЕСТО ALERT) */
+/* КАСТОМНЫЕ УВЕДОМЛЕНИЯ */
 #toastContainer { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: 90%; max-width: 400px; }
 .toast { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 12px 16px; border-radius: 12px; font-size: 13px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: toastIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; pointer-events: auto; font-weight: 600; }
 .toast.error { border-color: var(--red); color: var(--red); }
@@ -275,7 +272,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 </head>
 <body>
 
-<!-- КОНТЕЙНЕР ДЛЯ УВЕДОМЛЕНИЙ -->
 <div id="toastContainer"></div>
 
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
@@ -498,7 +494,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    return;
  }
 
- // ФУНКЦИИ УВЕДОМЛЕНИЙ И ПОДТВЕРЖДЕНИЯ (ВМЕСТО ALERT / CONFIRM)
  function showToast(msg, type = 'info') {
      const container = $('toastContainer');
      const toast = document.createElement('div');
@@ -1348,9 +1343,42 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          if (cachedHistoryHTML) panel.innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
          else { panel.innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>'; panel.innerHTML = '<h3>История</h3>' + await loadHistory(); }
        } else if (tab === 'admin') {
-         panel.innerHTML = '<h3>Заявки на вывод</h3><div class="muted">Загрузка...</div>';
-         const html = await loadAdminWithdrawals();
-         panel.innerHTML = '<h3>Заявки на вывод</h3>' + html;
+         panel.innerHTML = '<h3>Админ-панель</h3><div class="muted">Загрузка...</div>';
+         const html = await loadAdminPanel();
+         panel.innerHTML = '<h3>Админ-панель</h3>' + html;
+         
+         // Обработчики аккордеонов
+         panel.querySelectorAll('.admin-section-header').forEach(header => {
+             header.onclick = () => header.parentElement.classList.toggle('collapsed');
+         });
+
+         // Обработчик кнопки теста
+         const testBtn = panel.querySelector('#testNotifyBtn');
+         if(testBtn) testBtn.onclick = async () => {
+             testBtn.disabled = true;
+             try { await api('/api/admin/test_notify', { method: 'POST' }); showToast('Уведомление отправлено!', 'success'); } catch(e) { showToast(e.message, 'error'); }
+             testBtn.disabled = false;
+         };
+
+         // Обработчик управления игроком
+         const userActionBtn = panel.querySelector('#userActionBtn');
+         if(userActionBtn) {
+             userActionBtn.onclick = async () => {
+                 const target = Number(panel.querySelector('#adminTargetId').value);
+                 const amount = Number(panel.querySelector('#adminAmount').value) || 0;
+                 const action = panel.querySelector('#adminActionType').value;
+                 if (!target) return showToast('Введите ID игрока', 'error');
+                 
+                 userActionBtn.disabled = true;
+                 try {
+                     const res = await api('/api/admin/user_action', { method: 'POST', body: JSON.stringify({ target_id: target, amount, action }) });
+                     panel.querySelector('#adminUserResult').innerText = res.msg;
+                     panel.querySelector('#adminUserResult').style.display = 'block';
+                     showToast('Успешно!', 'success');
+                 } catch(e) { showToast(e.message, 'error'); }
+                 userActionBtn.disabled = false;
+             };
+         }
        } else {
          try {
            const me = await api('/api/me');
@@ -1366,39 +1394,89 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  });
 
  // ============ АДМИН ПАНЕЛЬ ============
- async function loadAdminWithdrawals() {
+ async function loadAdminPanel() {
+     let html = '';
+     
+     // 1. Диагностика
+     try {
+         const diag = await api('/api/admin/diagnostics');
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header">⚙️ ДИАГНОСТИКА СИСТЕМЫ <span class="arrow">▼</span></div>
+             <div class="admin-section-content">
+                 <div class="muted" style="font-size:12px; line-height:1.8; margin-bottom:10px;">
+                     ${diag.admin_id}<br>
+                     ${diag.db}<br>
+                     ${diag.webhook}<br>
+                     ${diag.cryptopay}<br>
+                     ⏳ Заявок в ожидании: ${diag.pending}
+                 </div>
+                 <button class="admin-btn admin-btn-gold" id="testNotifyBtn">🔔 Тест уведомления</button>
+             </div>
+         </div>`;
+     } catch(e) {
+         html += `<div class="admin-section"><div class="admin-section-header">⚙️ ДИАГНОСТИКА (Ошибка)</div></div>`;
+     }
+
+     // 2. Управление игроком
+     html += `
+     <div class="admin-section">
+         <div class="admin-section-header">👤 УПРАВЛЕНИЕ ИГРОКОМ <span class="arrow">▼</span></div>
+         <div class="admin-section-content">
+             <input class="admin-input" id="adminTargetId" type="number" placeholder="Telegram ID игрока">
+             <select class="admin-input" id="adminActionType">
+                 <option value="check">/check — Проверить баланс</option>
+                 <option value="add">/add — Начислить</option>
+                 <option value="set">/set — Установить</option>
+             </select>
+             <input class="admin-input" id="adminAmount" type="number" placeholder="Сумма (для add/set)">
+             <button class="admin-btn admin-btn-green" id="userActionBtn">Выполнить</button>
+             <div id="adminUserResult" class="muted" style="display:none; background:#050203; padding:10px; border-radius:8px; border:1px solid var(--green); color:var(--green); white-space:pre-wrap;"></div>
+         </div>
+     </div>`;
+
+     // 3. Заявки на вывод
+     let wdHtml = '<div class="muted">Нет заявок.</div>';
      try {
          const res = await api('/api/admin/withdrawals');
-         if (!res.withdrawals || res.withdrawals.length === 0) return '<div class="muted">Нет заявок на вывод.</div>';
-         
-         return res.withdrawals.map(w => {
-             let statusBadge = '';
-             if (w.status === 'paid') statusBadge = '<span style="color:var(--green); font-size:10px; border:1px solid var(--green); padding:2px 6px; border-radius:4px;">ОПЛАЧЕНО</span>';
-             else if (w.status === 'rejected') statusBadge = '<span style="color:var(--red); font-size:10px; border:1px solid var(--red); padding:2px 6px; border-radius:4px;">ОТКЛОНЕНО</span>';
-             else statusBadge = '<span style="color:var(--gold); font-size:10px; border:1px solid var(--gold); padding:2px 6px; border-radius:4px;">В ОЖИДАНИИ</span>';
-             
-             return `
-             <div class="admin-card">
-                 <div class="admin-header">
-                     <b>#${w.id} | @${esc(w.username) || 'ID:'+w.telegram_id}</b>
-                     ${statusBadge}
-                 </div>
-                 <div class="admin-details">
-                     Сумма: <b>${fmt(w.amount_debit)} ${LILY}</b><br>
-                     К выплате: <b>${Number(w.amount_out).toFixed(6)} ${w.currency}</b><br>
-                     Адрес: <code style="color:var(--gold-light)">${esc(w.address)}</code>
-                 </div>
-                 ${w.status === 'pending' ? `
-                 <div class="admin-actions">
-                     <button class="btn-approve" onclick="approveW(${w.id})">✅ Выплачено</button>
-                     <button class="btn-reject" onclick="rejectW(${w.id})">❌ Отклонить</button>
-                 </div>
-                 ` : ''}
-             </div>`;
-         }).join('');
+         if (res.withdrawals && res.withdrawals.length > 0) {
+             wdHtml = res.withdrawals.map(w => {
+                 let statusBadge = '';
+                 if (w.status === 'paid') statusBadge = '<span style="color:var(--green); font-size:10px; border:1px solid var(--green); padding:2px 6px; border-radius:4px;">ОПЛАЧЕНО</span>';
+                 else if (w.status === 'rejected') statusBadge = '<span style="color:var(--red); font-size:10px; border:1px solid var(--red); padding:2px 6px; border-radius:4px;">ОТКЛОНЕНО</span>';
+                 else statusBadge = '<span style="color:var(--gold); font-size:10px; border:1px solid var(--gold); padding:2px 6px; border-radius:4px;">В ОЖИДАНИИ</span>';
+                 
+                 return `
+                 <div class="admin-card">
+                     <div class="admin-header">
+                         <b>#${w.id} | @${esc(w.username) || 'ID:'+w.telegram_id}</b>
+                         ${statusBadge}
+                     </div>
+                     <div class="admin-details">
+                         Сумма: <b>${fmt(w.amount_debit)} ${LILY}</b><br>
+                         К выплате: <b>${Number(w.amount_out).toFixed(6)} ${w.currency}</b><br>
+                         Адрес: <code style="color:var(--gold-light)">${esc(w.address)}</code>
+                     </div>
+                     ${w.status === 'pending' ? `
+                     <div class="admin-actions">
+                         <button class="btn-approve" onclick="approveW(${w.id})">✅ Выплачено</button>
+                         <button class="btn-reject" onclick="rejectW(${w.id})">❌ Отклонить</button>
+                     </div>
+                     ` : ''}
+                 </div>`;
+             }).join('');
+         }
      } catch(e) {
-         return '<div class="muted" style="color:var(--red)">Ошибка загрузки заявок: ' + e.message + '</div>';
+         wdHtml = '<div class="muted" style="color:var(--red)">Ошибка загрузки: ' + e.message + '</div>';
      }
+     
+     html += `
+     <div class="admin-section collapsed">
+         <div class="admin-section-header">💸 ЗАЯВКИ НА ВЫВОД <span class="arrow">▼</span></div>
+         <div class="admin-section-content" style="padding:0;">${wdHtml}</div>
+     </div>`;
+
+     return html;
  }
 
  window.approveW = async (id) => {
