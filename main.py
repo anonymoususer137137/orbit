@@ -44,7 +44,7 @@ def get_dynamic_rates():
 
 START_BALANCE = 1000
 MIN_BET = 10
-MAX_BET = 5000
+MAX_BET = 100000  # Увеличено до 100к
 MAX_INITDATA_AGE = 86400
 MIN_STARS = 1
 MAX_STARS = 10000
@@ -52,39 +52,39 @@ MIN_CRYPTO_ORBIT = 100
 MAX_CRYPTO_ORBIT = 1_000_000
 MIN_WITHDRAW_ORBIT = 500
 
-# ШАНСЫ ДЛЯ 6 БОКСОВ
+# НОВЫЕ ШАНСЫ ДЛЯ БОКСОВ (ДЕШЕВЛЕ, НО СБАЛАНСИРОВАННО)
 BOX_1_CHANCES = [
-    {"reward": 0, "chance": 0.25}, {"reward": 50, "chance": 0.30}, {"reward": 100, "chance": 0.25},
-    {"reward": 150, "chance": 0.15}, {"reward": 500, "chance": 0.04}, {"reward": 1000, "chance": 0.01}
+    {"reward": 0, "chance": 0.25}, {"reward": 20, "chance": 0.30}, {"reward": 50, "chance": 0.25},
+    {"reward": 100, "chance": 0.15}, {"reward": 250, "chance": 0.04}, {"reward": 500, "chance": 0.01}
 ]
 BOX_2_CHANCES = [
-    {"reward": 0, "chance": 0.30}, {"reward": 200, "chance": 0.30}, {"reward": 500, "chance": 0.25},
-    {"reward": 800, "chance": 0.10}, {"reward": 2500, "chance": 0.04}, {"reward": 10000, "chance": 0.01}
+    {"reward": 0, "chance": 0.30}, {"reward": 100, "chance": 0.30}, {"reward": 200, "chance": 0.25},
+    {"reward": 500, "chance": 0.10}, {"reward": 1000, "chance": 0.04}, {"reward": 3000, "chance": 0.01}
 ]
 BOX_3_CHANCES = [
-    {"reward": 0, "chance": 0.40}, {"reward": 500, "chance": 0.25}, {"reward": 2000, "chance": 0.20},
-    {"reward": 5000, "chance": 0.10}, {"reward": 10000, "chance": 0.04}, {"reward": 50000, "chance": 0.01}
+    {"reward": 0, "chance": 0.40}, {"reward": 200, "chance": 0.25}, {"reward": 500, "chance": 0.20},
+    {"reward": 1500, "chance": 0.10}, {"reward": 5000, "chance": 0.04}, {"reward": 10000, "chance": 0.01}
 ]
 BOX_4_CHANCES = [
-    {"reward": 0, "chance": 0.35}, {"reward": 1000, "chance": 0.25}, {"reward": 3000, "chance": 0.20},
-    {"reward": 10000, "chance": 0.10}, {"reward": 50000, "chance": 0.09}, {"reward": 100000, "chance": 0.01}
+    {"reward": 0, "chance": 0.35}, {"reward": 500, "chance": 0.25}, {"reward": 1500, "chance": 0.20},
+    {"reward": 5000, "chance": 0.10}, {"reward": 20000, "chance": 0.09}, {"reward": 50000, "chance": 0.01}
 ]
 BOX_5_CHANCES = [
-    {"reward": 0, "chance": 0.40}, {"reward": 2000, "chance": 0.20}, {"reward": 5000, "chance": 0.20},
-    {"reward": 20000, "chance": 0.10}, {"reward": 100000, "chance": 0.09}, {"reward": 500000, "chance": 0.01}
+    {"reward": 0, "chance": 0.40}, {"reward": 1000, "chance": 0.20}, {"reward": 3000, "chance": 0.20},
+    {"reward": 10000, "chance": 0.10}, {"reward": 50000, "chance": 0.09}, {"reward": 150000, "chance": 0.01}
 ]
 BOX_6_CHANCES = [
-    {"reward": 0, "chance": 0.50}, {"reward": 10000, "chance": 0.20}, {"reward": 25000, "chance": 0.15},
-    {"reward": 100000, "chance": 0.10}, {"reward": 500000, "chance": 0.04}, {"reward": 2000000, "chance": 0.01}
+    {"reward": 0, "chance": 0.50}, {"reward": 3000, "chance": 0.20}, {"reward": 10000, "chance": 0.15},
+    {"reward": 30000, "chance": 0.10}, {"reward": 150000, "chance": 0.04}, {"reward": 1000000, "chance": 0.01}
 ]
 
 BOXES_CONFIG = {
-    1: {"cost": 100, "chances": BOX_1_CHANCES},
-    2: {"cost": 500, "chances": BOX_2_CHANCES},
-    3: {"cost": 2000, "chances": BOX_3_CHANCES},
-    4: {"cost": 5000, "chances": BOX_4_CHANCES},
-    5: {"cost": 10000, "chances": BOX_5_CHANCES},
-    6: {"cost": 50000, "chances": BOX_6_CHANCES}
+    1: {"cost": 50, "chances": BOX_1_CHANCES},
+    2: {"cost": 200, "chances": BOX_2_CHANCES},
+    3: {"cost": 500, "chances": BOX_3_CHANCES},
+    4: {"cost": 1500, "chances": BOX_4_CHANCES},
+    5: {"cost": 3000, "chances": BOX_5_CHANCES},
+    6: {"cost": 10000, "chances": BOX_6_CHANCES}
 }
 
 app = FastAPI(title="ORBIT API")
@@ -295,12 +295,12 @@ def cashout(authorization: str | None = Header(default=None)):
 @app.get("/api/boxes/info")
 def boxes_info():
     return {"boxes": [
-        {"id": 1, "cost": 100, "max_reward": 1000},
-        {"id": 2, "cost": 500, "max_reward": 10000},
-        {"id": 3, "cost": 2000, "max_reward": 50000},
-        {"id": 4, "cost": 5000, "max_reward": 100000},
-        {"id": 5, "cost": 10000, "max_reward": 500000},
-        {"id": 6, "cost": 50000, "max_reward": 2000000}
+        {"id": 1, "cost": 50, "max_reward": 500},
+        {"id": 2, "cost": 200, "max_reward": 3000},
+        {"id": 3, "cost": 500, "max_reward": 10000},
+        {"id": 4, "cost": 1500, "max_reward": 50000},
+        {"id": 5, "cost": 3000, "max_reward": 150000},
+        {"id": 6, "cost": 10000, "max_reward": 1000000}
     ]}
 
 class BoxSpinIn(BaseModel):
@@ -315,12 +315,25 @@ def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
     chances = box_config["chances"]
     with db() as conn:
         ensure_user(conn, user)
+        
+        has_opened = conn.execute("SELECT 1 FROM box_openings WHERE telegram_id=%s LIMIT 1", (user["id"],)).fetchone()
+        
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         if p["balance"] < cost: raise HTTPException(400, "Недостаточно ◈")
         conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s", (cost, user["id"]))
+        
         rewards = [c["reward"] for c in chances]
         probabilities = [c["chance"] for c in chances]
         result = random.choices(rewards, weights=probabilities, k=1)[0]
+        
+        # Бонус на первый раз (шанс 70%, что не выпадет пустота)
+        if not has_opened and result == 0:
+            if random.random() < 0.70:
+                pos_chances = [c for c in chances if c["reward"] > 0]
+                pos_rewards = [c["reward"] for c in pos_chances]
+                pos_probs = [c["chance"] for c in pos_chances]
+                result = random.choices(pos_rewards, weights=pos_probs, k=1)[0]
+
         if result > 0: conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (result, user["id"]))
         conn.execute("INSERT INTO box_openings (telegram_id, box_type, cost, reward) VALUES (%s, %s, %s, %s)", (user["id"], data.box_id, cost, result))
         new_balance = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
