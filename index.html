@@ -9,9 +9,9 @@
 <style>
 :root {
     --bg: #050203;
-    --panel: rgba(20, 9, 11, 0.65);
-    --panel-hover: rgba(31, 13, 18, 0.85);
-    --panel2: rgba(31, 13, 18, 0.5);
+    --panel: rgba(20, 9, 11, 0.75);
+    --panel-hover: rgba(31, 13, 18, 0.95);
+    --panel2: rgba(31, 13, 18, 0.6);
     --line: rgba(212, 175, 55, 0.2);
     --line-light: rgba(212, 175, 55, 0.4);
     --muted: #a6887c;
@@ -26,16 +26,15 @@
 
 * { box-sizing: border-box; }
 
-/* БОГАТЫЙ ФОН КАЗИНО */
+/* КРАСИВЫЙ УЗОРЧАТЫЙ ФОН */
 body {
     margin: 0;
     background-color: var(--bg);
-    /* Узор из карточных мастей + прожекторы */
     background-image: 
-        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d4af37' fill-opacity='0.03'%3E%3Cpath d='M60 20 L65 30 L60 40 L55 30 Z'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3Ccircle cx='100' cy='100' r='3'/%3E%3Cpath d='M100 40 L105 50 L100 60 L95 50 Z'/%3E%3Ccircle cx='20' cy='100' r='3'/%3E%3C/g%3E%3C/svg%3E"),
-        radial-gradient(circle at 0% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 100% 100%, rgba(138, 90, 25, 0.15) 0%, transparent 60%),
-        radial-gradient(circle at 50% 50%, #1a0b10 0%, #050203 100%);
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(138, 90, 25, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #1a0b10 0%, var(--bg) 100%),
+        url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l20 20-20 20L0 20z' fill='none' stroke='%23d4af37' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
     background-attachment: fixed;
     color: var(--text);
     font-family: var(--font);
@@ -43,32 +42,6 @@ body {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    position: relative;
-}
-
-/* ЗОЛОТАЯ ПЫЛЬ */
-#particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-}
-.particle {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    background: var(--gold-light);
-    border-radius: 50%;
-    box-shadow: 0 0 10px 2px var(--gold);
-    opacity: 0;
-    animation: floatUp 12s infinite linear;
-}
-@keyframes floatUp {
-    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
-    10% { opacity: 0.8; }
-    90% { opacity: 0.8; }
-    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
 }
 
 button {
@@ -100,10 +73,9 @@ button {
     border: 1px solid var(--line); box-shadow: inset 0 2px 5px rgba(255,255,255,0.05), 0 4px 10px rgba(0,0,0,0.5);
 }
 
-/* СТЕКЛЯННЫЕ ПАНЕЛИ */
 .balance {
-    background: linear-gradient(145deg, rgba(43, 13, 18, 0.7) 0%, rgba(20, 9, 11, 0.85) 100%);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    background: linear-gradient(145deg, rgba(43, 13, 18, 0.85) 0%, rgba(20, 9, 11, 0.95) 100%);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--line); border-radius: 24px; padding: 24px; margin-bottom: 20px;
     position: relative; overflow: hidden;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), inset 0 -2px 5px rgba(0, 0, 0, 0.5), 0 15px 35px rgba(0, 0, 0, 0.6);
@@ -133,7 +105,7 @@ button {
 .action.secondary { background: transparent; color: var(--muted); border-color: transparent; box-shadow: none; }
 button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-.game-switcher { display: flex; gap: 4px; margin-bottom: 20px; background: rgba(0, 0, 0, 0.4); padding: 4px; border-radius: 18px; border: 1px solid var(--line); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); backdrop-filter: blur(10px); }
+.game-switcher { display: flex; gap: 4px; margin-bottom: 20px; background: rgba(0, 0, 0, 0.4); padding: 4px; border-radius: 18px; border: 1px solid var(--line); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .game-tab { flex: 1; padding: 12px 6px; border-radius: 14px; font-weight: 700; font-size: 13px; color: var(--muted); background: transparent; border: 1px solid transparent; box-shadow: none; transition: all 0.3s ease; display: flex; justify-content: center; align-items: center; gap: 4px; }
 .game-tab.active { background: linear-gradient(180deg, var(--panel-hover), var(--panel)); color: var(--gold-light); border-color: var(--line-light); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 15px rgba(0, 0, 0, 0.5); }
 
@@ -145,7 +117,7 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .section-head { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 12px; }
 .section-head h2 { font-size: 18px; margin: 0; color: var(--gold); letter-spacing: 1px; }
 
-.game { background: linear-gradient(180deg, rgba(20, 9, 11, 0.75) 0%, rgba(10, 4, 5, 0.95) 100%); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid var(--line); border-radius: 24px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); }
+.game { background: linear-gradient(180deg, rgba(20, 9, 11, 0.6) 0%, rgba(10, 4, 5, 0.9) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 24px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); }
 
 /* ROCKET ARENA */
 .history-strip { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; margin-bottom: 10px; white-space: nowrap; scrollbar-width: none; }
@@ -169,9 +141,9 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 
 /* BOXES */
 .boxes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; margin-top: 10px; }
-.box-card { background: linear-gradient(180deg, rgba(43, 13, 18, 0.85) 0%, rgba(20, 9, 11, 1) 100%); border: 1px solid var(--line); border-radius: 18px; padding: 12px 8px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 5px 15px rgba(0,0,0,0.4); }
+.box-card { background: linear-gradient(180deg, rgba(43, 13, 18, 0.8) 0%, rgba(20, 9, 11, 1) 100%); border: 1px solid var(--line); border-radius: 18px; padding: 12px 8px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 5px 15px rgba(0,0,0,0.4); }
 .box-card:hover { transform: translateY(-5px); border-color: var(--line-light); }
-.box-svg { width: 100%; max-width: 50px; margin: 0 auto 8px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
+.box-svg { width: 100%; max-width: 50px; margin: 0 auto 8px; }
 .box-reward { font-size: 11px; color: var(--gold-light); font-weight: 800; margin-bottom: 6px; }
 .box-cost { font-size: 10px; font-weight: 700; color: var(--text); background: rgba(0,0,0,0.6); padding: 5px 8px; border-radius: 8px; display: inline-block; border: 1px solid rgba(255,255,255,0.05); }
 
@@ -201,10 +173,10 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 /* TABS */
 .tabs { display: flex; overflow-x: auto; gap: 8px; margin-top: 24px; padding-bottom: 4px; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { flex: 1; white-space: nowrap; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); padding: 14px 12px; border-radius: 16px; color: var(--muted); font-size: 13px; font-weight: 700; transition: 0.3s; min-width: 80px; text-align: center; backdrop-filter: blur(10px);}
+.tab { flex: 1; white-space: nowrap; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); padding: 14px 12px; border-radius: 16px; color: var(--muted); font-size: 13px; font-weight: 700; transition: 0.3s; min-width: 80px; text-align: center;}
 .tab.active { color: var(--gold-light); border-color: var(--line-light); background: linear-gradient(180deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05)); }
 
-.panel { margin-top: 16px; background: var(--panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-height: 100px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.panel { margin-top: 16px; background: var(--panel); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-height: 100px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 .panel h3 { font-size: 15px; margin: 0 0 12px; color: var(--gold); font-weight: 800; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .history-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; font-weight: 600; }
@@ -265,10 +237,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 </style>
 </head>
 <body>
-
-<!-- КОНТЕЙНЕР ДЛЯ ЗОЛОТОЙ ПЫЛИ -->
-<div id="particles"></div>
-
 <div class="app">
  <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">S</div></header>
  <section class="balance" id="balanceCard">
@@ -318,8 +286,10 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      <div class="game-screen" id="screen-boxes">
        <div class="section-head"><h2>Боксы</h2><span class="tag">ЛУТБОКСЫ</span></div>
        <section class="game" style="padding:16px 0">
-         <div class="boxes-grid" id="boxesGrid"></div>
-         <div style="margin-top: 16px; text-align: center; min-height:30px;" id="boxResult"></div>
+         <div class="boxes-grid" id="boxesGrid">
+           <!-- JS рендер -->
+         </div>
+         <div style="margin-top: 16px; text-align: center;" id="boxResult"></div>
        </section>
      </div>
 
@@ -412,27 +382,18 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 
 <script>
 (()=> {
-    // ГЕНЕРАТОР ЗОЛОТОЙ ПЫЛИ
-    const pContainer = document.getElementById('particles');
-    for (let i = 0; i < 20; i++) {
-        const p = document.createElement('div');
-        p.className = 'particle';
-        p.style.left = Math.random() * 100 + 'vw';
-        p.style.animationDuration = (8 + Math.random() * 7) + 's';
-        p.style.animationDelay = (Math.random() * 10) + 's';
-        p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
-        pContainer.appendChild(p);
-    }
-
     const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#050203'); tg.setBackgroundColor('#050203'); } catch(e){} }
     const $ = id => document.getElementById(id);
     const fmt = n => Math.floor(n).toLocaleString('ru-RU');
     const initData = tg?.initData || '';
+    const myId = tg?.initDataUnsafe?.user?.id;
     
-    setInterval(() => { fetch(API_BASE + '/health').catch(()=>{}); }, 300000);
+    // ФИКС ОТ СНА RENDER (UptimeRobot пинг)
+    setInterval(() => { fetch(API_BASE + '/health').catch(()=>{}); }, 300000); // Каждые 5 минут
 
+    // HAPTICS
     const haptic = (type='light') => { try { if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch(e){} };
     document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => haptic('light')));
 
