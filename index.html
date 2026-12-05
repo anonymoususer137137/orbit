@@ -1119,4 +1119,685 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      $('rocketGroup').setAttribute('transform', `translate(${pt.x + shakeX}, ${pt.y + shakeY}) rotate(${angle})`);
      for (let i = trailCircles.length - 1; i > 0; i--) { trailCircles[i].setAttribute('cx', trailCircles[i-1].getAttribute('cx') || pt.x); trailCircles[i].setAttribute('cy', trailCircles[i-1].getAttribute('cy') || pt.y); trailCircles[i].style.opacity = 0.6 - (i * 0.1); }
      trailCircles[0].setAttribute('cx', pt.x); trailCircles[0].setAttribute('cy', pt.y); trailCircles[0].style.opacity = 0.8;
-     if (lastStatus === 'running' && hasActiveBet && $('play').tex
+     if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) { const winAmount = Math.floor(currentBetAmt * m); $('play').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' ' + LILY; }
+   }
+   requestAnimationFrame(animate);
+ }
+
+ async function loadHistory() {
+   try {
+     const me = await api('/api/me');
+     const rows = (me.history||[]).map((h, idx) => {
+       const isWin = h.status === 'cashed'; const isLoss = h.status === 'lost' || h.status === 'crashed';
+       const cls = isWin ? 'positive' : isLoss ? 'negative' : '';
+       const m = h.cashout_multiplier || h.crash_point || ''; let res = '';
+       if (isWin) { let payoutAmt = h.payout; if (!payoutAmt && h.cashout_multiplier) payoutAmt = Math.floor(h.bet * h.cashout_multiplier); res = '+' + fmt(payoutAmt); }
+       else if (isLoss) res = '−' + fmt(h.bet); else res = h.status;
+       return `<div class="history-item" style="animation-delay: ${idx * 0.04}s"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res} ${LILY}</b></div>`;
+     }).join('');
+     const boxRows = (me.boxes||[]).map((b, idx) => {
+         const delay = (me.history.length + idx) * 0.04;
+         if (b.reward > 0) return `<div class="history-item" style="animation-delay: ${delay}s"><span><svg class="icon" style="margin-right:4px;"><use href="#icon-box"/></svg> Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ${LILY}</b></div>`;
+         else return `<div class="history-item" style="animation-delay: ${delay}s"><span><svg class="icon" style="margin-right:4px;"><use href="#icon-box"/></svg> Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ${LILY}</b></div>`;
+     }).join('');
+     cachedHistoryHTML = `<h3 style="font-size:14px;margin-bottom:12px;color:var(--gold);">Ракетка</h3>${rows || '<div class="muted">Нет ставок</div>'}<h3 style="font-size:14px;margin:20px 0 12px;color:var(--gold);">Боксы</h3>${boxRows || '<div class="muted">Нет открытий</div>'}`;
+     return cachedHistoryHTML;
+   } catch(e) { return '<div class="muted">Ошибка загрузки</div>'; }
+ }
+
+ let pollErrors = 0;
+ async function poll(){
+   try {
+     const s = await api('/api/state'); pollErrors = 0; balance = s.balance; renderBalance(); 
+     const r = s.round; const b = s.bet;
+     if (s.mines && !minesGame) { minesGame = s.mines; showMinesActive(); renderMinesGrid(); } 
+     else if (!s.mines && minesGame) { minesGame = null; showMinesSetup(); }
+     if (!r) { renderIdle(); return; }
+     if (r.status === 'waiting') renderWaiting(r, b); 
+     else if (r.status === 'running') renderRunning(r, b); 
+     else if (r.status === 'crashed') {
+       if (lastRoundId !== r.id) {
+           lastRoundId = r.id; historyData.unshift({ mult: r.crash_point, status: 'crashed' });
+           historyData = historyData.slice(0, 20); updateHistoryStrip(); loadHistory();
+       }
+       const t = Math.min(1, Math.log2(Math.max(1, Number(r.crash_point))) / 5); const pt = getBezierPoint(t); triggerExplosion(r.crash_point, pt);
+     }
+   } catch(e) {
+     console.error(e); pollErrors++;
+     $('status').textContent = 'ОШИБКА СЕТИ';
+     $('countdown').textContent = e.message === 'AbortError' ? 'Сервер спит. Ждем...' : 'Ошибка: ' + e.message;
+   }
+   pollTimer = setTimeout(poll, 2000);
+ }
+
+ async function placeBet(){
+   const bet = Math.floor(Number($('bet').value)); const isAuto = $('autoToggle').checked; const auto = isAuto ? parseFloat($('autoTarget').value) : null;
+   if (!Number.isFinite(bet) || bet < 10) { showToast('Минимум 10 ◈', 'error'); return; }
+   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { showToast('Автовывод ≥ 1.01x', 'error'); return; }
+   if (bet > balance) { showToast('Недостаточно средств', 'error'); return; }
+   try {
+     setPlay('...', true, false);
+     const res = await api('/api/bet', { method: 'POST', body: JSON.stringify({ amount: bet, auto_cashout: auto }) });
+     balance = res.balance; renderBalance('lose'); currentBetAmt = bet; hasActiveBet = true; setPlay('СТАВКА ПРИНЯТА: ' + fmt(bet) + ' ' + LILY, true, false);
+   } catch(e) { showToast('Ошибка: '+e.message, 'error'); poll(); }
+ }
+
+ async function doCashout(){
+   try {
+     setPlay('...', true, false);
+     const res = await api('/api/cashout', { method: 'POST' });
+     balance = res.balance; renderBalance('win'); hasActiveBet = true; setPlay('ВЫ ЗАБРАЛИ: ' + fmt(res.payout) + ' ' + LILY, true, false);
+   } catch(e) { showToast('Ошибка: '+e.message, 'error'); poll(); }
+ }
+
+ $('play').addEventListener('click', () => {
+   const btnText = $('play').textContent;
+   if (btnText === 'СТАВКА') placeBet(); else if (btnText.includes('ЗАБРАТЬ')) doCashout();
+ });
+
+ $('plus').onclick = () => { const inc = Math.floor(Math.random() * 3) + 5; $('bet').value = Math.max(10, Number($('bet').value||0) + inc); };
+ $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0) - 5); };
+
+ // ============ БОКСЫ ============
+ const getBoxSVG = (type) => {
+     const isEpic = type === 3 || type === 6; const isRare = type === 2 || type === 5;
+     let bgColor = '#14090b'; let goldColor = '#8a5a19';
+     if (type === 2) { bgColor = '#2b0d12'; goldColor = '#D4AF37'; }
+     if (type === 3) { bgColor = '#3a0a10'; goldColor = '#F5D77B'; }
+     if (type === 4) { bgColor = '#1a0b2e'; goldColor = '#b266ff'; }
+     if (type === 5) { bgColor = '#0b1e2e'; goldColor = '#66b2ff'; }
+     if (type === 6) { bgColor = '#0d2e15'; goldColor = '#66ff99'; }
+     
+     return `
+     <svg class="box-svg" viewBox="0 0 100 100">
+         <defs>
+             <linearGradient id="boxGrad${type}" x1="0%" y1="0%" x2="0%" y2="100%">
+                 <stop offset="0%" stop-color="${bgColor}" /><stop offset="100%" stop-color="#050203" />
+             </linearGradient>
+             <linearGradient id="goldGrad${type}" x1="0%" y1="0%" x2="100%" y2="100%">
+                 <stop offset="0%" stop-color="#FFF" /><stop offset="50%" stop-color="${goldColor}" /><stop offset="100%" stop-color="#5B3B0C" />
+             </linearGradient>
+         </defs>
+         <ellipse cx="50" cy="90" rx="35" ry="10" fill="rgba(0,0,0,0.8)"/>
+         <rect x="20" y="45" width="60" height="40" rx="4" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}"/>
+         <path d="M 15 45 L 50 25 L 85 45 L 50 55 Z" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}" stroke-linejoin="round"/>
+         <path d="M 15 45 Q 50 55 85 45 L 85 50 Q 50 60 15 50 Z" fill="url(#goldGrad${type})" />
+         <g transform="translate(45, 50) scale(0.4)" fill="${isEpic ? '#14090b' : '#050203'}"><use href="#ico-lily" /></g>
+     </svg>`;
+ };
+
+ function renderBoxes() {
+     $('boxesGrid').innerHTML = boxesData.map(b => `
+        <div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">
+            ${getBoxSVG(b.id)}
+            <div class="box-reward">До ${fmt(b.max_reward)} ${LILY}</div>
+            <div class="box-cost">${fmt(b.cost)} ${LILY}</div>
+        </div>
+     `).join('');
+ }
+
+ let spinning = false; let currentBoxId = 1; let currentBoxCost = 100; let spinTimeout1 = null; let spinTimeout2 = null;
+
+ const BOX_POOLS = {
+     1: [0, 20, 50, 100, 250, 500], 2: [0, 100, 200, 500, 1000, 3000],
+     3: [0, 200, 500, 1500, 5000, 10000], 4: [0, 500, 1500, 5000, 20000, 50000],
+     5: [0, 1000, 3000, 10000, 50000, 150000], 6: [0, 3000, 10000, 30000, 150000, 1000000]
+ };
+
+ window.openRoulette = (boxId, cost) => {
+     if (spinning) return;
+     if (balance < cost) { showToast('Недостаточно средств!', 'error'); return; }
+     clearTimeout(spinTimeout1); clearTimeout(spinTimeout2); spinning = false;
+     currentBoxId = boxId; currentBoxCost = cost;
+     
+     $('rouletteTitle').textContent = 'Открытие бокса';
+     $('rouletteResult').style.opacity = '0'; $('rouletteResult').innerHTML = '0 ' + LILY;
+     $('rouletteResult').classList.remove('result-pop', 'result-shake');
+     $('spinBtn').style.display = 'flex'; $('spinBtn').disabled = false;
+     $('spinBtn').innerHTML = 'Открыть за ' + fmt(cost) + ' ' + LILY;
+     $('closeRouletteBtn').style.display = 'none'; $('rouletteTrack').classList.remove('bounce-stop');
+     
+     const pool = BOX_POOLS[boxId] || BOX_POOLS[1];
+     let initialHtml = '';
+     for(let i=0; i<30; i++) initialHtml += `<div class="roulette-item">${pool[Math.floor(Math.random() * pool.length)]} ${LILY}</div>`;
+     $('rouletteTrack').innerHTML = initialHtml;
+     $('rouletteTrack').style.transition = 'none'; $('rouletteTrack').style.transform = 'translateX(0px)';
+     $('rouletteModal').classList.add('open'); document.body.style.overflow = 'hidden';
+     
+     setTimeout(() => {
+         const itemWidth = 90; const containerWidth = $('rouletteTrack').parentElement.clientWidth || 300;
+         const centerOffset = containerWidth / 2 - itemWidth / 2;
+         $('rouletteTrack').style.transform = `translateX(${centerOffset - (10 * itemWidth)}px)`;
+     }, 10);
+ };
+
+ $('closeRouletteBtn').onclick = () => { 
+     spinning = false; clearTimeout(spinTimeout1); clearTimeout(spinTimeout2); 
+     $('rouletteModal').classList.remove('open'); document.body.style.overflow = '';
+ };
+
+ $('spinBtn').onclick = async () => {
+     if (spinning) return;
+     spinning = true; $('spinBtn').disabled = true; $('spinBtn').textContent = 'Крутим...';
+     
+     try {
+         const res = await api('/api/boxes/spin', { method: 'POST', body: JSON.stringify({ box_id: currentBoxId }) });
+         balance = res.balance; renderBalance(res.reward > 0 ? 'win' : 'lose'); const winAmount = res.reward;
+         
+         const itemsCount = 50; const winIndex = 45; let html = '';
+         const pool = BOX_POOLS[currentBoxId] || BOX_POOLS[1];
+         
+         for (let i = 0; i < itemsCount; i++) {
+             if (i === winIndex) html += `<div class="roulette-item win-slot" style="color:var(--green);">${winAmount} ${LILY}</div>`;
+             else html += `<div class="roulette-item">${pool[Math.floor(Math.random() * pool.length)]} ${LILY}</div>`;
+         }
+         
+         $('rouletteTrack').style.transition = 'none'; $('rouletteTrack').style.transform = 'translateX(0px)'; $('rouletteTrack').innerHTML = html;
+         
+         spinTimeout1 = setTimeout(() => {
+             const itemWidth = 90; const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
+             const targetX = -(winIndex * itemWidth) + centerOffset;
+             $('rouletteTrack').style.setProperty('--tw', `${targetX}px`);
+             $('rouletteTrack').style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.15, 1)';
+             $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
+             
+             spinTimeout2 = setTimeout(() => {
+                 spinning = false;
+                 $('rouletteResult').innerHTML = winAmount > 0 ? `+${fmt(winAmount)} ${LILY}` : `Пусто`;
+                 $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
+                 $('rouletteResult').style.opacity = '1';
+                 if (winAmount > 0) $('rouletteResult').classList.add('result-pop'); else $('rouletteResult').classList.add('result-shake');
+                 $('spinBtn').style.display = 'none'; $('closeRouletteBtn').style.display = 'flex';
+                 loadHistory();
+             }, 4100);
+         }, 100);
+     } catch(e) {
+         showToast('Ошибка: ' + e.message, 'error');
+         spinning = false; $('spinBtn').style.display = 'none'; $('closeRouletteBtn').style.display = 'flex';
+     }
+ };
+
+ $('showChancesBtn').onclick = async () => { $('chancesModal').classList.add('open'); document.body.style.overflow = 'hidden'; updateChancesUI(1); };
+ $('chancesClose').onclick = () => { $('chancesModal').classList.remove('open'); document.body.style.overflow = ''; };
+
+ function updateChancesUI(boxId) {
+     const chancesMap = {
+         1: [ {r: 0, c: '25%'}, {r: 20, c: '30%'}, {r: 50, c: '25%'}, {r: 100, c: '15%'}, {r: 250, c: '4%'}, {r: 500, c: '1%'} ],
+         2: [ {r: 0, c: '30%'}, {r: 100, c: '30%'}, {r: 200, c: '25%'}, {r: 500, c: '10%'}, {r: 1000, c: '4%'}, {r: 3000, c: '1%'} ],
+         3: [ {r: 0, c: '40%'}, {r: 200, c: '25%'}, {r: 500, c: '20%'}, {r: 1500, c: '10%'}, {r: 5000, c: '4%'}, {r: 10000, c: '1%'} ],
+         4: [ {r: 0, c: '35%'}, {r: 500, c: '25%'}, {r: 1500, c: '20%'}, {r: 5000, c: '10%'}, {r: 20000, c: '9%'}, {r: 50000, c: '1%'} ],
+         5: [ {r: 0, c: '40%'}, {r: 1000, c: '20%'}, {r: 3000, c: '20%'}, {r: 10000, c: '10%'}, {r: 50000, c: '9%'}, {r: 150000, c: '1%'} ],
+         6: [ {r: 0, c: '50%'}, {r: 3000, c: '20%'}, {r: 10000, c: '15%'}, {r: 30000, c: '10%'}, {r: 150000, c: '4%'}, {r: 1000000, c: '1%'} ]
+     };
+     $('chancesList').innerHTML = chancesMap[boxId].map(item => `
+         <div style="display:flex; justify-content:space-between; padding:12px; background:rgba(0,0,0,0.3); border-radius:10px; border:1px solid rgba(255,255,255,0.05);">
+             <span style="font-weight:600;">${item.r} ${LILY}</span><b style="color:var(--gold); font-weight:800;">${item.c}</b>
+         </div>
+     `).join('');
+ }
+ document.querySelectorAll('[data-cbox]').forEach(b => b.onclick = () => {
+     document.querySelectorAll('[data-cbox]').forEach(x => x.classList.toggle('active', x === b));
+     updateChancesUI(Number(b.dataset.cbox));
+ });
+
+ // ============ МИНЫ ============
+ function renderMinesGrid() {
+     const grid = $('minesGrid');
+     if (!minesGame) { 
+         // Если игры нет, рисуем пустую сетку, чтобы блок не схлопывался
+         if (grid.children.length !== 25) {
+             grid.innerHTML = '';
+             for (let i = 0; i < 25; i++) {
+                 const cell = document.createElement('div'); cell.className = 'mine-cell'; grid.appendChild(cell);
+             }
+         }
+         return; 
+     }
+     if (grid.children.length !== 25) {
+         grid.innerHTML = '';
+         for (let i = 0; i < 25; i++) {
+             const cell = document.createElement('div'); cell.className = 'mine-cell'; cell.dataset.i = i;
+             cell.onclick = () => revealMine(i, cell); grid.appendChild(cell);
+         }
+     }
+     for (let i = 0; i < 25; i++) {
+         const cell = grid.children[i]; cell.className = 'mine-cell'; cell.innerHTML = '';
+         if (minesGame.opened_cells.includes(i)) { cell.classList.add('opened'); cell.innerHTML = '<svg class="icon icon-fill"><use href="#icon-diamond"/></svg>'; }
+     }
+ }
+ function showMinesSetup() { $('minesSetup').style.display = 'block'; $('minesActive').style.display = 'none'; $('minesMultBadge').textContent = 'x1.00'; $('minesGrid').classList.remove('grid-lost'); renderMinesGrid(); }
+ function showMinesActive() { $('minesSetup').style.display = 'none'; $('minesActive').style.display = 'block'; $('minesMultBadge').textContent = 'x' + Number(minesGame.multiplier).toFixed(2); const winAmt = Math.floor(minesGame.bet * minesGame.multiplier); $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmt) + ' ' + LILY; renderMinesGrid(); }
+
+ async function revealMine(index, cell) {
+     if (!minesGame || isMinesRevealing || cell.classList.contains('opened')) return;
+     isMinesRevealing = true; cell.classList.add('opened'); cell.innerHTML = '<svg class="icon" style="opacity:0.5;"><use href="#icon-hourglass"/></svg>';
+     try {
+         const res = await api('/api/mines/reveal', { method: 'POST', body: JSON.stringify({ cell_index: index }) });
+         if (res.is_mine) {
+             cell.innerHTML = '<svg class="icon"><use href="#icon-bomb"/></svg>'; cell.classList.add('mine-explode'); $('minesGrid').classList.add('grid-lost');
+             balance = res.balance; renderBalance('lose'); minesGame = null; setTimeout(showMinesSetup, 1500);
+         } else {
+             cell.innerHTML = '<svg class="icon icon-fill"><use href="#icon-diamond"/></svg>'; cell.classList.add('safe-pop');
+             minesGame.opened_cells.push(index); minesGame.multiplier = res.multiplier;
+             if (res.balance) { balance = res.balance; renderBalance('win'); }
+             if (res.auto_win) { minesGame = null; setTimeout(showMinesSetup, 1500); } 
+             else {
+                 $('minesMultBadge').textContent = 'x' + Number(res.multiplier).toFixed(2);
+                 $('minesMultBadge').classList.remove('pulse'); void $('minesMultBadge').offsetWidth; $('minesMultBadge').classList.add('pulse');
+                 const winAmt = Math.floor(minesGame.bet * res.multiplier); $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmt) + ' ' + LILY;
+             }
+         }
+     } catch(e) { cell.classList.remove('opened'); cell.innerHTML = ''; showToast(e.message, 'error'); }
+     isMinesRevealing = false;
+ }
+
+ $('minesPlus').onclick = () => { const inc = Math.floor(Math.random() * 3) + 5; $('minesBet').value = Math.max(10, Number($('minesBet').value||0) + inc); };
+ $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0) - 5); };
+ $('minesCountPlus').onclick = () => { $('minesCount').value = Math.min(24, Number($('minesCount').value||0)+1); };
+ $('minesCountMinus').onclick = () => { $('minesCount').value = Math.max(1, Number($('minesCount').value||0)-1); };
+
+ $('minesStartBtn').onclick = async () => {
+     const bet = Math.floor(Number($('minesBet').value)); const count = Math.floor(Number($('minesCount').value));
+     if (bet < 10) return showToast('Минимум 10', 'error');
+     if (bet > balance) return showToast('Недостаточно средств', 'error');
+     if (count < 1 || count > 24) return showToast('От 1 до 24 мин', 'error');
+     $('minesStartBtn').disabled = true;
+     try {
+         const res = await api('/api/mines/start', { method: 'POST', body: JSON.stringify({ bet, mines_count: count }) });
+         balance = res.balance; renderBalance('lose');
+         minesGame = { id: res.game_id, bet, mines_count: count, opened_cells: [], multiplier: 1.00, status: 'active' };
+         showMinesActive();
+     } catch(e) { showToast(e.message, 'error'); }
+     $('minesStartBtn').disabled = false;
+ };
+
+ $('minesCashoutBtn').onclick = async () => {
+     if (!minesGame) return; $('minesCashoutBtn').disabled = true;
+     try {
+         const res = await api('/api/mines/cashout', { method: 'POST' });
+         balance = res.balance; renderBalance('win'); 
+         showToast('Вы забрали ' + res.payout + ' ' + LILY, 'success');
+         minesGame = null; showMinesSetup();
+     } catch(e) { showToast(e.message, 'error'); }
+     $('minesCashoutBtn').disabled = false;
+ };
+
+ // ============ СВАЙП И МОДАЛКИ ============
+ function switchGameTab(tabId, trackPercent) {
+     document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+     $(tabId).classList.add('active'); $('gamesTrack').style.transform = `translateX(-${trackPercent}%)`;
+     document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active-screen'));
+     const index = ['tab-rocket', 'tab-boxes', 'tab-mines'].indexOf(tabId);
+     if(index !== -1) document.querySelectorAll('.game-screen')[index].classList.add('active-screen');
+ }
+
+ $('tab-rocket').onclick = () => switchGameTab('tab-rocket', 0);
+ $('tab-boxes').onclick = () => switchGameTab('tab-boxes', 33.333);
+ $('tab-mines').onclick = () => switchGameTab('tab-mines', 66.666);
+
+ let touchStartX = 0, touchStartY = 0; const container = $('gamesContainer'); let currentTabIndex = 0;
+ const tabIds = ['tab-rocket', 'tab-boxes', 'tab-mines']; const tabPercents = [0, 33.333, 66.666];
+
+ container.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, {passive: true});
+ container.addEventListener('touchend', e => {
+     let dx = e.changedTouches[0].clientX - touchStartX; let dy = e.changedTouches[0].clientY - touchStartY;
+     if (Math.abs(dx) > 60 && Math.abs(dy) < 40) {
+         if (dx < 0 && currentTabIndex < 2) { currentTabIndex++; switchGameTab(tabIds[currentTabIndex], tabPercents[currentTabIndex]); } 
+         else if (dx > 0 && currentTabIndex > 0) { currentTabIndex--; switchGameTab(tabIds[currentTabIndex], tabPercents[currentTabIndex]); }
+     }
+ }, {passive: true});
+
+ $('tab-rocket').addEventListener('click', () => currentTabIndex = 0);
+ $('tab-boxes').addEventListener('click', () => currentTabIndex = 1);
+ $('tab-mines').addEventListener('click', () => currentTabIndex = 2);
+
+ document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
+   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+   const tab = b.dataset.tab; const panel = $('panel'); panel.classList.add('slide-up');
+   
+   setTimeout(async () => {
+       if (tab === 'game') panel.innerHTML = '<h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div>';
+       else if (tab === 'history') {
+         if (cachedHistoryHTML) panel.innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
+         else { panel.innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>'; panel.innerHTML = '<h3>История</h3>' + await loadHistory(); }
+       } else if (tab === 'admin') {
+         panel.innerHTML = '<h3>Админ-панель</h3><div class="muted">Загрузка...</div>';
+         const html = await loadAdminPanel(); panel.innerHTML = '<h3>Админ-панель</h3>' + html;
+         
+         panel.querySelectorAll('.admin-section-header').forEach(header => { header.onclick = () => header.parentElement.classList.toggle('collapsed'); });
+
+         const testBtn = panel.querySelector('#testNotifyBtn');
+         if(testBtn) testBtn.onclick = async () => {
+             testBtn.disabled = true;
+             try { const res = await api('/api/admin/test_notify', { method: 'POST' }); if(res.ok && res.tg && res.tg.ok) showToast('Уведомление отправлено!', 'success'); else showToast('Ошибка TG: ' + JSON.stringify(res.tg || res.error), 'error'); } catch(e) { showToast(e.message, 'error'); }
+             testBtn.disabled = false;
+         };
+
+         const userActionBtn = panel.querySelector('#userActionBtn');
+         if(userActionBtn) {
+             userActionBtn.onclick = async () => {
+                 const target = Number(panel.querySelector('#adminTargetId').value); const amount = Number(panel.querySelector('#adminAmount').value) || 0; const action = panel.querySelector('#adminActionType').value;
+                 if (!target) return showToast('Введите ID игрока', 'error');
+                 userActionBtn.disabled = true;
+                 try {
+                     const res = await api('/api/admin/user_action', { method: 'POST', body: JSON.stringify({ target_id: target, amount, action }) });
+                     panel.querySelector('#adminUserResult').innerText = res.msg; panel.querySelector('#adminUserResult').style.display = 'block'; showToast('Успешно!', 'success');
+                 } catch(e) { showToast(e.message, 'error'); }
+                 userActionBtn.disabled = false;
+             };
+         }
+       } else {
+         try {
+           const me = await api('/api/me');
+           let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:16px;">Баланс: <b>${fmt(balance)} ${LILY}</b></div>`;
+           
+           html += `<h3 style="font-size:14px;margin-top:20px; color:var(--gold);">Мои заявки</h3>`;
+           const withdrawals = me.withdrawals || [];
+           if (withdrawals.length === 0) html += '<div class="muted">Нет заявок.</div>';
+           else {
+               withdrawals.forEach((w, i) => {
+                   let statusBadge = '';
+                   if (w.status === 'pending') statusBadge = '<span style="color:var(--gold); font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px;"><svg class="icon" style="width:12px;height:12px;"><use href="#icon-hourglass"/></svg> В обработке</span>';
+                   else if (w.status === 'paid') statusBadge = '<span style="color:var(--green); font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px;"><svg class="icon" style="width:12px;height:12px;"><use href="#icon-check"/></svg> Выплачено</span>';
+                   else statusBadge = '<span style="color:var(--red); font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px;"><svg class="icon" style="width:12px;height:12px;"><use href="#icon-x"/></svg> Отклонено</span>';
+                   
+                   html += `
+                   <div style="background:rgba(0,0,0,0.3); border-radius:12px; padding:14px; margin-bottom:10px; animation-delay: ${i*0.04}s;" class="history-item" style="display:block;">
+                       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                           <b style="color:var(--gold); font-size:13px; letter-spacing:0.5px;">${w.ticket_number || 'SLN-??????'}</b>
+                           ${statusBadge}
+                       </div>
+                       <div style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.5;">
+                           Сумма: <b>${fmt(w.amount_debit)} ◈</b> → ${Number(w.amount_out).toFixed(4)} ${w.currency}<br>
+                           <span style="font-size:11px; opacity:0.7;">${new Date(w.created_at).toLocaleString('ru-RU')}</span>
+                       </div>
+                       <button class="support-btn" onclick="openSupport(${w.id})"><svg class="icon" style="margin-right:6px;"><use href="#icon-lifebuoy"/></svg> В поддержку</button>
+                   </div>`;
+               });
+           }
+
+           html += `<h3 style="font-size:14px;margin-top:20px; color:var(--gold);">Пополнения</h3>`;
+           const paid = (me.deposits || []).filter(d => d.status === 'paid');
+           if (paid.length === 0) html += '<div class="muted">Пока нет.</div>';
+           else paid.forEach((d, i) => { html += `<div class="history-item" style="animation-delay: ${i*0.04}s"><span>${Number(d.amount_in).toFixed(0)} ${d.currency}</span><b class="positive">+${fmt(d.amount_credit)} ${LILY}</b></div>`; });
+           
+           panel.innerHTML = html;
+         } catch(e) { panel.innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
+       }
+       panel.classList.remove('slide-up');
+   }, 200);
+ });
+
+ // ============ АДМИН ПАНЕЛЬ ============
+ async function loadAdminPanel() {
+     let html = '';
+     try {
+         const diag = await api('/api/admin/diagnostics');
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header"><svg class="icon" style="margin-right:6px;"><use href="#icon-settings"/></svg> ДИАГНОСТИКА СИСТЕМЫ <span class="arrow">▼</span></div>
+             <div class="admin-section-content">
+                 <div class="muted" style="font-size:12px; line-height:1.8; margin-bottom:12px;">
+                     ${diag.admin_id}<br>${diag.db}<br>${diag.webhook}<br>${diag.cryptopay}<br>⏳ Заявок в ожидании: ${diag.pending}
+                 </div>
+                 <button class="admin-btn admin-btn-gold" id="testNotifyBtn"><svg class="icon" style="margin-right:6px;"><use href="#icon-bell"/></svg> Тест уведомления</button>
+             </div>
+         </div>`;
+     } catch(e) { html += `<div class="admin-section"><div class="admin-section-header">ДИАГНОСТИКА (Ошибка: ${e.message})</div></div>`; }
+
+     html += `
+     <div class="admin-section">
+         <div class="admin-section-header"><svg class="icon" style="margin-right:6px;"><use href="#icon-user"/></svg> УПРАВЛЕНИЕ ИГРОКОМ <span class="arrow">▼</span></div>
+         <div class="admin-section-content">
+             <input class="admin-input" id="adminTargetId" type="number" placeholder="Telegram ID игрока">
+             <select class="admin-input" id="adminActionType">
+                 <option value="check">/check — Проверить баланс</option>
+                 <option value="add">/add — Начислить</option>
+                 <option value="set">/set — Установить</option>
+             </select>
+             <input class="admin-input" id="adminAmount" type="number" placeholder="Сумма (для add/set)">
+             <button class="admin-btn admin-btn-green" id="userActionBtn">Выполнить</button>
+             <div id="adminUserResult" class="muted" style="display:none; background:rgba(0,0,0,0.5); padding:12px; border-radius:10px; border:1px solid var(--green); color:var(--green); white-space:pre-wrap; font-weight:600;"></div>
+         </div>
+     </div>`;
+
+     let wdHtml = '<div class="muted">Нет заявок.</div>';
+     try {
+         const res = await api('/api/admin/withdrawals');
+         if (res.withdrawals && res.withdrawals.length > 0) {
+             wdHtml = res.withdrawals.map(w => {
+                 let statusBadge = '';
+                 if (w.status === 'paid') statusBadge = '<span style="color:var(--green); font-size:10px; font-weight:700; border:1px solid var(--green); padding:2px 6px; border-radius:4px;">ОПЛАЧЕНО</span>';
+                 else if (w.status === 'rejected') statusBadge = '<span style="color:var(--red); font-size:10px; font-weight:700; border:1px solid var(--red); padding:2px 6px; border-radius:4px;">ОТКЛОНЕНО</span>';
+                 else statusBadge = '<span style="color:var(--gold); font-size:10px; font-weight:700; border:1px solid var(--gold); padding:2px 6px; border-radius:4px;">В ОЖИДАНИИ</span>';
+                 return `
+                 <div class="admin-card">
+                     <div class="admin-header"><b>#${w.id} | @${esc(w.username) || 'ID:'+w.telegram_id}</b>${statusBadge}</div>
+                     <div class="admin-details">Сумма: <b>${fmt(w.amount_debit)} ${LILY}</b><br>К выплате: <b>${Number(w.amount_out).toFixed(6)} ${w.currency}</b><br>Адрес: <code style="color:var(--gold-light); word-break:break-all;">${esc(w.address)}</code></div>
+                     ${w.status === 'pending' ? `<div class="admin-actions"><button class="btn-approve" onclick="approveW(${w.id})"><svg class="icon" style="margin-right:4px;"><use href="#icon-check"/></svg> Выплачено</button><button class="btn-reject" onclick="rejectW(${w.id})"><svg class="icon" style="margin-right:4px;"><use href="#icon-x"/></svg> Отклонить</button></div>` : ''}
+                 </div>`;
+             }).join('');
+         }
+     } catch(e) { wdHtml = '<div class="muted" style="color:var(--red)">Ошибка загрузки: ' + e.message + '</div>'; }
+     
+     html += `<div class="admin-section collapsed"><div class="admin-section-header"><svg class="icon" style="margin-right:6px;"><use href="#icon-money"/></svg> ЗАЯВКИ НА ВЫВОД <span class="arrow">▼</span></div><div class="admin-section-content" style="padding:0;">${wdHtml}</div></div>`;
+     
+     let supHtml = '';
+     try {
+         const res = await api('/api/admin/support');
+         if (res.tickets && res.tickets.length > 0) {
+             supHtml = res.tickets.map(t => {
+                 const messagesHtml = t.messages.map(m => `
+                     <div class="ticket-msg ${m.is_admin ? 'admin' : 'user'}">
+                         <b>${m.is_admin ? 'Админ' : 'Игрок'}:</b> ${esc(m.message)}
+                         <span class="ticket-msg-time">${new Date(m.created_at).toLocaleString('ru-RU')}</span>
+                     </div>
+                 `).join('');
+                 return `
+                 <div class="ticket-card">
+                     <div class="ticket-header"><span>${t.ticket_number} / ${t.w_number}</span><span style="color:${t.status === 'new' ? 'var(--red)' : 'var(--gold)'}">${t.status.toUpperCase()}</span></div>
+                     <div class="muted" style="font-size:11px; margin-bottom:10px;">Юзер: @${t.username} | Сумма: ${t.amount_debit} ◈</div>
+                     ${messagesHtml}
+                     <div style="display:flex; gap:8px; margin-top:10px;">
+                         <input class="admin-input" id="reply_${t.id}" placeholder="Ответ..." style="margin-bottom:0;">
+                         <button class="admin-btn admin-btn-green" style="width:auto; margin:0; padding:0 16px;" onclick="replyTicket(${t.id})"><svg class="icon"><use href="#icon-send"/></svg></button>
+                     </div>
+                 </div>`;
+             }).join('');
+         } else { supHtml = '<div class="muted">Нет обращений</div>'; }
+     } catch(e) { supHtml = '<div class="muted" style="color:var(--red)">Ошибка: '+e.message+'</div>'; }
+     
+     html += `<div class="admin-section collapsed"><div class="admin-section-header"><svg class="icon" style="margin-right:6px;"><use href="#icon-lifebuoy"/></svg> ПОДДЕРЖКА <span class="arrow">▼</span></div><div class="admin-section-content">${supHtml}</div></div>`;
+     return html;
+ }
+
+ window.approveW = async (id) => {
+     const ok = await showConfirm('Подтвердить выплату?', 'Вы уверены, что перевели средства игроку?'); if (!ok) return;
+     try { await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Paid manually via WebApp' }) }); document.querySelector('[data-tab="admin"]').click(); showToast('Выплата подтверждена!', 'success'); } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
+ };
+
+ window.rejectW = async (id) => {
+     const ok = await showConfirm('Отклонить заявку?', 'Средства вернутся на баланс игроку.'); if (!ok) return;
+     try { await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Rejected via WebApp' }) }); document.querySelector('[data-tab="admin"]').click(); showToast('Заявка отклонена, средства возвращены.', 'success'); } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
+ };
+
+ window.replyTicket = async (id) => {
+     const input = $('reply_' + id);
+     const msg = input.value.trim();
+     if (!msg) return;
+     input.disabled = true;
+     try {
+         const res = await api('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ ticket_id: id, message: msg }) });
+         if (res.delivered) { showToast('Ответ отправлен!', 'success'); input.value = ''; } else { showToast('Ошибка доставки в TG', 'error'); }
+     } catch(e) { showToast(e.message, 'error'); }
+     input.disabled = false;
+ };
+
+ function toggleModal(id, show) {
+     if (show) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+     else { $(id).classList.remove('open'); document.body.style.overflow = ''; }
+ }
+
+ $('depositBtn').onclick = async () => { toggleModal('depositModal', true); await loadRates(); };
+ $('depositClose').onclick = () => toggleModal('depositModal', false);
+ $('depositModal').onclick = (e) => { if (e.target === $('depositModal')) toggleModal('depositModal', false); };
+
+ document.querySelectorAll('[data-deptab]').forEach(b => b.onclick = () => {
+   document.querySelectorAll('[data-deptab]').forEach(x => x.classList.toggle('active', x === b));
+   const t = b.dataset.deptab; $('starsPanel').style.display = t === 'stars' ? 'block' : 'none'; $('cryptoPanel').style.display = t === 'crypto' ? 'block' : 'none';
+ });
+
+ document.querySelectorAll('#starsPanel .dep-quick button').forEach(b => b.onclick = () => {
+   $('starsAmount').value = b.dataset.val; document.querySelectorAll('#starsPanel .dep-quick button').forEach(x => x.classList.toggle('active', x === b)); updateStarsCredit();
+ });
+ $('starsAmount').oninput = updateStarsCredit;
+
+ let currentAsset = 'USDT'; let assetRates = {USDT: 400, TRX: 60};
+ document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
+   document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
+   currentAsset = b.dataset.asset; $('cryptoRate').innerHTML = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ' + LILY; updateCryptoCredit();
+ });
+ $('cryptoAmount').oninput = updateCryptoCredit;
+
+ let starsRate = 10;
+ async function loadRates(){
+   try {
+     const r = await api('/api/rates'); starsRate = r.stars_to_orbit; assetRates = r.asset_rates;
+     $('starsRate').innerHTML = '1 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#icon-star"/></svg> = ' + starsRate + ' ' + LILY; 
+     $('cryptoRate').innerHTML = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ' + LILY;
+     updateStarsCredit(); updateCryptoCredit(); updateWdCredit();
+   } catch(e){}
+ }
+
+ function updateStarsCredit() { $('starsCredit').innerHTML = fmt(Math.max(0, Math.floor(Number($('starsAmount').value)||0) * starsRate)) + ' ' + LILY; }
+ function updateCryptoCredit() { $('cryptoCredit').innerHTML = fmt(Math.max(0, Number($('cryptoAmount').value)||0) * (assetRates[currentAsset] || 0)) + ' ' + LILY; }
+
+ $('buyStars').onclick = async () => {
+   const amount = Math.floor(Number($('starsAmount').value)||0); if (amount < 1) { showToast('Минимум 1 ⭐', 'error'); return; }
+   const btn = $('buyStars'); btn.disabled = true; const old = btn.innerHTML; btn.textContent = '...';
+   try {
+     const res = await api('/api/deposit/stars/invoice', { method: 'POST', body: JSON.stringify({ amount_stars: amount }) });
+     if (tg?.openInvoice) {
+       tg.openInvoice(res.invoice_url, async (status) => {
+         btn.disabled = false; btn.innerHTML = old;
+         if (status === 'paid') { toggleModal('depositModal', false); setTimeout(async () => { try { const me = await api('/api/me'); balance = me.balance; renderBalance('win'); } catch(e){} }, 1500); }
+       });
+     } else { window.open(res.invoice_url, '_blank'); btn.disabled = false; btn.innerHTML = old; }
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); btn.disabled = false; btn.innerHTML = old; }
+ };
+
+ $('buyCrypto').onclick = async () => {
+   const amount = Number($('cryptoAmount').value)||0; if (amount <= 0) { showToast('Введи сумму', 'error'); return; }
+   const btn = $('buyCrypto'); btn.disabled = true; const old = btn.innerHTML; btn.textContent = '...';
+   try {
+     const res = await api('/api/deposit/crypto/invoice', { method: 'POST', body: JSON.stringify({ asset: currentAsset, amount }) });
+     toggleModal('depositModal', false);
+     if (tg?.openTelegramLink) tg.openTelegramLink(res.pay_url); else window.open(res.pay_url, '_blank');
+     showToast('Ожидание оплаты...', 'info'); btn.disabled = false; btn.innerHTML = old;
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); btn.disabled = false; btn.innerHTML = old; }
+ };
+
+ let wdAsset = 'USDT';
+ $('withdrawBtn').onclick = () => { toggleModal('withdrawModal', true); updateWdCredit(); };
+ $('withdrawClose').onclick = () => toggleModal('withdrawModal', false);
+ $('withdrawModal').onclick = (e) => { if (e.target === $('withdrawModal')) toggleModal('withdrawModal', false); };
+
+ document.querySelectorAll('[data-wdasset]').forEach(b => b.onclick = () => {
+   document.querySelectorAll('[data-wdasset]').forEach(x => x.classList.toggle('active', x === b));
+   wdAsset = b.dataset.wdasset; $('wdRateLabel').innerHTML = `1 ${wdAsset} = ${assetRates[wdAsset]} ${LILY}`;
+   $('wdAddress').placeholder = `Вставь адрес ${wdAsset}...`; updateWdCredit();
+ });
+
+ $('wdAmount').oninput = updateWdCredit;
+ function updateWdCredit() { $('wdCredit').textContent = ((Number($('wdAmount').value) || 0) / (assetRates[wdAsset] || 1)).toFixed(6) + ' ' + wdAsset; }
+
+ $('submitWithdraw').onclick = async () => {
+   const amount = Number($('wdAmount').value); const address = $('wdAddress').value.trim(); const btn = $('submitWithdraw');
+   if (amount < 500) { showToast('Минимум 500', 'error'); return; }
+   if (address.length < 10) { showToast('Введи корректный адрес', 'error'); return; }
+   btn.disabled = true; btn.textContent = '...';
+   try {
+     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
+     showToast(`Заявка ${res.ticket_number} создана!`, 'success');
+     toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
+     const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
+ };
+
+ window.openSupport = (wid) => {
+     $('supportWithdrawalId').value = wid;
+     $('supportSub').textContent = 'Заявка: #' + wid;
+     $('supportModal').classList.add('open');
+ };
+ $('supportClose').onclick = () => $('supportModal').classList.remove('open');
+ $('supportSubmit').onclick = async () => {
+     const wid = Number($('supportWithdrawalId').value);
+     const reason = $('supportReason').value;
+     const msg = $('supportMessage').value;
+     const btn = $('supportSubmit');
+     btn.disabled = true; btn.textContent = '...';
+     try {
+         await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wid, reason, message: msg }) });
+         showToast('Обращение создано!', 'success');
+         $('supportModal').classList.remove('open');
+     } catch(e) { showToast(e.message, 'error'); }
+     btn.disabled = false; btn.textContent = 'Отправить';
+ };
+
+ function createRipple(event) {
+     const button = event.currentTarget;
+     if (button.disabled) return;
+     const circle = document.createElement("span"); const diameter = Math.max(button.clientWidth, button.clientHeight); const radius = diameter / 2;
+     circle.style.width = circle.style.height = `${diameter}px`;
+     circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+     circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+     circle.classList.add("ripple"); const ripple = button.querySelector(".ripple"); if (ripple) ripple.remove(); button.appendChild(circle);
+ }
+ document.querySelectorAll('.action, .play, .dep-btn, .step, .game-tab, .box-card, .admin-btn, .support-btn').forEach(btn => { btn.addEventListener('click', createRipple); });
+
+ async function boot(){
+   try {
+     if (tg?.initDataUnsafe?.user) $('avatar').textContent = (tg.initDataUnsafe.user.first_name || 'S').slice(0,1).toUpperCase();
+     renderBoxes();
+     
+     poll(); 
+     fetchLiveFeed(); 
+     setInterval(fetchLiveFeed, 1000); 
+     requestAnimationFrame(animate);
+
+     // Если за 8 секунд последний статус так и не обновился — показываем кнопку перезагрузки
+     setTimeout(() => {
+         if (lastStatus === null) {
+             $('status').textContent = 'НЕТ ОТВЕТА ОТ СЕРВЕРА';
+             $('countdown').innerHTML = '<button class="action" style="margin:0 auto; display:inline-block; width:auto; padding:10px 20px;" onclick="location.reload()">ОБНОВИТЬ</button>';
+         }
+     }, 8000);
+
+     try { await api('/api/admin/withdrawals'); $('nav-admin').style.display = 'block'; } catch(e) {}
+
+     await loadRates();
+     
+     try {
+         const res = await fetch(API_BASE + '/api/boxes/info?t=' + Date.now());
+         const data = await res.json();
+         if (data.boxes && data.boxes.length > 0) { boxesData = data.boxes; renderBoxes(); }
+     } catch(e) { console.error('Boxes info error', e); }
+
+     try { const me = await api('/api/me'); balance = me.balance; renderBalance(); } catch(e){}
+     await loadHistory();
+
+     try {
+         const res = await fetch(API_BASE + '/api/recent-crashes?t=' + Date.now());
+         const data = await res.json();
+         if (data.crashes) { historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' })); updateHistoryStrip(); }
+     } catch(e) {}
+   } catch(err) {
+     console.error("Boot error:", err);
+     document.getElementById('status').textContent = 'ОШИБКА ЗАГРУЗКИ';
+   }
+ }
+ boot();
+})();
+</script>
+</body>
+</html>
