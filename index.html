@@ -58,16 +58,16 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* УНИВЕРСАЛЬНЫЕ КНОПКИ */
-.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card {
+.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn {
     position: relative; overflow: hidden;
     transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, background-color 0.2s, border-color 0.2s;
     -webkit-tap-highlight-color: transparent;
 }
-.action:active, .play:active, .dep-btn:active, .step:active, .tab:active, .game-tab:active, .box-card:active {
+.action:active, .play:active, .dep-btn:active, .step:active, .tab:active, .game-tab:active, .box-card:active, .admin-btn:active {
     transform: scale(0.97) !important;
 }
 @media (hover: hover) {
-    .action:hover, .play:hover, .dep-btn:hover, .step:hover, .game-tab:hover, .box-card:hover {
+    .action:hover, .play:hover, .dep-btn:hover, .step:hover, .game-tab:hover, .box-card:hover, .admin-btn:hover {
         transform: translateY(-1px);
         box-shadow: 0 6px 16px rgba(212,175,55,0.15);
     }
@@ -175,13 +175,22 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .footer{text-align:center;color:var(--muted);font-size:10px;margin-top:20px}
 
 /* АДМИНКА */
-.admin-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.admin-tab { flex: 1; padding: 8px; border-radius: 8px; background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; border: 1px solid transparent; }
+.admin-tab.active { background: rgba(212,175,55,0.1); color: var(--gold); border-color: var(--gold-dark); }
+.admin-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; animation: slideUpFade 0.25s ease-out; }
 .admin-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 .admin-details { font-size: 11px; color: var(--muted); line-height: 1.4; word-break: break-all; }
 .admin-actions { display: flex; gap: 8px; margin-top: 4px; }
 .admin-actions button { flex: 1; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
 .btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
 .btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
+
+.admin-input { width: 100%; padding: 10px; border-radius: 8px; background: #050203; border: 1px solid var(--line); color: var(--text); font-size: 14px; outline: none; margin-bottom: 8px; }
+.admin-btn { width: 100%; padding: 10px; border-radius: 8px; font-weight: 700; margin-bottom: 8px; }
+.admin-btn-green { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
+.admin-btn-gold { background: rgba(212,175,55,0.1); border: 1px solid var(--gold); color: var(--gold); }
+.admin-btn-red { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
 
 .history-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:10px;white-space:nowrap;scrollbar-width:none}
 .history-strip::-webkit-scrollbar{display:none}
@@ -212,6 +221,13 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .modal-close:hover { transform: rotate(90deg); color: var(--text); }
 .modal-content h2{margin:0 0 4px;font-size:19px;color:var(--gold)}
 .modal-sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+
+/* КАСТОМНЫЕ УВЕДОМЛЕНИЯ (ВМЕСТО ALERT) */
+#toastContainer { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: 90%; max-width: 400px; }
+.toast { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 12px 16px; border-radius: 12px; font-size: 13px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: toastIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; pointer-events: auto; font-weight: 600; }
+.toast.error { border-color: var(--red); color: var(--red); }
+.toast.success { border-color: var(--green); color: var(--green); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .dep-tabs{display:flex;gap:8px;margin-bottom:16px}
 .dep-tab{flex:1;padding:11px;border-radius:11px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--muted);border:1px solid transparent; transition: 0.2s;}
@@ -258,6 +274,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 </style>
 </head>
 <body>
+
+<!-- КОНТЕЙНЕР ДЛЯ УВЕДОМЛЕНИЙ -->
+<div id="toastContainer"></div>
 
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -377,6 +396,18 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  <div class="footer">SOLANA ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
 </div>
 
+<!-- КАСТОМНАЯ МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
+<div class="modal" id="customConfirm">
+    <div class="modal-content" style="text-align:center;">
+        <h2 id="confirmTitle" style="margin-bottom:8px;">Подтверждение</h2>
+        <div class="modal-sub" id="confirmMsg" style="font-size:14px; color:var(--text); margin-bottom:20px;">Вы уверены?</div>
+        <div style="display:flex; gap:10px;">
+            <button class="dep-btn" id="confirmOk" style="background:linear-gradient(135deg,#4adf9f,#2fb87a); color:#062b18;">Да</button>
+            <button class="dep-btn" id="confirmCancel" style="background:var(--panel2); color:var(--text); border:1px solid var(--line);">Отмена</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="rouletteModal">
     <div class="modal-content" style="text-align:center; padding-top:30px;">
         <h2 id="rouletteTitle">Открытие бокса</h2>
@@ -465,6 +496,35 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  if (!initData) {
    document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#aaa;font-size:14px">Открой это приложение через Telegram</div>';
    return;
+ }
+
+ // ФУНКЦИИ УВЕДОМЛЕНИЙ И ПОДТВЕРЖДЕНИЯ (ВМЕСТО ALERT / CONFIRM)
+ function showToast(msg, type = 'info') {
+     const container = $('toastContainer');
+     const toast = document.createElement('div');
+     toast.className = `toast ${type}`;
+     toast.textContent = msg;
+     container.appendChild(toast);
+     setTimeout(() => {
+         toast.style.opacity = '0';
+         toast.style.transform = 'translateY(-20px)';
+         setTimeout(() => toast.remove(), 300);
+     }, 3000);
+ }
+
+ function showConfirm(title, msg) {
+     return new Promise((resolve) => {
+         const modal = $('customConfirm');
+         $('confirmTitle').textContent = title;
+         $('confirmMsg').textContent = msg;
+         modal.classList.add('open');
+         document.body.style.overflow = 'hidden';
+
+         const cleanup = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
+
+         $('confirmOk').onclick = () => { cleanup(); resolve(true); };
+         $('confirmCancel').onclick = () => { cleanup(); resolve(false); };
+     });
  }
 
  let currentDisplayBalance = 0;
@@ -905,9 +965,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    const isAuto = $('autoToggle').checked;
    const auto = isAuto ? parseFloat($('autoTarget').value) : null;
    
-   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИНИМУМ 10'; return; }
-   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { $('status').textContent = 'АВТОВЫВОД ≥ 1.01x'; return; }
-   if (bet > balance) { $('status').textContent = 'НЕДОСТАТОЧНО'; return; }
+   if (!Number.isFinite(bet) || bet < 10) { showToast('Минимум 10 ◈', 'error'); return; }
+   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { showToast('Автовывод ≥ 1.01x', 'error'); return; }
+   if (bet > balance) { showToast('Недостаточно средств', 'error'); return; }
    
    try {
      setPlay('...', true, false);
@@ -917,7 +977,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      hasActiveBet = true;
      setPlay('СТАВКА ПРИНЯТА: ' + fmt(bet) + ' ' + LILY, true, false);
    } catch(e) {
-     $('status').textContent = 'ОШИБКА: '+e.message;
+     showToast('Ошибка: '+e.message, 'error');
      poll();
    }
  }
@@ -930,7 +990,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      hasActiveBet = true; 
      setPlay('ВЫ ЗАБРАЛИ: ' + fmt(res.payout) + ' ' + LILY, true, false);
    } catch(e) {
-     $('status').textContent = 'ОШИБКА: '+e.message;
+     showToast('Ошибка: '+e.message, 'error');
      poll();
    }
  }
@@ -988,7 +1048,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 
  window.openRoulette = (boxId, cost) => {
      if (spinning) return;
-     if (balance < cost) { alert('Недостаточно средств!'); return; }
+     if (balance < cost) { showToast('Недостаточно средств!', 'error'); return; }
      clearTimeout(spinTimeout1); clearTimeout(spinTimeout2); spinning = false;
      currentBoxId = boxId; currentBoxCost = cost;
      
@@ -1075,7 +1135,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          }, 100);
          
      } catch(e) {
-         alert('Ошибка: ' + e.message);
+         showToast('Ошибка: ' + e.message, 'error');
          spinning = false; $('spinBtn').style.display = 'none'; $('closeRouletteBtn').style.display = 'flex';
      }
  };
@@ -1186,7 +1246,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          }
      } catch(e) {
          cell.classList.remove('opened'); cell.textContent = '';
-         alert(e.message);
+         showToast(e.message, 'error');
      }
      isMinesRevealing = false;
  }
@@ -1199,9 +1259,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  $('minesStartBtn').onclick = async () => {
      const bet = Math.floor(Number($('minesBet').value));
      const count = Math.floor(Number($('minesCount').value));
-     if (bet < 10) return alert('Минимум 10');
-     if (bet > balance) return alert('Недостаточно средств');
-     if (count < 1 || count > 24) return alert('От 1 до 24 мин');
+     if (bet < 10) return showToast('Минимум 10', 'error');
+     if (bet > balance) return showToast('Недостаточно средств', 'error');
+     if (count < 1 || count > 24) return showToast('От 1 до 24 мин', 'error');
      
      $('minesStartBtn').disabled = true;
      try {
@@ -1209,7 +1269,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          balance = res.balance; renderBalance('lose');
          minesGame = { id: res.game_id, bet, mines_count: count, opened_cells: [], multiplier: 1.00, status: 'active' };
          showMinesActive();
-     } catch(e) { alert(e.message); }
+     } catch(e) { showToast(e.message, 'error'); }
      $('minesStartBtn').disabled = false;
  };
 
@@ -1219,10 +1279,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      try {
          const res = await api('/api/mines/cashout', { method: 'POST' });
          balance = res.balance; renderBalance('win');
-         alert('Вы забрали ' + res.payout + ' ' + LILY);
+         showToast('Вы забрали ' + res.payout + ' ' + LILY, 'success');
          minesGame = null;
          showMinesSetup();
-     } catch(e) { alert(e.message); }
+     } catch(e) { showToast(e.message, 'error'); }
      $('minesCashoutBtn').disabled = false;
  };
 
@@ -1342,19 +1402,23 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  }
 
  window.approveW = async (id) => {
-     if (!confirm('Подтвердить, что вы перевели средства?')) return;
+     const ok = await showConfirm('Подтвердить выплату?', 'Вы уверены, что перевели средства игроку?');
+     if (!ok) return;
      try {
          await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Paid manually via WebApp' }) });
-         document.querySelector('[data-tab="admin"]').click(); // Обновляем панель
-     } catch(e) { alert('Ошибка: ' + e.message); }
+         document.querySelector('[data-tab="admin"]').click(); 
+         showToast('Выплата подтверждена!', 'success');
+     } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
  };
 
  window.rejectW = async (id) => {
-     if (!confirm('Отклонить заявку? Средства вернутся на баланс игроку.')) return;
+     const ok = await showConfirm('Отклонить заявку?', 'Средства вернутся на баланс игроку.');
+     if (!ok) return;
      try {
          await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Rejected via WebApp' }) });
-         document.querySelector('[data-tab="admin"]').click(); // Обновляем панель
-     } catch(e) { alert('Ошибка: ' + e.message); }
+         document.querySelector('[data-tab="admin"]').click(); 
+         showToast('Заявка отклонена, средства возвращены.', 'success');
+     } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
  };
 
  function toggleModal(id, show) {
@@ -1406,7 +1470,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 
  $('buyStars').onclick = async () => {
    const amount = Math.floor(Number($('starsAmount').value)||0);
-   if (amount < 1) { $('status').textContent = 'МИНИМУМ 1 ⭐'; return; }
+   if (amount < 1) { showToast('Минимум 1 ⭐', 'error'); return; }
    const btn = $('buyStars'); btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
    try {
      const res = await api('/api/deposit/stars/invoice', { method: 'POST', body: JSON.stringify({ amount_stars: amount }) });
@@ -1416,20 +1480,20 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          if (status === 'paid') { toggleModal('depositModal', false); setTimeout(async () => { try { const me = await api('/api/me'); balance = me.balance; renderBalance('win'); } catch(e){} }, 1500); }
        });
      } else { window.open(res.invoice_url, '_blank'); btn.disabled = false; btn.textContent = old; }
-   } catch(e) { $('status').textContent = 'ОШИБКА: ' + e.message; btn.disabled = false; btn.textContent = old; }
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); btn.disabled = false; btn.textContent = old; }
  };
 
  $('buyCrypto').onclick = async () => {
    const amount = Number($('cryptoAmount').value)||0;
-   if (amount <= 0) { $('status').textContent = 'ВВЕДИ СУММУ'; return; }
+   if (amount <= 0) { showToast('Введи сумму', 'error'); return; }
    const btn = $('buyCrypto'); btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
    try {
      const res = await api('/api/deposit/crypto/invoice', { method: 'POST', body: JSON.stringify({ asset: currentAsset, amount }) });
      toggleModal('depositModal', false);
      if (tg?.openTelegramLink) tg.openTelegramLink(res.pay_url); else window.open(res.pay_url, '_blank');
-     $('status').textContent = 'ОЖИДАНИЕ ОПЛАТЫ...';
+     showToast('Ожидание оплаты...', 'info');
      btn.disabled = false; btn.textContent = old;
-   } catch(e) { $('status').textContent = 'ОШИБКА: ' + e.message; btn.disabled = false; btn.textContent = old; }
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); btn.disabled = false; btn.textContent = old; }
  };
 
  let wdAsset = 'TON';
@@ -1453,15 +1517,15 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    const amount = Number($('wdAmount').value);
    const address = $('wdAddress').value.trim();
    const btn = $('submitWithdraw');
-   if (amount < 500) { alert('Минимум 500'); return; }
-   if (address.length < 10) { alert('Введи корректный адрес'); return; }
+   if (amount < 500) { showToast('Минимум 500', 'error'); return; }
+   if (address.length < 10) { showToast('Введи корректный адрес', 'error'); return; }
    btn.disabled = true; btn.textContent = '...';
    try {
      await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     alert('Заявка создана! Ожидайте выплату.');
+     showToast('Заявка создана! Ожидайте выплату.', 'success');
      toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
      const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
-   } catch(e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
+   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
  };
 
  function createRipple(event) {
@@ -1478,7 +1542,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      if (ripple) ripple.remove();
      button.appendChild(circle);
  }
- document.querySelectorAll('.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card').forEach(btn => {
+ document.querySelectorAll('.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn').forEach(btn => {
      btn.addEventListener('click', createRipple);
  });
 
@@ -1491,7 +1555,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    setInterval(fetchLiveFeed, 1000); 
    requestAnimationFrame(animate);
 
-   // Проверка на админа
    try {
        await api('/api/admin/withdrawals');
        $('nav-admin').style.display = 'block';
