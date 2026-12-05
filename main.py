@@ -19,7 +19,6 @@ CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
 SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
-# КУРС ЗВЕЗД: 1 звезда = 10 SOLA
 STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "10")) 
 FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
@@ -64,7 +63,19 @@ BOXES_CONFIG = {
 }
 
 app = FastAPI(title="ORBIT API")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+
+# ОГРАНИЧЕНИЕ CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://anonymoususer137137.github.io", # Твой домен если есть
+        "https://web.telegram.org",              # Веб-версия Telegram
+        "https://*.telegram.org"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"]
+)
 
 pool = ConnectionPool(DATABASE_URL, min_size=2, max_size=20, kwargs={"row_factory": dict_row}, open=True, timeout=10)
 def db(): return pool.connection()
@@ -203,7 +214,6 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS box_openings (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), box_type INT NOT NULL, cost BIGINT NOT NULL, reward BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS mines_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, mines_count INT NOT NULL, grid_state JSONB NOT NULL, opened_cells INT[] NOT NULL DEFAULT '{}', status TEXT NOT NULL CHECK (status IN ('active','cashed','lost')), multiplier NUMERIC(10,2) NOT NULL DEFAULT 1.00, payout BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), ended_at TIMESTAMPTZ)")
 
-        # БЕЗОПАСНОЕ ДОБАВЛЕНИЕ КОЛОНОК
         conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS ticket_number TEXT UNIQUE")
         conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()")
         conn.execute("ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS reminded BOOLEAN DEFAULT FALSE")
@@ -221,6 +231,7 @@ async def startup():
     
     asyncio.create_task(game_loop())
     asyncio.create_task(reminder_loop())
+    print("✅ Система запущена и подключена к БД")
 
 @app.on_event("shutdown")
 async def shutdown(): pool.close()
