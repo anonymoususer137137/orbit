@@ -334,7 +334,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
               <div class="controls">
                <div class="countdown" id="countdown"></div>
                <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
-               <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
+               <div class="betrow"><input id="bet" type="number" min="10" step="1" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
                <div class="labelrow" style="margin-top:13px">
                  <span style="display:flex;align-items:center">АВТОВЫВОД
                    <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
@@ -365,7 +365,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
                      <div id="minesSetup">
                          <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
                          <div class="betrow" style="margin-bottom:10px;">
-                             <input id="minesBet" type="number" min="10" step="10" value="50" inputmode="numeric">
+                             <input id="minesBet" type="number" min="10" step="1" value="50" inputmode="numeric">
                              <button class="step" id="minesMinus">−</button>
                              <button class="step" id="minesPlus">+</button>
                          </div>
@@ -784,11 +784,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    setPlay('ОЖИДАНИЕ', true, false);
  }
 
- // ЛОГИКА ЦВЕТОВ ИСТОРИИ (Зеленый от 10х, Золотой от 2х, Красный ниже)
  function updateHistoryStrip() {
    if (!historyData.length) return;
    $('historyStrip').innerHTML = historyData.slice(0, 10).map(h => {
-     let cls = 'crashed'; // По умолчанию красный
+     let cls = 'crashed'; 
      const val = isNaN(h.mult) ? 1.00 : Number(h.mult);
      
      if (h.status === 'win' || val >= 10) cls = 'win';
@@ -1009,8 +1008,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    else if (btnText.includes('ЗАБРАТЬ')) doCashout();
  });
 
- $('plus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)+10); };
- $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)-10); };
+ // Кнопки + и - для ракетки
+ $('plus').onclick = () => { 
+     const inc = Math.floor(Math.random() * 3) + 5; // 5, 6 или 7
+     $('bet').value = Math.max(10, Number($('bet').value||0) + inc); 
+ };
+ $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0) - 5); };
 
  // ============ БОКСЫ ============
  const getBoxSVG = (type) => {
@@ -1259,8 +1262,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      isMinesRevealing = false;
  }
 
- $('minesPlus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)+10); };
- $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)-10); };
+ // Кнопки + и - для мин
+ $('minesPlus').onclick = () => { 
+     const inc = Math.floor(Math.random() * 3) + 5; // 5, 6 или 7
+     $('minesBet').value = Math.max(10, Number($('minesBet').value||0) + inc); 
+ };
+ $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0) - 5); };
  $('minesCountPlus').onclick = () => { $('minesCount').value = Math.min(24, Number($('minesCount').value||0)+1); };
  $('minesCountMinus').onclick = () => { $('minesCount').value = Math.max(1, Number($('minesCount').value||0)-1); };
 
