@@ -249,6 +249,14 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
 input:checked+.slider:before{transform:translateX(16px);background-color:var(--gold-light)}
 
+/* ИСТОРИЯ КРАШЕЙ (ЦВЕТА) */
+.history-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:10px;white-space:nowrap;scrollbar-width:none}
+.history-strip::-webkit-scrollbar{display:none}
+.history-badge{padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.history-badge.high{background:rgba(212,175,55,0.15);color:var(--gold-light);border-color:var(--gold-dark)}
+.history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3)}
+.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
+
 /* АНИМАЦИИ */
 @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(104,224,173,0.4); border-color: var(--green); } 70% { box-shadow: 0 0 0 10px rgba(104,224,173,0); } 100% { box-shadow: 0 0 0 0 rgba(104,224,173,0); border-color: var(--line); } }
 @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(255,113,133,0.4); border-color: var(--red); } 70% { box-shadow: 0 0 0 10px rgba(255,113,133,0); } 100% { box-shadow: 0 0 0 0 rgba(255,113,133,0); border-color: var(--line); } }
@@ -774,13 +782,18 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    setPlay('ОЖИДАНИЕ', true, false);
  }
 
+ // ОБНОВЛЕННАЯ ЛОГИКА ЦВЕТОВ ИСТОРИИ
  function updateHistoryStrip() {
    if (!historyData.length) return;
    $('historyStrip').innerHTML = historyData.slice(0, 10).map(h => {
-     let cls = '';
-     if (h.status === 'crashed' || h.status === 'lost') cls = h.mult >= 10 ? 'high' : 'crashed';
-     else cls = 'win'; 
+     let cls = 'crashed'; // По умолчанию красный
      const val = isNaN(h.mult) ? 1.00 : Number(h.mult);
+     
+     // Если это выигрыш (win) или краш > 10x, то зеленый
+     if (h.status === 'win' || val >= 10) cls = 'win';
+     // Если краш от 2x до 10x, то золотой
+     else if (val >= 2) cls = 'high';
+     
      return `<div class="history-badge ${cls}">${val.toFixed(2)}x</div>`;
    }).join('');
  }
@@ -1347,20 +1360,24 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          const html = await loadAdminPanel();
          panel.innerHTML = '<h3>Админ-панель</h3>' + html;
          
-         // Обработчики аккордеонов
          panel.querySelectorAll('.admin-section-header').forEach(header => {
              header.onclick = () => header.parentElement.classList.toggle('collapsed');
          });
 
-         // Обработчик кнопки теста
          const testBtn = panel.querySelector('#testNotifyBtn');
          if(testBtn) testBtn.onclick = async () => {
              testBtn.disabled = true;
-             try { await api('/api/admin/test_notify', { method: 'POST' }); showToast('Уведомление отправлено!', 'success'); } catch(e) { showToast(e.message, 'error'); }
+             try { 
+                 const res = await api('/api/admin/test_notify', { method: 'POST' }); 
+                 if(res.ok && res.tg && res.tg.ok) {
+                     showToast('Уведомление отправлено!', 'success');
+                 } else {
+                     showToast('Ошибка TG: ' + JSON.stringify(res.tg || res.error), 'error');
+                 }
+             } catch(e) { showToast(e.message, 'error'); }
              testBtn.disabled = false;
          };
 
-         // Обработчик управления игроком
          const userActionBtn = panel.querySelector('#userActionBtn');
          if(userActionBtn) {
              userActionBtn.onclick = async () => {
@@ -1397,7 +1414,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  async function loadAdminPanel() {
      let html = '';
      
-     // 1. Диагностика
      try {
          const diag = await api('/api/admin/diagnostics');
          html += `
@@ -1415,10 +1431,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
              </div>
          </div>`;
      } catch(e) {
-         html += `<div class="admin-section"><div class="admin-section-header">⚙️ ДИАГНОСТИКА (Ошибка)</div></div>`;
+         html += `<div class="admin-section"><div class="admin-section-header">⚙️ ДИАГНОСТИКА (Ошибка: ${e.message})</div></div>`;
      }
 
-     // 2. Управление игроком
      html += `
      <div class="admin-section">
          <div class="admin-section-header">👤 УПРАВЛЕНИЕ ИГРОКОМ <span class="arrow">▼</span></div>
@@ -1435,7 +1450,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
          </div>
      </div>`;
 
-     // 3. Заявки на вывод
      let wdHtml = '<div class="muted">Нет заявок.</div>';
      try {
          const res = await api('/api/admin/withdrawals');
