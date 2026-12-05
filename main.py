@@ -18,24 +18,15 @@ TG_WEBHOOK_SECRET = os.environ.get("TG_WEBHOOK_SECRET", "")
 CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
-# ЭКОНОМИКА: Сколько SOLA даем за 1 USDT (привязка к доллару)
+# ЭКОНОМИКА
 SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
 STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "6"))
-
-# Резервные курсы, если API CryptoBot временно недоступен
 FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 
-# Кэш курсов (чтобы не спамить API)
-RATES_CACHE = {
-    "data": FALLBACK_RATES,
-    "last_updated": 0
-}
+RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
 
 def get_dynamic_rates():
-    """Запрашивает реальный курс у CryptoBot и переводит в SOLA"""
     now_ts = time.time()
-    
-    # Обновляем курс раз в 5 минут (300 секунд)
     if now_ts - RATES_CACHE["last_updated"] < 300:
         return RATES_CACHE["data"]
         
@@ -43,33 +34,18 @@ def get_dynamic_rates():
         return FALLBACK_RATES
 
     try:
-        res = requests.get(
-            f"{CRYPTOPAY_API}/getExchangeRates", 
-            headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, 
-            timeout=5
-        ).json()
-        
-        if not res.get("ok"):
-            return RATES_CACHE["data"]
+        res = requests.get(f"{CRYPTOPAY_API}/getExchangeRates", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, timeout=5).json()
+        if not res.get("ok"): return RATES_CACHE["data"]
 
         rates = res.get("result", [])
-        
-        # Ищем, сколько USDT стоит 1 TRX
         trx_usdt = next((float(x["rate"]) for x in rates if x["source"] == "TRX" and x["target"] == "USDT"), None)
 
-        new_rates = {"USDT": SOLA_PER_USDT} # 1 USDT = 400 SOLA (фикс)
-        
-        # Пересчитываем TRX в SOLA
-        if trx_usdt:
-            new_rates["TRX"] = max(1, int(trx_usdt * SOLA_PER_USDT))
-        else:
-            new_rates["TRX"] = FALLBACK_RATES["TRX"]
+        new_rates = {"USDT": SOLA_PER_USDT}
+        new_rates["TRX"] = max(1, int(trx_usdt * SOLA_PER_USDT)) if trx_usdt else FALLBACK_RATES["TRX"]
 
-        # Обновляем кэш
         RATES_CACHE["data"] = new_rates
         RATES_CACHE["last_updated"] = now_ts
         return new_rates
-
     except Exception as e:
         print(f"❌ Ошибка получения курсов: {e}")
         return RATES_CACHE["data"]
@@ -101,14 +77,7 @@ BOXES_CONFIG = {1: {"cost": 100, "chances": BOX_1_CHANCES}, 2: {"cost": 500, "ch
 app = FastAPI(title="ORBIT API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
-pool = ConnectionPool(
-    DATABASE_URL,
-    min_size=1,
-    max_size=10,
-    kwargs={"row_factory": dict_row},
-    open=True,
-    timeout=5,
-)
+pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=10, kwargs={"row_factory": dict_row}, open=True, timeout=5)
 
 def db():
     return pool.connection()
@@ -244,12 +213,7 @@ def health(): return {"ok": True}
 
 @app.get("/api/rates")
 def rates(): 
-    return {
-        "stars_to_orbit": STARS_TO_ORBIT, 
-        "asset_rates": get_dynamic_rates(),
-        "min_crypto_orbit": MIN_CRYPTO_ORBIT, 
-        "min_withdraw_orbit": MIN_WITHDRAW_ORBIT
-    }
+    return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": get_dynamic_rates(), "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT}
 
 @app.get("/api/feed")
 def feed():
@@ -478,20 +442,32 @@ class WithdrawIn(BaseModel):
 @app.post("/api/withdraw/request")
 def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
+    is_admin = user["id"] == ADMIN_ID or user["id"] in ADMIN_IDS
     
     current_rates = get_dynamic_rates()
     if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
     rate = current_rates[data.asset]
+    
     with db() as conn:
         ensure_user(conn, user)
+        
+        # Проверка на минимальный депозит ($5) для обычных игроков
+        if not is_admin:
+            total_deposited = conn.execute("SELECT COALESCE(SUM(amount_credit), 0) as total FROM deposits WHERE telegram_id=%s AND status='paid'", (user["id"],)).fetchone()["total"]
+            min_deposit_sola = 5 * SOLA_PER_USDT
+            if total_deposited < min_deposit_sola:
+                raise HTTPException(400, f"Вывод доступен только после пополнения на сумму от $5 (эквивалент {min_deposit_sola} ◈).")
+
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         pending_total = conn.execute("SELECT COALESCE(SUM(amount_debit), 0) as total FROM withdrawals WHERE telegram_id=%s AND status='pending'", (user["id"],)).fetchone()["total"]
         if pending_total + data.amount_orbit > p["balance"]:
             raise HTTPException(400, "Сумма всех активных заявок превышает ваш баланс")
         upd = conn.execute("UPDATE players SET balance=balance-%s WHERE telegram_id=%s AND balance>=%s RETURNING balance", (data.amount_orbit, user["id"], data.amount_orbit)).fetchone()
         if not upd: raise HTTPException(400, "Insufficient balance")
+        
         amount_out = data.amount_orbit / rate
         wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status) VALUES (%s,%s,%s,%s,%s,'pending') RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address)).fetchone()["id"]
+        
     send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
     return {"withdrawal_id": wid, "status": "pending"}
 
