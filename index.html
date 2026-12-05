@@ -30,9 +30,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .balance.win-pulse .coin { transform: scale(1.15); }
 .balance.lose-pulse .coin { transform: scale(0.9); }
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn { position: relative; overflow: hidden; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, background-color 0.2s, border-color 0.2s; -webkit-tap-highlight-color: transparent;}
-.action:active, .play:active, .dep-btn:active, .step:active, .tab:active, .game-tab:active, .box-card:active, .admin-btn:active { transform: scale(0.97) !important; }
-@media (hover: hover) { .action:hover, .play:hover, .dep-btn:hover, .step:hover, .game-tab:hover, .box-card:hover, .admin-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(212,175,55,0.15); } .action.secondary:hover, .tab:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.4); } }
+.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn, .support-btn { position: relative; overflow: hidden; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, background-color 0.2s, border-color 0.2s; -webkit-tap-highlight-color: transparent;}
+.action:active, .play:active, .dep-btn:active, .step:active, .tab:active, .game-tab:active, .box-card:active, .admin-btn:active, .support-btn:active { transform: scale(0.97) !important; }
+@media (hover: hover) { .action:hover, .play:hover, .dep-btn:hover, .step:hover, .game-tab:hover, .box-card:hover, .admin-btn:hover, .support-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(212,175,55,0.15); } .action.secondary:hover, .tab:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.4); } }
 button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 .ripple { position: absolute; border-radius: 50%; background-color: rgba(255,255,255,0.25); transform: scale(0); animation: rippleAnim 0.4s linear; pointer-events: none; }
 .action{padding:12px;border-radius:12px;background:var(--panel2);color:var(--gold);font-weight:650;border:1px solid var(--gold-dark);}
@@ -132,6 +132,15 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 .admin-actions button { flex: 1; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
 .btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
 .btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
+
+/* Стили поддержки */
+.support-btn { background: rgba(212,175,55,0.1); border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; padding: 8px 12px; font-size: 11px; font-weight: 700; margin-top: 8px; width: 100%; }
+.ticket-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.ticket-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; margin-bottom: 8px; color: var(--gold); }
+.ticket-msg { font-size: 11px; margin-bottom: 8px; padding: 8px; border-radius: 6px; }
+.ticket-msg.user { background: #050203; border-left: 2px solid var(--muted); }
+.ticket-msg.admin { background: rgba(212,175,55,0.05); border-left: 2px solid var(--gold); }
+.ticket-msg-time { font-size: 9px; color: var(--muted); margin-top: 4px; display: block; }
 
 .live-feed{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;max-height:180px;overflow-y:auto;padding-right:4px; scroll-behavior: smooth;}
 .live-feed::-webkit-scrollbar{width:4px}
@@ -263,7 +272,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
               <div class="controls">
                <div class="countdown" id="countdown"></div>
                <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
-               <!-- Увеличено до 100000 -->
                <div class="betrow"><input id="bet" type="number" min="10" max="100000" step="1" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
                <div class="labelrow" style="margin-top:13px">
                  <span style="display:flex;align-items:center">АВТОВЫВОД
@@ -294,7 +302,6 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
                  <div class="controls" style="padding-top:0;">
                      <div id="minesSetup">
                          <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
-                         <!-- Увеличено до 100000 -->
                          <div class="betrow" style="margin-bottom:10px;">
                              <input id="minesBet" type="number" min="10" max="100000" step="1" value="50" inputmode="numeric">
                              <button class="step" id="minesMinus">−</button>
@@ -340,6 +347,30 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
             <button class="dep-btn" id="confirmOk" style="background:linear-gradient(135deg,#4adf9f,#2fb87a); color:#062b18;">Да</button>
             <button class="dep-btn" id="confirmCancel" style="background:var(--panel2); color:var(--text); border:1px solid var(--line);">Отмена</button>
         </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА ОБРАЩЕНИЯ В ПОДДЕРЖКУ -->
+<div class="modal" id="supportModal">
+    <div class="modal-content">
+        <button class="modal-close" id="supportClose">×</button>
+        <h2>Обращение в поддержку</h2>
+        <div class="modal-sub" id="supportSub">Заявка: -</div>
+        <input type="hidden" id="supportWithdrawalId">
+        
+        <div class="labelrow"><span>Причина</span></div>
+        <select class="dep-input" id="supportReason">
+            <option value="Задерживается выплата">Задерживается выплата</option>
+            <option value="Выплата не поступила">Выплата не поступила</option>
+            <option value="Неверная сумма">Неверная сумма</option>
+            <option value="Ошибка в реквизитах">Ошибка в реквизитах</option>
+            <option value="Другая проблема">Другая проблема</option>
+        </select>
+        
+        <div class="labelrow"><span>Сообщение</span></div>
+        <textarea class="dep-input" id="supportMessage" rows="3" placeholder="Опишите проблему..."></textarea>
+        
+        <button class="dep-btn" id="supportSubmit">Отправить</button>
     </div>
 </div>
 
@@ -464,14 +495,10 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
 
  const P0 = { x: 30, y: 180 }; const P1 = { x: 100, y: 180 }; const P2 = { x: 250, y: 50 }; const P3 = { x: 370, y: 30 };
 
- // ДЕФОЛТНЫЕ ДАННЫЕ ДЛЯ 6 БОКСОВ (с новыми ценами)
  let boxesData = [
-     { id: 1, cost: 50, max_reward: 500 },
-     { id: 2, cost: 200, max_reward: 3000 },
-     { id: 3, cost: 500, max_reward: 10000 },
-     { id: 4, cost: 1500, max_reward: 50000 },
-     { id: 5, cost: 3000, max_reward: 150000 },
-     { id: 6, cost: 10000, max_reward: 1000000 }
+     { id: 1, cost: 50, max_reward: 500 }, { id: 2, cost: 200, max_reward: 3000 },
+     { id: 3, cost: 500, max_reward: 10000 }, { id: 4, cost: 1500, max_reward: 50000 },
+     { id: 5, cost: 3000, max_reward: 150000 }, { id: 6, cost: 10000, max_reward: 1000000 }
  ];
 
  const starsBg = $('starsBg');
@@ -720,13 +747,12 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  // ============ БОКСЫ ============
  const getBoxSVG = (type) => {
      const isEpic = type === 3 || type === 6; const isRare = type === 2 || type === 5;
-     // Цвета для каждого бокса
      let bgColor = '#14090b'; let goldColor = '#8a5a19';
      if (type === 2) { bgColor = '#2b0d12'; goldColor = '#D4AF37'; }
      if (type === 3) { bgColor = '#3a0a10'; goldColor = '#F5D77B'; }
-     if (type === 4) { bgColor = '#1a0b2e'; goldColor = '#b266ff'; } // Фиолетовый
-     if (type === 5) { bgColor = '#0b1e2e'; goldColor = '#66b2ff'; } // Синий
-     if (type === 6) { bgColor = '#0d2e15'; goldColor = '#66ff99'; } // Зеленый
+     if (type === 4) { bgColor = '#1a0b2e'; goldColor = '#b266ff'; }
+     if (type === 5) { bgColor = '#0b1e2e'; goldColor = '#66b2ff'; }
+     if (type === 6) { bgColor = '#0d2e15'; goldColor = '#66ff99'; }
      
      return `
      <svg class="box-svg" viewBox="0 0 100 100">
@@ -759,12 +785,9 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  let spinning = false; let currentBoxId = 1; let currentBoxCost = 100; let spinTimeout1 = null; let spinTimeout2 = null;
 
  const BOX_POOLS = {
-     1: [0, 20, 50, 100, 250, 500],
-     2: [0, 100, 200, 500, 1000, 3000],
-     3: [0, 200, 500, 1500, 5000, 10000],
-     4: [0, 500, 1500, 5000, 20000, 50000],
-     5: [0, 1000, 3000, 10000, 50000, 150000],
-     6: [0, 3000, 10000, 30000, 150000, 1000000]
+     1: [0, 20, 50, 100, 250, 500], 2: [0, 100, 200, 500, 1000, 3000],
+     3: [0, 200, 500, 1500, 5000, 10000], 4: [0, 500, 1500, 5000, 20000, 50000],
+     5: [0, 1000, 3000, 10000, 50000, 150000], 6: [0, 3000, 10000, 30000, 150000, 1000000]
  };
 
  window.openRoulette = (boxId, cost) => {
@@ -1069,6 +1092,65 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      return html;
  }
 
+ // ПОДДЕРЖКА В АДМИНКЕ
+ async function loadAdminSupport() {
+     let html = '<h3 style="font-size:14px;margin-bottom:12px;color:var(--gold)">Обращения в поддержку</h3>';
+     try {
+         const res = await api('/api/admin/support');
+         if (res.tickets && res.tickets.length > 0) {
+             html += res.tickets.map(t => {
+                 const w = t;
+                 const messagesHtml = t.messages.map(m => `
+                     <div class="ticket-msg ${m.is_admin ? 'admin' : 'user'}">
+                         <b>${m.is_admin ? 'Админ' : 'Игрок'}:</b> ${esc(m.message)}
+                         <span class="ticket-msg-time">${new Date(m.created_at).toLocaleString('ru-RU')}</span>
+                     </div>
+                 `).join('');
+                 
+                 return `
+                 <div class="ticket-card">
+                     <div class="ticket-header">
+                         <span>${t.ticket_number} / ${t.w_number}</span>
+                         <span style="color:${t.status === 'new' ? 'var(--red)' : 'var(--gold)'}">${t.status.toUpperCase()}</span>
+                     </div>
+                     <div class="muted" style="font-size:11px; margin-bottom:8px;">
+                         Юзер: @${t.username} | Сумма: ${t.amount_debit} ◈
+                     </div>
+                     ${messagesHtml}
+                     <div style="display:flex; gap:8px; margin-top:8px;">
+                         <input class="admin-input" id="reply_${t.id}" placeholder="Ответ..." style="margin-bottom:0;">
+                         <button class="admin-btn admin-btn-green" style="width:auto; margin:0; padding:0 12px;" onclick="replyTicket(${t.id})">➤</button>
+                     </div>
+                 </div>`;
+             }).join('');
+         } else {
+             html += '<div class="muted">Нет обращений</div>';
+         }
+     } catch(e) { html += '<div class="muted" style="color:var(--red)">Ошибка: '+e.message+'</div>'; }
+     return html;
+ }
+
+ // Функция создания обращения
+ $('supportBtn').onclick = () => {
+     const wid = $('supportWithdrawalId').value;
+     $('supportWithdrawalId').value = wid;
+     $('supportModal').classList.add('open');
+ };
+ $('supportClose').onclick = () => $('supportModal').classList.remove('open');
+ $('supportSubmit').onclick = async () => {
+     const wid = Number($('supportWithdrawalId').value);
+     const reason = $('supportReason').value;
+     const msg = $('supportMessage').value;
+     const btn = $('supportSubmit');
+     btn.disabled = true; btn.textContent = '...';
+     try {
+         await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wid, reason, message: msg }) });
+         showToast('Обращение создано!', 'success');
+         $('supportModal').classList.remove('open');
+     } catch(e) { showToast(e.message, 'error'); }
+     btn.disabled = false; btn.textContent = 'Отправить';
+ };
+
  window.approveW = async (id) => {
      const ok = await showConfirm('Подтвердить выплату?', 'Вы уверены, что перевели средства игроку?'); if (!ok) return;
      try { await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Paid manually via WebApp' }) }); document.querySelector('[data-tab="admin"]').click(); showToast('Выплата подтверждена!', 'success'); } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
@@ -1077,6 +1159,18 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
  window.rejectW = async (id) => {
      const ok = await showConfirm('Отклонить заявку?', 'Средства вернутся на баланс игроку.'); if (!ok) return;
      try { await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Rejected via WebApp' }) }); document.querySelector('[data-tab="admin"]').click(); showToast('Заявка отклонена, средства возвращены.', 'success'); } catch(e) { showToast('Ошибка: ' + e.message, 'error'); }
+ };
+
+ window.replyTicket = async (id) => {
+     const input = $('reply_' + id);
+     const msg = input.value.trim();
+     if (!msg) return;
+     input.disabled = true;
+     try {
+         const res = await api('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ ticket_id: id, message: msg }) });
+         if (res.delivered) { showToast('Ответ отправлен!', 'success'); input.value = ''; } else { showToast('Ошибка доставки в TG', 'error'); }
+     } catch(e) { showToast(e.message, 'error'); }
+     input.disabled = false;
  };
 
  function toggleModal(id, show) {
@@ -1162,8 +1256,8 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
    if (address.length < 10) { showToast('Введи корректный адрес', 'error'); return; }
    btn.disabled = true; btn.textContent = '...';
    try {
-     await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     showToast('Заявка создана! Ожидайте выплату.', 'success');
+     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
+     showToast(`Заявка ${res.ticket_number} создана!`, 'success');
      toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
      const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
    } catch(e) { showToast('Ошибка: ' + e.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
@@ -1178,7 +1272,7 @@ input:checked+.slider:before{transform:translateX(16px);background-color:var(--g
      circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
      circle.classList.add("ripple"); const ripple = button.querySelector(".ripple"); if (ripple) ripple.remove(); button.appendChild(circle);
  }
- document.querySelectorAll('.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn').forEach(btn => { btn.addEventListener('click', createRipple); });
+ document.querySelectorAll('.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card, .admin-btn, .support-btn').forEach(btn => { btn.addEventListener('click', createRipple); });
 
  async function boot(){
    if (tg?.initDataUnsafe?.user) $('avatar').textContent = (tg.initDataUnsafe.user.first_name || 'S').slice(0,1).toUpperCase();
