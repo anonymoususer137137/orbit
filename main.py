@@ -17,8 +17,61 @@ ADMIN_IDS = [int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.str
 TG_WEBHOOK_SECRET = os.environ.get("TG_WEBHOOK_SECRET", "")
 CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
+
+# Базовый курс: сколько SOLA даем за 1 USDT
+SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400")) 
+# Резервные курсы, если API CryptoBot недоступен
+FALLBACK_ASSET_RATES = json.loads(os.environ.get("ASSET_RATES", '{"TON":2200,"USDT":400,"TRX":60}'))
 STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "6"))
-ASSET_RATES = json.loads(os.environ.get("ASSET_RATES", '{"TON":2200,"USDT":400,"TRX":60}'))
+
+# Кэш для курсов, чтобы не спамить API
+RATES_CACHE = {
+    "data": FALLBACK_ASSET_RATES,
+    "last_updated": 0
+}
+
+def fetch_dynamic_rates():
+    """Получает актуальные курсы из CryptoBot и пересчитывает их в SOLA"""
+    now_ts = time.time()
+    
+    # Если кэш свежий (менее 10 минут), отдаем его
+    if now_ts - RATES_CACHE["last_updated"] < 600:
+        return RATES_CACHE["data"]
+        
+    if not CRYPTOPAY_TOKEN:
+        return FALLBACK_ASSET_RATES
+
+    try:
+        res = requests.get(f"{CRYPTOPAY_API}/getExchangeRates", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, timeout=5).json()
+        if not res.get("ok"):
+            return RATES_CACHE["data"]
+
+        rates = res.get("result", [])
+        
+        # CryptoBot отдает пары. Нам нужно узнать, сколько USDT стоит 1 TON и 1 TRX
+        ton_usdt = next((float(x["rate"]) for x in rates if x["source"] == "TON" and x["target"] == "USDT"), None)
+        trx_usdt = next((float(x["rate"]) for x in rates if x["source"] == "TRX" and x["target"] == "USDT"), None)
+
+        new_rates = {"USDT": SOLA_PER_USDT}
+        
+        if ton_usdt:
+            new_rates["TON"] = int(ton_usdt * SOLA_PER_USDT)
+        else:
+            new_rates["TON"] = FALLBACK_ASSET_RATES.get("TON", 2200)
+
+        if trx_usdt:
+            new_rates["TRX"] = max(1, int(trx_usdt * SOLA_PER_USDT)) # Защита от 0
+        else:
+            new_rates["TRX"] = FALLBACK_ASSET_RATES.get("TRX", 60)
+
+        # Обновляем кэш
+        RATES_CACHE["data"] = new_rates
+        RATES_CACHE["last_updated"] = now_ts
+        return new_rates
+
+    except Exception as e:
+        print(f"❌ Ошибка получения курсов: {e}")
+        return RATES_CACHE["data"] # Возвращаем старые, если упало
 
 START_BALANCE = 1000
 MIN_BET = 10
@@ -216,7 +269,14 @@ async def shutdown():
 def health(): return {"ok": True}
 
 @app.get("/api/rates")
-def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": ASSET_RATES, "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT}
+def rates(): 
+    # Теперь курсы отдаются динамически!
+    return {
+        "stars_to_orbit": STARS_TO_ORBIT, 
+        "asset_rates": fetch_dynamic_rates(), 
+        "min_crypto_orbit": MIN_CRYPTO_ORBIT, 
+        "min_withdraw_orbit": MIN_WITHDRAW_ORBIT
+    }
 
 @app.get("/api/feed")
 def feed():
@@ -459,9 +519,14 @@ def stars_invoice(data: StarsIn, authorization: str | None = Header(default=None
 def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=None)):
     require_cryptopay()
     user = current_user(authorization)
-    if data.asset not in ASSET_RATES: raise HTTPException(400, "Unsupported asset")
-    rate = ASSET_RATES[data.asset]
+    
+    # Используем ДИНАМИЧЕСКИЕ курсы
+    current_rates = fetch_dynamic_rates()
+    
+    if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
+    rate = current_rates[data.asset]
     credit = int(data.amount * rate)
+    
     if credit < MIN_CRYPTO_ORBIT or credit > MAX_CRYPTO_ORBIT: raise HTTPException(400, "Amount out of limits")
     ext_id = f"cp:{user['id']}:{secrets.token_hex(8)}"
     with db() as conn:
@@ -479,8 +544,12 @@ class WithdrawIn(BaseModel):
 @app.post("/api/withdraw/request")
 def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
-    if data.asset not in ASSET_RATES: raise HTTPException(400, "Unsupported asset")
-    rate = ASSET_RATES[data.asset]
+    
+    # Используем ДИНАМИЧЕСКИЕ курсы
+    current_rates = fetch_dynamic_rates()
+    
+    if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
+    rate = current_rates[data.asset]
     with db() as conn:
         ensure_user(conn, user)
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
@@ -552,7 +621,6 @@ def admin_reject(data: ApproveIn, authorization: str | None = Header(default=Non
 
     return {"ok": True}
 
-# ---------- ADMIN WEB APP API ----------
 class AdminUserAction(BaseModel):
     target_id: int
     amount: int = 0
@@ -564,7 +632,6 @@ def admin_user_action(data: AdminUserAction, authorization: str | None = Header(
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     
     with db() as conn:
-        # Создаем игрока, если его еще нет в базе
         conn.execute("""
             INSERT INTO players (telegram_id, username, first_name, balance)
             VALUES (%s, NULL, 'Player', 0)
@@ -619,14 +686,12 @@ def admin_test_notify(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     
-    # Возвращаем ответ от Telegram
     try:
         res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!", "parse_mode": "HTML"}, timeout=5)
         return {"ok": True, "tg": res.json()}
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
-# ---------- WEBHOOKS ----------
 @app.post("/api/telegram/webhook")
 async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = Header(default="")):
     if not TG_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TG_WEBHOOK_SECRET): raise HTTPException(403)
