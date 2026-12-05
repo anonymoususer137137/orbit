@@ -166,7 +166,6 @@ button {
     font-weight: 600;
 }
 
-/* ФИКС: Уменьшаем шрифт для больших чисел и разрешаем перенос */
 .amount {
     font-size: clamp(24px, 8vw, 38px);
     font-weight: 900;
@@ -234,7 +233,6 @@ button {
 
 button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-/* Эффект нажатия (Ripple) */
 .ripple {
     position: absolute;
     border-radius: 50%;
@@ -312,7 +310,6 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
     box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
 }
 
-/* ================= HISTORY STRIP (ФИКС) ================= */
 .history-strip {
     display: flex;
     gap: 6px;
@@ -417,10 +414,10 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
     border: 1px solid rgba(255,255,255,0.05);
 }
 
-/* ================= MINES (ФИКС СЕТКИ) ================= */
+/* ================= MINES ================= */
 .mines-grid {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;
-    min-height: 240px; /* Не дает сетке схлопнуться, если игра не начата */
+    min-height: 240px; 
     transition: opacity 0.3s;
 }
 .mines-grid.grid-lost .mine-cell:not(.mine-explode) { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
@@ -474,7 +471,6 @@ button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; trans
 }
 .countdown { font-size: 13px; font-weight: 600; color: var(--gold-light); text-align: center; margin: 0 0 12px; letter-spacing: 0.5px; min-height: 18px; text-shadow: 0 0 10px rgba(212,175,55,0.3); }
 
-/* Переключатель автовывода */
 .switch { position: relative; display: inline-block; width: 40px; height: 22px; margin-left: 8px; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(0,0,0,0.6); transition: .3s; border-radius: 20px; border: 1px solid var(--line); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
@@ -540,7 +536,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 .btn-approve { background: rgba(104, 224, 173, 0.15); border: 1px solid var(--green); color: var(--green); }
 .btn-reject { background: rgba(255, 113, 133, 0.15); border: 1px solid var(--red); color: var(--red); }
 
-/* Поддержка */
 .ticket-card { background: rgba(0,0,0,0.4); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 .ticket-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; margin-bottom: 10px; color: var(--gold); }
 .ticket-msg { font-size: 12px; margin-bottom: 8px; padding: 10px; border-radius: 8px; line-height: 1.4; }
@@ -587,7 +582,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 .modal-content h2 { margin: 0 0 6px; font-size: 22px; color: var(--gold-light); font-weight: 800; }
 .modal-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; font-weight: 500; }
 
-/* Депозиты и выводы */
 .dep-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
 .dep-tab { flex: 1; min-width: 80px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.4); font-size: 13px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); transition: 0.2s; }
 .dep-tab.active { background: rgba(212, 175, 55, 0.1); color: var(--gold); border-color: var(--gold); box-shadow: 0 0 15px rgba(212,175,55,0.1); }
@@ -601,7 +595,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 .dep-rate b { color: var(--gold-light); display: flex; align-items: center; gap: 6px; font-weight: 800; }
 .dep-hint { font-size: 11px; color: var(--muted); margin-top: 16px; text-align: center; line-height: 1.5; }
 
-/* Рулетка */
 .roulette-container { width: 100%; height: 110px; background: #030101; border-radius: 16px; border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); }
 .roulette-track { display: flex; position: absolute; left: 0; top: 0; height: 100%; align-items: center; will-change: transform; }
 .roulette-item { width: 90px; height: 90px; flex: 0 0 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid rgba(255,255,255,0.05); font-weight: 900; font-size: 15px; color: var(--text); overflow: hidden; white-space: nowrap; }
@@ -611,7 +604,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 .roulette-pointer::before { top: -2px; border-top: 10px solid var(--gold-light); }
 .roulette-pointer::after { bottom: -2px; border-bottom: 10px solid var(--gold-light); }
 
-/* Уведомления */
 #toastContainer { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: 90%; max-width: 400px; }
 .toast { background: rgba(31, 13, 18, 0.95); border: 1px solid var(--line); color: var(--text); padding: 14px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1); backdrop-filter: blur(10px); animation: toastIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; pointer-events: auto; }
 .toast.error { border-color: var(--red); color: var(--red); }
@@ -620,7 +612,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 .result-pop { animation: resultPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
 .result-shake { animation: shakeRed 0.5s ease-out both; }
 
-/* ================= ANIMATIONS ================= */
 @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(104,224,173,0.4); border-color: var(--green); } 70% { box-shadow: 0 0 0 15px rgba(104,224,173,0); } 100% { box-shadow: 0 0 0 0 rgba(104,224,173,0); border-color: var(--line); } }
 @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(255,113,133,0.4); border-color: var(--red); } 70% { box-shadow: 0 0 0 15px rgba(255,113,133,0); } 100% { box-shadow: 0 0 0 0 rgba(255,113,133,0); border-color: var(--line); } }
 @keyframes pulseGold { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0.5); } 50% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(212,175,55,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0); } }
@@ -641,7 +632,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
 </head>
 <body>
 
-<!-- БИБЛИОТЕКА SVG ИКОНОК -->
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -870,12 +860,12 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
       <button class="dep-tab" data-deptab="crypto"><svg class="icon icon-fill" style="width:14px;height:14px;margin-right:4px;"><use href="#icon-bitcoin"/></svg> Крипта</button>
     </div>
     <div id="starsPanel">
-      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#icon-star"/></svg> = 6 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#ico-lily"/></svg></b></div>
-      <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="50" inputmode="numeric" placeholder="Кол-во звёзд">
+      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#icon-star"/></svg> = 10 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#ico-lily"/></svg></b></div>
+      <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="100" inputmode="numeric" placeholder="Кол-во звёзд">
       <div class="dep-quick" data-target="stars">
-        <button data-val="25">25</button><button data-val="50">50</button><button data-val="100">100</button><button data-val="250">250</button>
+        <button data-val="100">100</button><button data-val="250">250</button><button data-val="500">500</button><button data-val="1000">1000</button>
       </div>
-      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#ico-lily"/></svg></b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">1000 <svg class="icon icon-fill" style="width:14px;height:14px;"><use href="#ico-lily"/></svg></b></div>
       <button class="dep-btn" id="buyStars">Оплатить звёздами</button>
       <div class="dep-hint">Оплата через Telegram Stars. После оплаты баланс зачислится автоматически.</div>
     </div>
@@ -929,7 +919,8 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      const container = $('toastContainer');
      const toast = document.createElement('div');
      toast.className = `toast ${type}`;
-     toast.textContent = msg;
+     // ИСПРАВЛЕНИЕ: Используем innerHTML вместо textContent, чтобы SVG иконка рендерилась
+     toast.innerHTML = msg; 
      container.appendChild(toast);
      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-20px) scale(0.9)'; setTimeout(() => toast.remove(), 300); }, 3000);
  }
@@ -998,7 +989,7 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
    if (balanceAnimationId) cancelAnimationFrame(balanceAnimationId);
    function update(currentTime) {
        const elapsed = currentTime - startTime; const progress = Math.min(elapsed / duration, 1);
-       const easeProgress = 1 - Math.pow(1 - progress, 4); // cubic ease out
+       const easeProgress = 1 - Math.pow(1 - progress, 4); 
        currentDisplayBalance = Math.floor(start + (target - start) * easeProgress);
        $('balance').textContent = fmt(currentDisplayBalance);
        if (progress < 1) { balanceAnimationId = requestAnimationFrame(update); }
@@ -1407,7 +1398,9 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      if (!minesGame) return; $('minesCashoutBtn').disabled = true;
      try {
          const res = await api('/api/mines/cashout', { method: 'POST' });
-         balance = res.balance; renderBalance('win'); showToast('Вы забрали ' + res.payout + ' ' + LILY, 'success');
+         balance = res.balance; renderBalance('win'); 
+         // ИСПРАВЛЕНИЕ: Теперь showToast использует innerHTML, и иконка отрендерится корректно
+         showToast('Вы забрали ' + res.payout + ' ' + LILY, 'success');
          minesGame = null; showMinesSetup();
      } catch(e) { showToast(e.message, 'error'); }
      $('minesCashoutBtn').disabled = false;
@@ -1482,7 +1475,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
            const me = await api('/api/me');
            let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:16px;">Баланс: <b>${fmt(balance)} ${LILY}</b></div>`;
            
-           // МОИ ЗАЯВКИ
            html += `<h3 style="font-size:14px;margin-top:20px; color:var(--gold);">Мои заявки</h3>`;
            const withdrawals = me.withdrawals || [];
            if (withdrawals.length === 0) html += '<div class="muted">Нет заявок.</div>';
@@ -1508,7 +1500,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
                });
            }
 
-           // ПОПОЛНЕНИЯ
            html += `<h3 style="font-size:14px;margin-top:20px; color:var(--gold);">Пополнения</h3>`;
            const paid = (me.deposits || []).filter(d => d.status === 'paid');
            if (paid.length === 0) html += '<div class="muted">Пока нет.</div>';
@@ -1575,7 +1566,6 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
      
      html += `<div class="admin-section collapsed"><div class="admin-section-header"><svg class="icon" style="margin-right:6px;"><use href="#icon-money"/></svg> ЗАЯВКИ НА ВЫВОД <span class="arrow">▼</span></div><div class="admin-section-content" style="padding:0;">${wdHtml}</div></div>`;
      
-     // ПОДДЕРЖКА В АДМИНКЕ
      let supHtml = '';
      try {
          const res = await api('/api/admin/support');
@@ -1653,7 +1643,7 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
  });
  $('cryptoAmount').oninput = updateCryptoCredit;
 
- let starsRate = 6;
+ let starsRate = 10;
  async function loadRates(){
    try {
      const r = await api('/api/rates'); starsRate = r.stars_to_orbit; assetRates = r.asset_rates;
@@ -1703,79 +1693,4 @@ input:checked + .slider:before { transform: translateX(18px); background-color: 
  });
 
  $('wdAmount').oninput = updateWdCredit;
- function updateWdCredit() { $('wdCredit').textContent = ((Number($('wdAmount').value) || 0) / (assetRates[wdAsset] || 1)).toFixed(6) + ' ' + wdAsset; }
-
- $('submitWithdraw').onclick = async () => {
-   const amount = Number($('wdAmount').value); const address = $('wdAddress').value.trim(); const btn = $('submitWithdraw');
-   if (amount < 500) { showToast('Минимум 500', 'error'); return; }
-   if (address.length < 10) { showToast('Введи корректный адрес', 'error'); return; }
-   btn.disabled = true; btn.textContent = '...';
-   try {
-     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     showToast(`Заявка ${res.ticket_number} создана!`, 'success');
-     toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
-     const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
-   } catch(e) { showToast('Ошибка: ' + e.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
- };
-
- window.openSupport = (wid) => {
-     $('supportWithdrawalId').value = wid;
-     $('supportSub').textContent = 'Заявка: #' + wid;
-     $('supportModal').classList.add('open');
- };
- $('supportClose').onclick = () => $('supportModal').classList.remove('open');
- $('supportSubmit').onclick = async () => {
-     const wid = Number($('supportWithdrawalId').value);
-     const reason = $('supportReason').value;
-     const msg = $('supportMessage').value;
-     const btn = $('supportSubmit');
-     btn.disabled = true; btn.textContent = '...';
-     try {
-         await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wid, reason, message: msg }) });
-         showToast('Обращение создано!', 'success');
-         $('supportModal').classList.remove('open');
-     } catch(e) { showToast(e.message, 'error'); }
-     btn.disabled = false; btn.textContent = 'Отправить';
- };
-
- function createRipple(event) {
-     const button = event.currentTarget;
-     if (button.disabled) return;
-     const circle = document.createElement("span"); const diameter = Math.max(button.clientWidth, button.clientHeight); const radius = diameter / 2;
-     circle.style.width = circle.style.height = `${diameter}px`;
-     circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
-     circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
-     circle.classList.add("ripple"); const ripple = button.querySelector(".ripple"); if (ripple) ripple.remove(); button.appendChild(circle);
- }
- document.querySelectorAll('.action, .play, .dep-btn, .step, .game-tab, .box-card, .admin-btn, .support-btn').forEach(btn => { btn.addEventListener('click', createRipple); });
-
- async function boot(){
-   if (tg?.initDataUnsafe?.user) $('avatar').textContent = (tg.initDataUnsafe.user.first_name || 'S').slice(0,1).toUpperCase();
-   renderBoxes();
-   
-   poll(); fetchLiveFeed(); setInterval(fetchLiveFeed, 1000); requestAnimationFrame(animate);
-
-   try { await api('/api/admin/withdrawals'); $('nav-admin').style.display = 'block'; } catch(e) {}
-
-   await loadRates();
-   
-   try {
-       const res = await fetch(API_BASE + '/api/boxes/info');
-       const data = await res.json();
-       if (data.boxes && data.boxes.length > 0) { boxesData = data.boxes; renderBoxes(); }
-   } catch(e) { console.error('Boxes info error', e); }
-
-   try { const me = await api('/api/me'); balance = me.balance; renderBalance(); } catch(e){}
-   await loadHistory();
-
-   try {
-       const res = await fetch(API_BASE + '/api/recent-crashes');
-       const data = await res.json();
-       if (data.crashes) { historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' })); updateHistoryStrip(); }
-   } catch(e) {}
- }
- boot();
-})();
-</script>
-</body>
-</html>
+ function updateWdCredit() { $('wdCredit').textContent = ((Number
