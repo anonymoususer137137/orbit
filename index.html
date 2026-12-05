@@ -17,252 +17,264 @@
     --gold:#d4af37;
     --gold-light:#f5d77b;
     --gold-dark:#8a5a19;
-    --burgundy:#4a1010;
     --green:#68e0ad;
     --red:#ff7185;
 }
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:clamp(13px, 3vw, 15px) Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b0d12 0%,var(--bg) 48%);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
 button{font:inherit;border:0;cursor:pointer;color:inherit}
 
-.app{max-width:520px;margin:auto;padding:clamp(12px, 4vw, 20px);position:relative;z-index:1}
+.lily-icon { width: 1em; height: 1em; fill: currentColor; display: inline-block; vertical-align: -0.15em; }
+.app{max-width:520px;margin:auto;padding:20px 16px 32px;position:relative;z-index:1}
 
-/* Водяной знак на фоне (ТЕПЕРЬ SVG) */
 .app::before {
-    content: "";
-    position: fixed;
-    top: 50%; left: 50%;
-    width: clamp(300px, 80vw, 600px); 
-    height: clamp(300px, 80vw, 600px);
+    content: ""; position: fixed; top: 50%; left: 50%; width: 600px; height: 600px;
     transform: translate(-50%, -50%);
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.03' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    pointer-events: none;
-    z-index: -1;
+    background-repeat: no-repeat; background-position: center; background-size: contain; pointer-events: none; z-index: -1;
 }
 
-.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px clamp(12px, 3vw, 24px)}
-.brand{font-weight:900;letter-spacing:clamp(2px, 1vw, 4px);font-size:clamp(16px, 5vw, 21px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
+.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}
+.brand{font-weight:900;letter-spacing:4px;font-size:21px;color:var(--gold)}
 .brand span{color:var(--text)}
-.avatar{width:clamp(30px, 8vw, 38px);height:clamp(30px, 8vw, 38px);border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
+.avatar{width:38px;height:38px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-dark)}
 
-/* КАРТОЧКА БАЛАНСА */
-.balance{
-    background:linear-gradient(135deg,#2b0d12,#14090b 72%);
-    border:1px solid var(--line);
-    border-radius:clamp(14px, 4vw, 22px);
-    padding:clamp(12px, 3vw, 20px);
-    margin-bottom:clamp(12px, 3vw, 16px);
-    box-shadow:0 8px 24px rgba(0,0,0,0.8);
-    position: relative;
-    overflow: hidden;
-}
-/* Лилия на фоне карточки (ТЕПЕРЬ SVG) */
+/* БАЛАНС */
+.balance{background:linear-gradient(135deg,#2b0d12,#14090b 72%);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 16px 50px rgba(0,0,0,0.8); position: relative; overflow: hidden; transition: box-shadow 0.3s, border-color 0.3s;}
 .balance::after { 
-    content: ""; 
-    position: absolute; 
-    right: -10px; 
-    bottom: -20px; 
-    width: clamp(80px, 25vw, 120px); 
-    height: clamp(80px, 25vw, 120px);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.05' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    pointer-events: none; 
-    z-index: 0; 
+    content: ""; position: absolute; right: -20px; bottom: -30px; width: 180px; height: 180px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d4af37' fill-opacity='0.06' d='M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center; background-size: contain; pointer-events: none; z-index: 0;
 }
 .balance > * { position: relative; z-index: 1; }
+.balance.win-pulse { animation: pulseGreen 0.6s ease-out; }
+.balance.lose-pulse { animation: pulseRed 0.6s ease-out; }
 
-.eyebrow{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
-.amount{display:flex;align-items:baseline;gap:clamp(4px, 1.5vw, 7px);font-size:clamp(24px, 8vw, 34px);font-weight:800;letter-spacing:-0.5px;margin:clamp(4px, 1.5vw, 8px) 0 clamp(10px, 3vw, 16px);white-space:nowrap;}
-.amount .sola-label { font-size:clamp(10px, 3vw, 13px); color: var(--muted); font-weight: normal; text-transform:uppercase; }
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase}
+.amount{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0 16px; display: flex; align-items: center; gap: 6px;}
+.coin{color:var(--gold);font-size:24px; display: flex; align-items: center; filter: drop-shadow(0 0 5px rgba(212,175,55,0.5)); transition: transform 0.3s;}
+.balance.win-pulse .coin { transform: scale(1.15); }
+.balance.lose-pulse .coin { transform: scale(0.9); }
 
-/* ИКОНКА МОНЕТЫ (ТЕПЕРЬ SVG) */
-.coin{
-    color:var(--gold);
-    margin-right: 4px;
-    display:flex; align-items:center;
-    filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* УНИВЕРСАЛЬНЫЕ КНОПКИ */
+.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card {
+    position: relative; overflow: hidden;
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, background-color 0.2s, border-color 0.2s;
+    -webkit-tap-highlight-color: transparent;
 }
-.coin svg { width: clamp(22px, 6vw, 28px); height: clamp(22px, 6vw, 28px); fill: currentColor; }
+.action:active, .play:active, .dep-btn:active, .step:active, .tab:active, .game-tab:active, .box-card:active {
+    transform: scale(0.97) !important;
+}
+@media (hover: hover) {
+    .action:hover, .play:hover, .dep-btn:hover, .step:hover, .game-tab:hover, .box-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(212,175,55,0.15);
+    }
+    .action.secondary:hover, .tab:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+}
+button:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px, 2vw, 10px)}
-.action{padding:clamp(8px, 2.5vw, 12px);border-radius:clamp(8px, 2vw, 12px);background:transparent;color:var(--gold);font-weight:600;border:1px solid var(--gold-dark); transition: 0.2s;font-size:clamp(11px, 3.5vw, 14px); display:flex; justify-content:center; align-items:center; gap:4px;}
-.action:hover { background: rgba(212,175,55,0.05); }
-.action:active{transform: scale(0.98);}
-.action:disabled{opacity:.6;cursor:not-allowed}
-.action.secondary{border-color:var(--line); color:var(--muted);}
+.ripple { position: absolute; border-radius: 50%; background-color: rgba(255,255,255,0.25); transform: scale(0); animation: rippleAnim 0.4s linear; pointer-events: none; }
+
+.action{padding:12px;border-radius:12px;background:var(--panel2);color:var(--gold);font-weight:650;border:1px solid var(--gold-dark);}
+.action.secondary{background:var(--panel);color:var(--muted);border-color:var(--line)}
 
 /* ПЕРЕКЛЮЧАТЕЛЬ ИГР */
-.game-switcher{display:flex; gap:0; margin-bottom:clamp(12px, 3vw, 16px); background:var(--panel); border-radius:clamp(8px, 2.5vw, 12px); border:1px solid var(--line); overflow:hidden;}
-.game-tab{flex:1; padding:clamp(8px, 2.5vw, 12px); font-weight:700; font-size:clamp(12px, 3.5vw, 14px); color:var(--gold); background:transparent; transition:0.3s; border: none; white-space:nowrap;}
-.game-tab.active{background:linear-gradient(90deg, #b8860b, #d4af37); color:#14090b;}
+.game-switcher{display:flex; gap:8px; margin-bottom:16px; background:var(--panel); padding:6px; border-radius:16px; border:1px solid var(--line);}
+.game-tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:14px; color:var(--muted); background:transparent; border: 1px solid transparent;}
+.game-tab.active{background:var(--gold-dark); color:var(--text); border-color: var(--gold); transform: none !important;}
 
-/* СВАЙП */
-.games-container{overflow:hidden; width:100%; position:relative;}
-.games-track{display:flex; width:300%; transition:transform 0.3s ease;}
-.game-screen{width:33.333%; flex-shrink:0; padding:0 4px;}
+/* СВАЙП КОНТЕЙНЕР */
+.games-container{overflow:hidden; width:100%; position:relative; touch-action: pan-y;}
+.games-track{display:flex; width:300%; transition:transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform;}
+.game-screen{width:33.333%; flex-shrink:0; padding:0 4px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;}
+.game-screen.active-screen{opacity: 1; pointer-events: auto;}
 
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px clamp(8px, 2vw, 12px)}
-.section-head h2{font-size:clamp(14px, 4vw, 17px);margin:0;color:var(--gold); display:flex; align-items:center; gap:4px;}
-.tag{font-size:clamp(9px, 2.5vw, 11px);color:var(--gold-light);background:transparent;padding:clamp(2px, 0.5vw, 4px) clamp(6px, 2vw, 9px);border-radius:12px;border:1px solid var(--gold-dark)}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px, 4vw, 22px);padding:clamp(8px, 2.5vw, 14px); box-shadow: inset 0 0 30px rgba(0,0,0,0.6);}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 12px}
+.section-head h2{font-size:17px;margin:0;color:var(--gold)}
+.tag{font-size:11px;color:var(--gold-light);background:rgba(212,175,55,0.1);padding:6px 9px;border-radius:20px;border:1px solid var(--gold-dark);}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}
 
-/* АРЕНА РАКЕТКИ */
-.arena{height:clamp(160px, 50vw, 220px);border-radius:clamp(10px, 3vw, 16px);background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#1f0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line); box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
+/* АРЕНА */
+.arena{height:210px;border-radius:16px;background-color:#050203;background-image:radial-gradient(ellipse at 50% 100%,#2b0d12,#050203 68%);position:relative;overflow:hidden;border:1px solid var(--line)}
+.arena.crash-flash { animation: flashRed 0.3s ease-out; }
 .stars-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0.4; transition: opacity 0.5s; }
 .stars-bg.active { opacity: 1; }
 .star-dot { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.3; box-shadow: 0 0 4px var(--gold); }
 @keyframes fly-left { 0% { transform: translateX(0); } 100% { transform: translateX(-150vw); } }
 
-.flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible;}
-.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.6; }
+.flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.flight-svg .path-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0.8; }
 
-.explosion { position: absolute; font-size: clamp(40px, 10vw, 60px); opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display:flex; align-items:center; justify-content:center;}
-.explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8));}
+.explosion { position: absolute; font-size: 60px; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 4; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; display: flex; align-items: center; justify-content: center;}
+.explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); filter: drop-shadow(0 0 15px rgba(212,175,55,0.8)); }
 
-.mult{position:absolute; top:40%; left:50%; transform:translate(-50%, -50%); font-size:clamp(32px, 10vw, 48px); font-weight:850; letter-spacing:-1px; color: var(--text); text-shadow:0 0 20px rgba(212,175,55,0.2); z-index: 10; text-align: center;}
-.mult.crashed{color:var(--red); text-shadow:0 0 20px rgba(255,113,133,0.4)}
-.mult.cashed{color:var(--green); text-shadow:0 0 20px rgba(104,224,173,0.4)}
-.mult small{display:block; text-align:center; font-size:clamp(9px, 2.5vw, 11px); letter-spacing:2px; color:var(--muted); margin-top:8px; font-weight: normal; text-transform:uppercase;}
+.mult{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:42px; font-weight:850; letter-spacing:-2px; color: var(--text); text-shadow:0 0 28px rgba(212,175,55,0.4); z-index: 10; text-align: center;}
+.mult.crashed{color:var(--red); text-shadow:0 0 28px rgba(255,113,133,0.4)}
+.mult.cashed{color:var(--green); text-shadow:0 0 28px rgba(104,224,173,0.4)}
+.mult small{display:block; text-align:center; font-size:10px; letter-spacing:2px; color:var(--muted); margin-top:3px; font-weight: normal;}
 
 /* БОКСЫ */
-.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(6px, 2vw, 10px); align-items:end;}
-.box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:clamp(10px, 3vw, 16px); padding:clamp(10px, 3vw, 15px) clamp(4px, 1.5vw, 10px); text-align:center; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; display:flex; flex-direction:column; justify-content:flex-end; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
-.box-card:hover { box-shadow: inset 0 0 20px rgba(212,175,55,0.1), 0 0 10px rgba(212,175,55,0.1); border-color: var(--gold-dark); }
-.box-card:active{transform:scale(0.95);}
+.boxes-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; align-items:end;}
+.box-card{background:linear-gradient(180deg, #2b0d12 0%, #14090b 100%); border:1px solid var(--line); border-radius:16px; padding:15px 10px; text-align:center; position:relative; display:flex; flex-direction:column; justify-content:flex-end;}
 .box-card::before{content:""; position:absolute; top:0; left:0; right:0; height:40%; background:linear-gradient(180deg, rgba(212,175,55,0.05) 0%, transparent 100%); pointer-events:none;}
-
-.box-svg { width: 100%; max-width: clamp(50px, 15vw, 80px); margin: 0 auto clamp(6px, 2vw, 10px); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.8)); transition: transform 0.2s; }
+.box-svg { width: 100%; max-width: 80px; margin: 0 auto 10px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); transition: transform 0.2s; }
 .box-common { transform: scale(1); }
 .box-rare { transform: scale(1.15); border-color: var(--gold-dark); background:linear-gradient(180deg, #3a1215 0%, #14090b 100%); }
-.box-epic { transform: scale(1.3); border-color: var(--gold); background:linear-gradient(180deg, #4a1010 0%, #14090b 100%); box-shadow: 0 0 15px rgba(212,175,55,0.15); }
-.box-reward{font-size:clamp(10px, 3vw, 12px); color:var(--gold-light); font-weight:700; margin-bottom:2px;}
-.box-cost{font-size:clamp(9px, 2.5vw, 11px); color:var(--text); background:#050203; padding:clamp(3px, 1vw, 4px) clamp(6px, 2vw, 8px); border-radius:6px; display:flex; align-items:center; justify-content:center; gap:2px; border:1px solid var(--line);}
-
-/* МИНЫ */
-.mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.5vw, 8px); margin: 0 auto; width: 100%; max-width: 320px; }
-.mines-cell { aspect-ratio: 1; background: radial-gradient(circle at 30% 30%, #4a2c11 0%, #2b1608 100%); border-radius: 8px; box-shadow: inset 0 -4px 0 #1a0d05, 0 4px 6px rgba(0,0,0,0.4); cursor: pointer; position: relative; overflow: hidden; transition: transform 0.1s; border: 1px solid #5a3410;}
-.mines-cell:active { transform: scale(0.95); }
-.mines-cell::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(#6b4018 1px, transparent 1px); background-size: 6px 6px; opacity: 0.3; pointer-events: none; }
-.mines-cell.revealed { background: #0a0506; box-shadow: inset 0 4px 8px rgba(0,0,0,0.8); border-color: #1f0d12; cursor: default; }
-.mines-cell.revealed::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40%; height: 40%; background: radial-gradient(circle, #d4af37 0%, #8a5a19 100%); border-radius: 50%; box-shadow: 0 0 10px #d4af37; }
-.mines-cell.mine { background: #ff7185; animation: shake 0.4s; box-shadow: 0 0 20px #ff7185; }
-.mines-cell.mine::after { content: "💥"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; }
+.box-epic { transform: scale(1.3); border-color: var(--gold); background:linear-gradient(180deg, #4a1010 0%, #14090b 100%); box-shadow: 0 0 20px rgba(212,175,55,0.15); }
+.box-reward{font-size:12px; color:var(--gold-light); font-weight:700; margin-bottom:4px;}
+.box-cost{font-size:11px; color:var(--text); background:#050203; padding:4px 8px; border-radius:8px; display:inline-block; border:1px solid var(--line);}
 
 /* РУЛЕТКА */
-.roulette-container{width:100%; height:clamp(80px, 25vw, 100px); background:#050203; border-radius:clamp(10px, 3vw, 16px); border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:10px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8);}
-.roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center;}
-.roulette-item{width:clamp(60px, 18vw, 80px); height:clamp(60px, 18vw, 80px); flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid var(--line); font-weight:800; font-size:clamp(12px, 3.5vw, 14px); color:var(--text);}
+.roulette-container{width:100%; height:100px; background:#050203; border-radius:16px; border:1px solid var(--line); position:relative; overflow:hidden; margin-bottom:16px;}
+.roulette-track{display:flex; position:absolute; left:0; top:0; height:100%; align-items:center; will-change: transform;}
+.roulette-item{width:80px; height:80px; flex: 0 0 80px; min-width: 80px; max-width: 80px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid var(--line); font-weight:800; font-size:14px; color:var(--text); overflow: hidden; white-space: nowrap; transition: box-shadow 0.3s, transform 0.3s;}
+.roulette-item.win-slot { box-shadow: inset 0 0 20px rgba(212,175,55,0.3), 0 0 15px rgba(212,175,55,0.5); transform: scale(1.05); z-index: 2; border-radius: 4px;}
+.roulette-track.bounce-stop { animation: bounceStop 0.2s ease-out; }
 .roulette-pointer{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--gold); transform:translateX(-50%); z-index:10; box-shadow:0 0 10px var(--gold);}
-.roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:5px solid transparent; border-right:5px solid transparent;}
-.roulette-pointer::before{top:-2px; border-top:6px solid var(--gold);}
-.roulette-pointer::after{bottom:-2px; border-bottom:6px solid var(--gold);}
+.roulette-pointer::before, .roulette-pointer::after {content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:6px solid transparent; border-right:6px solid transparent;}
+.roulette-pointer::before{top:-2px; border-top:8px solid var(--gold);}
+.roulette-pointer::after{bottom:-2px; border-bottom:8px solid var(--gold);}
 
-.controls{padding-top:clamp(8px, 2.5vw, 14px)}
-.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:clamp(10px, 3vw, 12px);margin-bottom:clamp(4px, 1.5vw, 8px)}
-.betrow{display:flex;gap:clamp(4px, 1.5vw, 8px)}
-.betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:clamp(8px, 2vw, 12px);color:var(--text);padding:clamp(8px, 2.5vw, 13px);font-size:clamp(14px, 4vw, 16px);outline:none;transition: 0.2s;}
-.betrow input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
+/* МИНЫ */
+.mines-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-bottom:14px; transition: opacity 0.3s;}
+.mines-grid.grid-lost .mine-cell:not(.mine-explode) { opacity: 0.3; pointer-events: none; }
+.mine-cell{aspect-ratio:1; background:var(--panel2); border:1px solid var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; user-select:none; transition: transform 0.15s, background-color 0.2s, border-color 0.2s, opacity 0.3s;}
+@media (hover: hover) { .mine-cell:not(.opened):hover { transform: translateY(-2px); border-color: var(--gold); } }
+.mine-cell:active:not(.opened) { transform: scale(0.95); }
+.mine-cell.opened{background:rgba(212,175,55,0.1); border-color:var(--gold-dark); cursor:default;}
+.mine-cell.safe-pop { animation: safePop 0.2s ease-out; }
+.mine-cell.mine-explode { background:rgba(255,113,133,0.15); border-color:var(--red); color:var(--red); animation: shakeRed 0.4s ease-out; }
+#minesMultBadge.pulse { animation: pulseGold 0.25s ease-out; }
+
+/* УПРАВЛЕНИЕ */
+.controls{padding-top:14px}
+.labelrow{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px}
+.betrow{display:flex;gap:8px}
+.betrow input{min-width:0;flex:1;background:#050203;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;outline:none;transition: 0.2s;}
+.betrow input:focus{border-color:var(--gold)}
 .betrow input:disabled{opacity:0.5;cursor:not-allowed}
-.step{width:clamp(32px, 9vw, 44px);border-radius:clamp(8px, 2vw, 12px);background:#050203;font-weight:700;color:var(--gold);border:1px solid var(--line);font-size:clamp(14px, 4vw, 16px); display:flex; align-items:center; justify-content:center;}
-.play{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);margin-top:clamp(8px, 2.5vw, 10px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 6px 20px rgba(212,175,55,0.2);transition:transform .1s;font-size:clamp(14px, 4vw, 16px); text-transform:uppercase;}
-.play:hover { box-shadow:0 6px 25px rgba(212,175,55,0.4); }
-.play:active{transform:scale(.98)}
-.play:disabled{opacity:.45;cursor:not-allowed; box-shadow: none;}
-.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 6px 20px rgba(104,224,173,0.3)}
-.hint{text-align:center;color:var(--muted);font-size:clamp(9px, 2.5vw, 11px);margin:8px 0 0;line-height:1.4}
-.countdown{font-size:clamp(10px, 3vw, 12px);color:var(--gold-light);text-align:center;margin:0 0 clamp(6px, 2vw, 10px);letter-spacing:.5px;min-height:14px}
+.step{width:44px;border-radius:12px;background:var(--panel2);font-weight:700;color:var(--gold);border:1px solid var(--line)}
+.play{width:100%;padding:15px;border-radius:13px;margin-top:10px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;box-shadow:0 8px 24px rgba(212,175,55,0.2);}
+.play.cashout{background:linear-gradient(135deg,#4adf9f,#2fb87a);color:#062b18;box-shadow:0 8px 24px rgba(104,224,173,0.3)}
+.countdown{font-size:12px;color:var(--gold-light);text-align:center;margin:0 0 10px;letter-spacing:.5px;min-height:16px}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px, 1.5vw, 8px);margin-top:clamp(12px, 3vw, 18px)}
-.tab{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2.5vw, 12px) clamp(2px, 1vw, 6px);border-radius:clamp(8px, 2.5vw, 13px);color:var(--muted);font-size:clamp(11px, 3vw, 13px);transition: 0.2s;}
-.tab.active{color:var(--gold);border-color:var(--gold-dark);background:rgba(212,175,55,0.1); box-shadow: 0 0 10px rgba(212,175,55,0.1);}
-.panel{margin-top:clamp(10px, 2.5vw, 12px);background:var(--panel);border:1px solid var(--line);border-radius:clamp(10px, 3vw, 17px);padding:clamp(10px, 3vw, 15px);min-height:80px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
-.panel h3{font-size:clamp(12px, 3.5vw, 14px);margin:0 0 6px;color:var(--gold)}
-.muted{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);line-height:1.4}
-.history-item{display:flex;justify-content:space-between;padding:clamp(4px, 1.5vw, 9px) 0;border-bottom:1px solid var(--line);font-size:clamp(10px, 3vw, 12px)}
+/* ПАНЕЛИ И ИСТОРИЯ */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit, minmax(0, 1fr));gap:8px;margin-top:18px}
+.tab{background:var(--panel);border:1px solid var(--line);padding:12px 6px;border-radius:13px;color:var(--muted);font-size:12px;}
+.tab.active{color:var(--gold);border-color:var(--gold-dark);background:rgba(212,175,55,0.1); transform: none !important;}
+.panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-height:90px; transition: opacity 0.25s, transform 0.25s;}
+.panel.slide-up { opacity: 0; transform: translateY(10px); }
+.panel h3{font-size:14px;margin:0 0 9px;color:var(--gold)}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.history-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px; animation: slideUpFade 0.25s ease-out both;}
 .history-item:last-child{border:0}
 .positive{color:var(--green)}
 .negative{color:var(--red)}
-.footer{text-align:center;color:var(--muted);font-size:clamp(8px, 2vw, 10px);margin-top:16px}
+.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:20px}
 
-.history-strip{display:flex;gap:clamp(3px, 1vw, 6px);overflow-x:auto;padding:4px 0;margin-bottom:8px;white-space:nowrap;scrollbar-width:none}
+/* АДМИНКА */
+.admin-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.admin-details { font-size: 11px; color: var(--muted); line-height: 1.4; word-break: break-all; }
+.admin-actions { display: flex; gap: 8px; margin-top: 4px; }
+.admin-actions button { flex: 1; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+.btn-approve { background: rgba(104,224,173,0.1); border: 1px solid var(--green); color: var(--green); }
+.btn-reject { background: rgba(255,113,133,0.1); border: 1px solid var(--red); color: var(--red); }
+
+.history-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:10px;white-space:nowrap;scrollbar-width:none}
 .history-strip::-webkit-scrollbar{display:none}
-.history-badge{padding:clamp(2px, 0.5vw, 4px) clamp(4px, 1.5vw, 8px);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);font-weight:700;background:rgba(255,113,133,0.1);color:var(--red);border:1px solid rgba(255,113,133,0.3)}
-.history-badge.high{background:rgba(255,113,133,0.15);border-color:var(--red)}
-.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
+.history-badge{padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.history-badge.high{background:rgba(212,175,55,0.15);color:var(--gold-light);border-color:var(--gold-dark)}
 .history-badge.crashed{background:rgba(255,113,133,0.1);color:var(--red);border-color:rgba(255,113,133,0.3)}
+.history-badge.win{background:rgba(104,224,173,0.1);color:var(--green);border-color:rgba(104,224,173,0.3)}
 
-.live-feed{display:flex;flex-direction:column;gap:clamp(2px, 1vw, 4px);margin:10px 0 0;max-height:clamp(140px, 40vw, 180px);overflow-y:auto;padding-right:4px}
-.live-feed::-webkit-scrollbar{width:3px}
-.live-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.feed-item{display:flex;justify-content:space-between;align-items:center;padding:clamp(4px, 1.5vw, 6px) clamp(6px, 2vw, 10px);background:var(--panel2);border-radius:6px;font-size:clamp(9px, 2.5vw, 11px);transition: background 0.3s, color 0.3s;border-left:2px solid transparent;}
-.feed-item.win{border-left-color:var(--green);background:rgba(104,224,173,0.05);color:var(--green)}
+/* ЛЕНТА СТАВОК */
+.live-feed{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;max-height:180px;overflow-y:auto;padding-right:4px; scroll-behavior: smooth;}
+.live-feed::-webkit-scrollbar{width:4px}
+.live-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.feed-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--panel2);border-radius:8px;font-size:11px;border-left:2px solid transparent; animation: slideDown 0.25s ease-out both;}
+.feed-item.feed-new { animation: slideDown 0.25s ease-out both; }
+.feed-item.win{border-left-color:var(--green);background:rgba(104,224,173,0.05);color:var(--green); animation: slideDown 0.25s ease-out both, glowGreen 0.6s ease-out;}
 .feed-item.loss{border-left-color:var(--red);background:rgba(255,113,133,0.05);color:var(--red)}
 .feed-item.flying{border-left-color:var(--gold);color:var(--gold)}
-.feed-user{font-weight:600;max-width:clamp(60px, 20vw, 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.feed-bet{font-size:clamp(8px, 2vw, 10px);color:var(--muted); display:flex; align-items:center; gap:2px;}
+.feed-user{font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.feed-bet{font-size:10px;color:var(--muted)}
 .feed-mult{font-weight:700}
 
-.modal{position:fixed;inset:0;background:rgba(5,2,3,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;backdrop-filter:blur(8px)}
-.modal.open{display:flex}
-.modal-content{background:linear-gradient(180deg,#1f0d12 0%,#0a0506 100%);border-radius:clamp(14px, 4vw, 20px);border:1px solid var(--gold-dark);padding:clamp(14px, 4vw, 22px);width:100%;max-width:clamp(300px, 90vw, 420px);max-height:85vh;overflow-y:auto;position:relative;box-shadow: 0 20px 40px rgba(0,0,0,0.9);}
-.modal-close{position:absolute;top:8px;right:12px;font-size:24px;background:none;color:var(--muted);line-height:1}
-.modal-content h2{margin:0 0 4px;font-size:clamp(16px, 4.5vw, 19px);color:var(--gold); text-shadow: 0 0 10px rgba(212,175,55,0.3);}
-.modal-sub{color:var(--muted);font-size:clamp(10px, 2.5vw, 12px);margin-bottom:12px}
+/* МОДАЛКИ */
+.modal{position:fixed;inset:0;background:rgba(5,2,3,0.85);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.2s ease;}
+.modal.open{opacity:1;pointer-events:auto;}
+.modal-content{background:var(--panel);border-radius:20px;border:1px solid var(--gold-dark);padding:22px 20px 20px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto;position:relative;box-shadow: 0 20px 50px rgba(0,0,0,0.9); transform: scale(0.92); opacity: 0; transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.25s ease; will-change: transform, opacity;}
+.modal.open .modal-content { transform: scale(1); opacity: 1; }
+.modal-close{position:absolute;top:10px;right:14px;font-size:26px;background:none;color:var(--muted);line-height:1; transition: transform 0.3s ease;}
+.modal-close:hover { transform: rotate(90deg); color: var(--text); }
+.modal-content h2{margin:0 0 4px;font-size:19px;color:var(--gold)}
+.modal-sub{color:var(--muted);font-size:12px;margin-bottom:16px}
 
-.dep-tabs{display:flex;gap:clamp(4px, 1.5vw, 8px);margin-bottom:12px}
-.dep-tab{flex:1;padding:clamp(8px, 2.5vw, 11px);border-radius:clamp(6px, 2vw, 11px);background:var(--panel2);font-size:clamp(11px, 3vw, 13px);font-weight:600;color:var(--muted);border:1px solid transparent; display:flex; justify-content:center; align-items:center; gap:4px;}
+.dep-tabs{display:flex;gap:8px;margin-bottom:16px}
+.dep-tab{flex:1;padding:11px;border-radius:11px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--muted);border:1px solid transparent; transition: 0.2s;}
 .dep-tab.active{background:rgba(212,175,55,0.1);color:var(--gold);border-color:var(--gold-dark)}
-.dep-input{width:100%;padding:clamp(10px, 3vw, 14px);border-radius:clamp(8px, 2vw, 12px);background:#050203;border:1px solid var(--line);color:var(--text);font-size:clamp(14px, 4vw, 16px);margin-bottom:8px;outline:none}
-.dep-input:focus{border-color:var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2);}
-.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
-.dep-quick button{padding:clamp(6px, 2vw, 9px) 2px;border-radius:clamp(6px, 2vw, 10px);background:var(--panel2);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);border:1px solid var(--line);}
+.dep-input{width:100%;padding:14px;border-radius:12px;background:#050203;border:1px solid var(--line);color:var(--text);font-size:16px;margin-bottom:10px;outline:none; transition: border-color 0.2s;}
+.dep-input:focus{border-color:var(--gold)}
+.dep-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.dep-quick button{padding:9px 4px;border-radius:10px;background:var(--panel2);font-size:12px;color:var(--muted);border:1px solid var(--line); transition: 0.2s;}
 .dep-quick button.active{background:var(--gold);color:#14090b;border-color:var(--gold);}
-.dep-btn{width:100%;padding:clamp(10px, 3.5vw, 15px);border-radius:clamp(10px, 3vw, 13px);background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;font-size:clamp(13px, 4vw, 15px);box-shadow:0 4px 15px rgba(212,175,55,0.2); display:flex; justify-content:center; align-items:center; gap:4px;}
-.dep-btn:disabled{opacity:.5;cursor:not-allowed}
-.dep-rate{background:var(--panel2);border-radius:8px;padding:clamp(8px, 2vw, 11px) clamp(8px, 2.5vw, 13px);font-size:clamp(10px, 2.5vw, 12px);color:var(--muted);display:flex;justify-content:space-between;margin-bottom:10px;border:1px solid var(--line);}
-.dep-rate b{color:var(--gold-light)}
-.dep-hint{font-size:clamp(9px, 2.5vw, 11px);color:var(--muted);margin-top:10px;text-align:center;line-height:1.3}
+.dep-btn{width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#14090b;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(212,175,55,0.2); display: flex; justify-content: center; align-items: center; gap: 6px;}
+.dep-rate{background:var(--panel2);border-radius:11px;padding:11px 13px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:12px;border:1px solid var(--line);}
+.dep-rate b{color:var(--gold-light); display: flex; align-items: center; gap: 4px;}
+.dep-hint{font-size:11px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5}
 
-@keyframes shake{0%{transform:translate(1px,1px) rotate(0deg)}10%{transform:translate(-1px,-2px) rotate(-1deg)}20%{transform:translate(-3px,0px) rotate(1deg)}30%{transform:translate(3px,2px) rotate(0deg)}40%{transform:translate(1px,-1px) rotate(1deg)}50%{transform:translate(-1px,2px) rotate(-1deg)}60%{transform:translate(-3px,1px) rotate(0deg)}70%{transform:translate(2px,1px) rotate(-1deg)}80%{transform:translate(-1px,-1px) rotate(1deg)}90%{transform:translate(2px,2px) rotate(0deg)}100%{transform:translate(1px,-2px) rotate(-1deg)}}
-.shake{animation:shake .4s}
+.result-pop { animation: resultPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.result-shake { animation: shakeRed 0.4s ease-out both; }
 
-.switch{position:relative;display:inline-block;width:clamp(28px, 8vw, 36px);height:clamp(16px, 4vw, 20px);margin-left:4px}
+.switch{position:relative;display:inline-block;width:36px;height:20px;margin-left:8px}
 .switch input{opacity:0;width:0;height:0}
 .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--panel2);transition:.4s;border-radius:20px;border:1px solid var(--line);}
-.slider:before{position:absolute;content:"";height:clamp(10px, 3vw, 14px);width:clamp(10px, 3vw, 14px);left:2px;bottom:2px;background-color:var(--muted);transition:.4s;border-radius:50%}
+.slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:2px;background-color:var(--muted);transition:.4s;border-radius:50%}
 input:checked+.slider{background-color:var(--gold-dark);border-color:var(--gold)}
-input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));background-color:var(--gold-light)}
+input:checked+.slider:before{transform:translateX(16px);background-color:var(--gold-light)}
 
-@media(min-height:800px){.app{padding-top:16px}.arena{height:240px}}
+/* АНИМАЦИИ */
+@keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(104,224,173,0.4); border-color: var(--green); } 70% { box-shadow: 0 0 0 10px rgba(104,224,173,0); } 100% { box-shadow: 0 0 0 0 rgba(104,224,173,0); border-color: var(--line); } }
+@keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(255,113,133,0.4); border-color: var(--red); } 70% { box-shadow: 0 0 0 10px rgba(255,113,133,0); } 100% { box-shadow: 0 0 0 0 rgba(255,113,133,0); border-color: var(--line); } }
+@keyframes pulseGold { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0.5); } 50% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(212,175,55,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0); } }
+@keyframes shakeRed { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@keyframes slideUpFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes safePop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes resultPop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes bounceStop { 0% { transform: translateX(var(--tw, 0)); } 50% { transform: translateX(calc(var(--tw, 0) + 8px)); } 100% { transform: translateX(var(--tw, 0)); } }
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+@keyframes flashRed { 0% { background-color: rgba(255,0,0,0.3); } 100% { background-color: transparent; } }
+@keyframes glowGreen { 0% { box-shadow: inset 0 0 10px rgba(104,224,173,0.5); } 100% { box-shadow: inset 0 0 0 rgba(104,224,173,0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media(min-height:800px){.app{padding-top:28px}.arena{height:250px}}
 </style>
 </head>
 <body>
 
-<!-- БИБЛИОТЕКА SVG ИКОНОК -->
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFF5C2" />
-            <stop offset="40%" stop-color="#F5D77B" />
-            <stop offset="100%" stop-color="#D4AF37" />
+            <stop offset="0%" stop-color="#FFF5C2" /><stop offset="40%" stop-color="#F5D77B" /><stop offset="100%" stop-color="#D4AF37" />
         </linearGradient>
     </defs>
-    <!-- Виндовс Лилия -->
     <symbol id="ico-lily" viewBox="0 0 24 24">
         <path d="M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z"/>
     </symbol>
 </svg>
 
 <div class="app">
- <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar"><svg style="width:18px;height:18px;fill:currentColor;"><use href="#ico-lily"/></svg></div></header>
- <section class="balance">
+ <header class="top"><div class="brand">SOL<span>ANA</span></div><div class="avatar" id="avatar">S</div></header>
+ <section class="balance" id="balancePanel">
   <div class="eyebrow">ТВОЙ БАЛАНС</div>
-  <div class="amount"><span class="coin"><svg><use href="#ico-lily"/></svg></span><span id="balance">1 000</span> <span class="sola-label">SOLA</span></div>
+  <div class="amount"><span class="coin"><svg class="lily-icon"><use href="#ico-lily"/></svg></span><span id="balance">1 000</span> <span style="font-size:13px;color:var(--muted)">SOLA</span></div>
   <div class="actions"><button class="action" id="depositBtn">＋ Пополнить</button><button class="action secondary" id="withdrawBtn">↗ Вывести</button></div>
  </section>
 
@@ -272,22 +284,20 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      <button class="game-tab" id="tab-mines">Мины</button>
  </div>
 
- <div class="games-container">
+ <div class="games-container" id="gamesContainer">
      <div class="games-track" id="gamesTrack">
          
          <!-- РАКЕТКА -->
-         <div class="game-screen">
+         <div class="game-screen active-screen">
              <div class="section-head"><h2>Космос</h2><span class="tag">DEMO</span></div>
              <section class="game">
               <div class="history-strip" id="historyStrip"></div>
-              
               <div class="arena" id="arena">
                 <div class="stars-bg" id="starsBg"></div>
                 <svg class="flight-svg" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="minimalGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#F5D77B" />
-                            <stop offset="100%" stop-color="#D9A441" />
+                            <stop offset="0%" stop-color="#F5D77B" /><stop offset="100%" stop-color="#D9A441" />
                         </linearGradient>
                     </defs>
                     <path id="flightPathLine" class="path-line" d="M 30 180" />
@@ -296,15 +306,12 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                     </g>
                 </svg>
                 <div class="explosion" id="explosion">💥</div>
-                <div class="mult" id="mult">1.00x<small id="status">ОЖИДАНИЕ</small></div>
+                <div class="mult" id="mult">1.00x<small id="status">ЗАГРУЗКА...</small></div>
               </div>
-              
-              <div class="countdown" id="countdown"></div>
-              
               <div class="controls">
-               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></span></div>
+               <div class="countdown" id="countdown"></div>
+               <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
                <div class="betrow"><input id="bet" type="number" min="10" step="10" value="50" inputmode="numeric"><button class="step" id="minus">−</button><button class="step" id="plus">+</button></div>
-               
                <div class="labelrow" style="margin-top:13px">
                  <span style="display:flex;align-items:center">АВТОВЫВОД
                    <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="slider"></span></label>
@@ -312,7 +319,6 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
                  <span>КОЭФФИЦИЕНТ</span>
                </div>
                <div class="betrow" id="autoInputRow"><input id="autoTarget" type="number" min="1.01" step="0.01" value="2.00" inputmode="decimal"><span style="align-self:center;color:var(--muted);font-size:12px;padding-right:8px">x</span></div>
-               
                <button class="play" id="play">СТАВКА</button>
               </div>
              </section>
@@ -320,41 +326,38 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 
          <!-- БОКСЫ -->
          <div class="game-screen">
-             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
-             <section class="game" style="min-height:260px;">
+             <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer; transition: transform 0.2s;">ШАНСЫ</button></div>
+             <section class="game" style="min-height:310px;">
                  <div class="boxes-grid" id="boxesGrid"></div>
              </section>
          </div>
 
          <!-- МИНЫ -->
          <div class="game-screen">
-             <div class="section-head"><h2>Мины</h2><span class="tag" id="minesStatusTag">ЖДЕТ</span></div>
-             <section class="game" style="min-height:260px;">
-                 <div id="minesSetup" style="text-align:center; padding: 10px;">
-                     <div class="labelrow" style="justify-content:center; gap:10px; margin-bottom:15px;">
-                         <span>МИН:</span>
-                         <select id="minesCount" style="background:#050203; color:white; border:1px solid var(--line); padding:5px; border-radius:6px;">
-                             <option value="1">1</option>
-                             <option value="3" selected>3</option>
-                             <option value="5">5</option>
-                             <option value="10">10</option>
-                         </select>
+             <div class="section-head"><h2>Мины</h2><span class="tag" id="minesMultBadge">x1.00</span></div>
+             <section class="game" style="min-height:310px;">
+                 <div class="mines-grid" id="minesGrid"></div>
+                 
+                 <div class="controls" style="padding-top:0;">
+                     <div id="minesSetup">
+                         <div class="labelrow"><span>СТАВКА</span><span>МИНИМУМ 10 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
+                         <div class="betrow" style="margin-bottom:10px;">
+                             <input id="minesBet" type="number" min="10" step="10" value="50" inputmode="numeric">
+                             <button class="step" id="minesMinus">−</button>
+                             <button class="step" id="minesPlus">+</button>
+                         </div>
+                         <div class="labelrow"><span>КОЛ-ВО МИН</span><span>1 - 24</span></div>
+                         <div class="betrow" style="margin-bottom:10px;">
+                             <input id="minesCount" type="number" min="1" max="24" value="3" inputmode="numeric">
+                             <button class="step" id="minesCountMinus">−</button>
+                             <button class="step" id="minesCountPlus">+</button>
+                         </div>
+                         <button class="play" id="minesStartBtn">НАЧАТЬ ИГРУ</button>
                      </div>
-                     <div class="labelrow" style="justify-content:center; margin-bottom:10px;">СТАВКА</div>
-                     <div class="betrow" style="max-width: 200px; margin: 0 auto;">
-                         <input id="minesBet" type="number" min="10" step="10" value="50" inputmode="numeric">
-                         <button class="step" id="minesMinus">−</button>
-                         <button class="step" id="minesPlus">+</button>
+                     
+                     <div id="minesActive" style="display:none;">
+                         <button class="play cashout" id="minesCashoutBtn">ЗАБРАТЬ · 0 <svg class="lily-icon"><use href="#ico-lily"/></svg></button>
                      </div>
-                     <button class="play" id="minesStartBtn" style="margin-top:20px;">НАЧАТЬ</button>
-                 </div>
-                 <div id="minesGame" style="display:none;">
-                     <div class="mines-grid" id="minesGrid"></div>
-                     <div style="text-align:center; margin-top:15px;">
-                         <h3 style="color:var(--gold); font-size:24px; margin:0;" id="minesMult">1.00x</h3>
-                         <p class="muted" id="minesResultText" style="min-height:16px;"></p>
-                     </div>
-                     <button class="play cashout" id="minesCashoutBtn" disabled>ЗАБРАТЬ 0 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></button>
                  </div>
              </section>
          </div>
@@ -364,34 +367,38 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  
  <div class="live-feed" id="liveFeed"></div>
  
- <nav class="tabs"><button class="tab active" data-tab="game">Игра</button><button class="tab" data-tab="history">История</button><button class="tab" data-tab="profile">Профиль</button></nav>
+ <nav class="tabs">
+     <button class="tab active" data-tab="game">Игра</button>
+     <button class="tab" data-tab="history">История</button>
+     <button class="tab" data-tab="profile">Профиль</button>
+     <button class="tab" data-tab="admin" id="nav-admin" style="display:none; color:var(--red); border-color: var(--red);">Админ</button>
+ </nav>
  <section class="panel" id="panel"><h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div></section>
  <div class="footer">SOLANA ARCADE · ВИРТУАЛЬНЫЕ МОНЕТЫ</div>
 </div>
 
 <div class="modal" id="rouletteModal">
-    <div class="modal-content" style="text-align:center; padding-top:20px;">
+    <div class="modal-content" style="text-align:center; padding-top:30px;">
         <h2 id="rouletteTitle">Открытие бокса</h2>
-        <div class="roulette-container" style="margin-top:12px;">
+        <div class="roulette-container" style="margin-top:20px;">
             <div class="roulette-pointer"></div>
             <div class="roulette-track" id="rouletteTrack"></div>
         </div>
-        <h1 id="rouletteResult" style="font-size:26px; margin:0 0 6px; color:var(--green); opacity:0; transition:opacity 0.5s;">0 <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></h1>
-        <button class="dep-btn" id="spinBtn" style="margin-top:6px;">Открыть за 100 <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg></button>
-        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:6px; background:var(--panel2); color:var(--gold); border:1px solid var(--gold-dark); display:none;">Забрать</button>
+        <h1 id="rouletteResult" style="font-size:36px; margin:0 0 10px; color:var(--green); opacity:0;">0 <svg class="lily-icon"><use href="#ico-lily"/></svg></h1>
+        <button class="dep-btn" id="spinBtn" style="margin-top:10px;">Открыть за 100 <svg class="lily-icon"><use href="#ico-lily"/></svg></button>
+        <button class="dep-btn" id="closeRouletteBtn" style="margin-top:10px; background:var(--panel2); color:var(--gold); border:1px solid var(--gold-dark); display:none;">Забрать</button>
     </div>
 </div>
 
 <div class="modal" id="chancesModal">
   <div class="modal-content">
     <button class="modal-close" id="chancesClose">×</button>
-    <h2>Шансы</h2>
-    <div class="dep-tabs" id="chancesTabs" style="margin-top:8px;">
-        <button class="dep-tab active" data-cbox="1">Бокс 1</button>
-        <button class="dep-tab" data-cbox="2">Бокс 2</button>
-        <button class="dep-tab" data-cbox="3">Бокс 3</button>
+    <h2>Шансы выпадения</h2>
+    <div class="modal-sub">Информация о призах</div>
+    <div class="dep-tabs" id="chancesTabs">
+        <button class="dep-tab active" data-cbox="1">Бокс 1</button><button class="dep-tab" data-cbox="2">Бокс 2</button><button class="dep-tab" data-cbox="3">Бокс 3</button>
     </div>
-    <div id="chancesList" style="display:flex; flex-direction:column; gap:4px;"></div>
+    <div id="chancesList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
 
@@ -399,29 +406,29 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
   <div class="modal-content">
     <button class="modal-close" id="depositClose">×</button>
     <h2>Пополнение</h2>
-    <div class="dep-tabs" style="margin-top:8px;">
-      <button class="dep-tab active" data-deptab="stars">⭐ Звёзды</button>
-      <button class="dep-tab" data-deptab="crypto">₿ Крипта</button>
+    <div class="modal-sub">Обмен звёзд или крипты на SOLA</div>
+    <div class="dep-tabs">
+      <button class="dep-tab active" data-deptab="stars">⭐ Звёзды</button><button class="dep-tab" data-deptab="crypto">₿ Крипта</button>
     </div>
     <div id="starsPanel">
-      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 ⭐ = 6 ⚜</b></div>
+      <div class="dep-rate"><span>Курс</span><b id="starsRate">1 ⭐ = 6 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <input class="dep-input" id="starsAmount" type="number" min="1" step="1" value="50" inputmode="numeric" placeholder="Кол-во звёзд">
       <div class="dep-quick" data-target="stars">
         <button data-val="25">25</button><button data-val="50">50</button><button data-val="100">100</button><button data-val="250">250</button>
       </div>
-      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 ⚜</b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="starsCredit">300 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <button class="dep-btn" id="buyStars">Оплатить звёздами</button>
+      <div class="dep-hint">Оплата через Telegram Stars. После оплаты баланс зачислится автоматически.</div>
     </div>
     <div id="cryptoPanel" style="display:none">
-      <div class="dep-tabs" id="assetTabs" style="margin-bottom:8px">
-        <button class="dep-tab active" data-asset="TON">TON</button>
-        <button class="dep-tab" data-asset="USDT">USDT</button>
-        <button class="dep-tab" data-asset="TRX">TRX</button>
+      <div class="dep-tabs" id="assetTabs" style="margin-bottom:12px">
+        <button class="dep-tab active" data-asset="TON">TON</button><button class="dep-tab" data-asset="USDT">USDT</button><button class="dep-tab" data-asset="TRX">TRX</button>
       </div>
-      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 ⚜</b></div>
+      <div class="dep-rate"><span>Курс</span><b id="cryptoRate">1 TON = 2200 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <input class="dep-input" id="cryptoAmount" type="number" min="0" step="0.01" value="1" inputmode="decimal" placeholder="Сумма">
-      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 ⚜</b></div>
+      <div class="dep-rate"><span>Получишь</span><b id="cryptoCredit">2 200 <svg class="lily-icon"><use href="#ico-lily"/></svg></b></div>
       <button class="dep-btn" id="buyCrypto">Оплатить криптой</button>
+      <div class="dep-hint">Откроется @CryptoBot — оплати, вернись в приложение. Баланс обновится в течение 30 сек.</div>
     </div>
   </div>
 </div>
@@ -429,18 +436,18 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 <div class="modal" id="withdrawModal">
   <div class="modal-content">
     <button class="modal-close" id="withdrawClose">×</button>
-    <h2>Вывод</h2>
-    <div class="dep-tabs" id="wdAssetTabs" style="margin-top:8px;">
-      <button class="dep-tab active" data-wdasset="TON">TON</button>
-      <button class="dep-tab" data-wdasset="USDT">USDT</button>
-      <button class="dep-tab" data-wdasset="TRX">TRX</button>
+    <h2>Вывод средств</h2>
+    <div class="modal-sub">Обмен SOLA на крипту</div>
+    <div class="dep-tabs" id="wdAssetTabs">
+      <button class="dep-tab active" data-wdasset="TON">TON</button><button class="dep-tab" data-wdasset="USDT">USDT</button><button class="dep-tab" data-wdasset="TRX">TRX</button>
     </div>
-    <div class="labelrow" style="margin-top:8px;"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 ⚜</span></div>
+    <div class="labelrow"><span>СУММА (SOLA)</span><span id="wdRateLabel">1 TON = 2200 <svg class="lily-icon"><use href="#ico-lily"/></svg></span></div>
     <input class="dep-input" id="wdAmount" type="number" min="500" step="100" placeholder="Минимум 500">
-    <div class="labelrow"><span>АДРЕС</span></div>
+    <div class="labelrow"><span>АДРЕС КОШЕЛЬКА</span></div>
     <input class="dep-input" id="wdAddress" type="text" placeholder="Вставь адрес TON...">
-    <div class="dep-rate"><span>Получишь</span><b id="wdCredit">0.000000 TON</b></div>
+    <div class="dep-rate"><span>Получишь на кошелёк</span><b id="wdCredit">0.000000 TON</b></div>
     <button class="dep-btn" id="submitWithdraw">Создать заявку</button>
+    <div class="dep-hint">Заявка будет обработана вручную в течение 24 часов.</div>
   </div>
 </div>
 
@@ -452,11 +459,17 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  const $ = id => document.getElementById(id);
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
  const initData = tg?.initData || '';
+ const LILY = '<svg class="lily-icon"><use href="#ico-lily"/></svg>';
+ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
  if (!initData) {
    document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#aaa;font-size:14px">Открой это приложение через Telegram</div>';
    return;
  }
+
+ let currentDisplayBalance = 0;
+ let balanceAnimationId = null;
+ let lastFeedHtml = '';
 
  let balance = 0;
  let pollTimer = null;
@@ -470,12 +483,9 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  let hasActiveBet = false;
  let cachedHistoryHTML = '';
  let explosionEndTime = 0;
- 
- let currentMinesGame = null;
- let currentMinesMultiplier = 1.0;
- let isMinesPlaying = false;
- let minesResetTimeout = null;
- let isMinesAnimationPlaying = false; 
+
+ let minesGame = null; 
+ let isMinesRevealing = false;
 
  const P0 = { x: 30, y: 180 };
  const P1 = { x: 100, y: 180 };
@@ -503,6 +513,16 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      starsBg.appendChild(star);
  }
 
+ const trailCircles = [];
+ for(let i=0; i<5; i++) {
+     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+     circle.setAttribute('r', 3 - i*0.4);
+     circle.setAttribute('fill', 'var(--gold)');
+     circle.style.opacity = 0;
+     $('flightSvg').appendChild(circle);
+     trailCircles.push(circle);
+ }
+
  const autoToggle = $('autoToggle');
  const autoTargetInput = $('autoTarget');
  const autoInputRow = $('autoInputRow');
@@ -518,20 +538,68 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  };
 
  async function api(path, opts={}) {
-   const r = await fetch(API_BASE + path, {
-     ...opts,
-     headers: { 'Authorization': 'tma ' + initData, 'Content-Type': 'application/json', ...(opts.headers||{}) }
-   });
-   if (!r.ok) {
-     const txt = await r.text();
-     let msg = txt;
-     try { msg = JSON.parse(txt).detail || txt; } catch(e){}
-     throw new Error(msg);
+   const controller = new AbortController();
+   const timeoutId = setTimeout(() => controller.abort(), 10000);
+   try {
+     const r = await fetch(API_BASE + path, {
+       ...opts,
+       signal: controller.signal,
+       headers: { 'Authorization': 'tma ' + initData, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+     });
+     clearTimeout(timeoutId);
+     if (!r.ok) {
+       const txt = await r.text();
+       let msg = txt;
+       try { msg = JSON.parse(txt).detail || txt; } catch(e){}
+       throw new Error(msg);
+     }
+     return r.json();
+   } catch(e) {
+     clearTimeout(timeoutId);
+     throw e;
    }
-   return r.json();
  }
 
- function renderBalance(){ $('balance').textContent = fmt(balance); }
+ function renderBalance(effect = null) {
+   const target = balance;
+   if (currentDisplayBalance === 0) currentDisplayBalance = target;
+   if (currentDisplayBalance === target && !effect) {
+       $('balance').textContent = fmt(target);
+       return;
+   }
+
+   const start = currentDisplayBalance;
+   const duration = 500;
+   const startTime = performance.now();
+
+   if (balanceAnimationId) cancelAnimationFrame(balanceAnimationId);
+
+   function update(currentTime) {
+       const elapsed = currentTime - startTime;
+       const progress = Math.min(elapsed / duration, 1);
+       const easeProgress = 1 - Math.pow(1 - progress, 3);
+       currentDisplayBalance = Math.floor(start + (target - start) * easeProgress);
+       $('balance').textContent = fmt(currentDisplayBalance);
+       
+       if (progress < 1) {
+           balanceAnimationId = requestAnimationFrame(update);
+       } else {
+           currentDisplayBalance = target;
+           $('balance').textContent = fmt(target);
+           balanceAnimationId = null;
+           if (effect === 'win') {
+               const b = $('balancePanel');
+               b.classList.add('win-pulse');
+               setTimeout(() => b.classList.remove('win-pulse'), 600);
+           } else if (effect === 'lose') {
+               const b = $('balancePanel');
+               b.classList.add('lose-pulse');
+               setTimeout(() => b.classList.remove('lose-pulse'), 600);
+           }
+       }
+   }
+   balanceAnimationId = requestAnimationFrame(update);
+ }
 
  function getBezierPoint(t) {
      const mt = 1 - t;
@@ -550,18 +618,17 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  function resetArena(){
    const startPt = getBezierPoint(0);
    $('flightPathLine').setAttribute('d', `M ${startPt.x} ${startPt.y}`);
-   
    $('rocketGroup').setAttribute('transform', `translate(${startPt.x}, ${startPt.y}) rotate(${getBezierAngle(0)})`);
    $('rocketGroup').style.opacity = '1';
-   
    $('explosion').classList.remove('active');
    $('mult').className = 'mult';
    $('starsBg').classList.remove('active');
+   trailCircles.forEach(c => c.style.opacity = 0);
  }
 
  function setPlay(text, disabled, cashoutStyle=false){
    const btn = $('play');
-   btn.textContent = text;
+   btn.innerHTML = text;
    btn.disabled = disabled;
    btn.classList.toggle('cashout', cashoutStyle);
  }
@@ -570,33 +637,29 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    isRunning = false;
    lastStatus = 'idle';
    $('mult').firstChild.textContent = '1.00x';
-   $('status').textContent = 'ОЖИДАНИЕ';
+   $('status').textContent = 'ОЖИДАНИЕ СЛЕДУЮЩЕГО РАУНДА';
    $('countdown').textContent = '';
-   setPlay('СТАВКА', true, false);
+   setPlay('ОЖИДАНИЕ', true, false);
    resetArena();
  }
 
  function renderWaiting(r, b){
    if (Date.now() < explosionEndTime) return;
-   
    isRunning = false;
-   if (lastStatus !== 'waiting') {
-       resetArena();
-       lastStatus = 'waiting';
-   }
+   if (lastStatus !== 'waiting') { resetArena(); lastStatus = 'waiting'; }
    $('mult').firstChild.textContent = '1.00x';
-   $('status').textContent = 'ОЖИДАНИЕ';
+   $('status').textContent = 'ОЖИДАНИЕ СТАВОК';
    const sec = Math.max(0, Math.ceil(r.remaining));
    $('countdown').innerHTML = 'Запуск через <b>'+sec+'</b> сек';
    
    if (b) {
        hasActiveBet = true;
-       if ($('play').textContent !== '...') {
-           setPlay('ПРИНЯТА: ' + fmt(b.amount), true, false);
+       if (!['...', ''].includes($('play').textContent)) {
+           setPlay('СТАВКА ПРИНЯТА: ' + fmt(b.amount) + ' ' + LILY, true, false);
        }
    } else {
        hasActiveBet = false;
-       if ($('play').textContent !== '...') {
+       if (!['...', ''].includes($('play').textContent)) {
            setPlay('СТАВКА', false, false);
        }
    }
@@ -604,9 +667,9 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 
  function renderRunning(r, b){
    if (!isRunning) {
-     isRunning = true;
-     localStartTime = new Date(r.start_time).getTime();
-     $('starsBg').classList.add('active');
+       isRunning = true;
+       localStartTime = new Date(r.start_time).getTime();
+       $('starsBg').classList.add('active');
    }
    lastStatus = 'running';
    $('status').textContent = 'РАУНД ИДЁТ';
@@ -615,18 +678,18 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    if (b && b.status === 'active') {
        hasActiveBet = true;
        currentBetAmt = b.amount;
-       if ($('play').textContent !== '...' && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
+       if (!['...', ''].includes($('play').textContent) && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
            setPlay('ЗАБРАТЬ', false, true);
        }
    } else if (b && b.status === 'cashed') {
        hasActiveBet = true;
-       if ($('play').textContent !== '...' && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
-           setPlay('ВЫ ЗАБРАЛИ: ' + fmt(b.payout), true, false);
+       if (!['...', ''].includes($('play').textContent) && !$('play').textContent.includes('ВЫ ЗАБРАЛИ')) {
+           setPlay('ВЫ ЗАБРАЛИ: ' + fmt(b.payout) + ' ' + LILY, true, false);
        }
    } else {
        hasActiveBet = false;
-       if ($('play').textContent !== '...') {
-           setPlay('ОЖИДАНИЕ', true, false);
+       if (!['...', ''].includes($('play').textContent)) {
+           setPlay('ОЖИДАНИЕ КРАША', true, false);
        }
    }
  }
@@ -638,23 +701,21 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    explosionEndTime = Date.now() + 2500;
    
    $('rocketGroup').style.opacity = '0';
+   trailCircles.forEach(c => c.style.opacity = 0);
    
-   const leftPct = (pt.x / 400) * 100;
-   const topPct = (pt.y / 210) * 100;
-   
-   $('explosion').style.left = leftPct + '%';
-   $('explosion').style.top = topPct + '%';
+   $('explosion').style.left = (pt.x / 400) * 100 + '%';
+   $('explosion').style.top = (pt.y / 210) * 100 + '%';
    $('explosion').classList.add('active');
    $('starsBg').classList.remove('active');
    
    $('mult').className = 'mult crashed';
    $('mult').firstChild.textContent = Number(crashVal).toFixed(2) + 'x';
-   $('status').textContent = 'УПАЛА';
+   $('status').textContent = 'РАКЕТА УПАЛА';
    
-   $('arena').classList.add('shake');
-   setTimeout(() => $('arena').classList.remove('shake'), 400);
+   $('arena').classList.add('crash-flash');
+   setTimeout(() => $('arena').classList.remove('crash-flash'), 300);
+   
    $('countdown').textContent = '';
-   
    setPlay('ОЖИДАНИЕ', true, false);
  }
 
@@ -673,42 +734,33 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    try {
      const res = await fetch(API_BASE + '/api/feed');
      const data = await res.json();
+     let newHtml = '';
+     
      if (data.feed && data.feed.length > 0) {
-       $('liveFeed').innerHTML = data.feed.map(f => {
-         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-	 const name = esc(f.username ? '@' + f.username : (f.first_name || 'Игрок'));
-         
+       newHtml = data.feed.map(f => {
+         const name = esc(f.username ? '@' + f.username : (f.first_name || 'Игрок'));
          if (f.status === 'pending') {
-             return `<div class="feed-item">
-               <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ⚜</span>
-               <span class="feed-mult" style="color:var(--muted)">⏳ ЖДЕТ</span>
-             </div>`;
-         } 
-         else if (f.status === 'active') {
-             return `<div class="feed-item flying">
-               <span class="feed-user">${name}</span>
-               <span class="feed-bet">${f.bet} ⚜</span>
-               <span class="feed-mult">✈️ В ПОЛЕТЕ</span>
-             </div>`;
-         }
-         else if (f.status === 'cashed') {
+             return `<div class="feed-item"><span class="feed-user">${name}</span><span class="feed-bet">${f.bet} ${LILY}</span><span class="feed-mult" style="color:var(--muted)">⏳ ЖДЕТ</span></div>`;
+         } else if (f.status === 'active') {
+             return `<div class="feed-item flying"><span class="feed-user">${name}</span><span class="feed-bet">${f.bet} ${LILY}</span><span class="feed-mult">✈️ В ПОЛЕТЕ</span></div>`;
+         } else if (f.status === 'cashed') {
            const mult = Number(f.cashout_multiplier).toFixed(2);
-           return `<div class="feed-item win">
-             <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ⚜</span>
-             <span class="feed-mult">+${f.payout} ⚜ (${mult}x)</span>
-           </div>`;
+           return `<div class="feed-item win"><span class="feed-user">${name}</span><span class="feed-bet">${f.bet} ${LILY}</span><span class="feed-mult">+${f.payout} ${LILY} (${mult}x)</span></div>`;
          } else {
-           return `<div class="feed-item loss">
-             <span class="feed-user">${name}</span>
-             <span class="feed-bet">${f.bet} ⚜</span>
-             <span class="feed-mult">−${f.bet} ⚜</span>
-           </div>`;
+           return `<div class="feed-item loss"><span class="feed-user">${name}</span><span class="feed-bet">${f.bet} ${LILY}</span><span class="feed-mult">−${f.bet} ${LILY}</span></div>`;
          }
        }).join('');
      } else {
-       $('liveFeed').innerHTML = '<div class="muted" style="text-align:center;font-size:11px;padding:10px">Пока нет ставок</div>';
+       newHtml = '<div class="muted" style="text-align:center;font-size:11px;padding:10px">Пока нет ставок</div>';
+     }
+
+     if (newHtml !== lastFeedHtml) {
+         $('liveFeed').innerHTML = newHtml;
+         lastFeedHtml = newHtml;
+         const firstItem = $('liveFeed').firstElementChild;
+         if (firstItem && firstItem.classList.contains('feed-item') && !firstItem.classList.contains('win')) {
+             firstItem.classList.add('feed-new');
+         }
      }
    } catch(e) {}
  }
@@ -736,9 +788,18 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      const shakeY = (Math.random() - 0.5) * 2;
      $('rocketGroup').setAttribute('transform', `translate(${pt.x + shakeX}, ${pt.y + shakeY}) rotate(${angle})`);
      
+     for (let i = trailCircles.length - 1; i > 0; i--) {
+         trailCircles[i].setAttribute('cx', trailCircles[i-1].getAttribute('cx') || pt.x);
+         trailCircles[i].setAttribute('cy', trailCircles[i-1].getAttribute('cy') || pt.y);
+         trailCircles[i].style.opacity = 0.6 - (i * 0.1);
+     }
+     trailCircles[0].setAttribute('cx', pt.x);
+     trailCircles[0].setAttribute('cy', pt.y);
+     trailCircles[0].style.opacity = 0.8;
+
      if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) {
        const winAmount = Math.floor(currentBetAmt * m);
-       $('play').textContent = 'ЗАБРАТЬ · ' + fmt(winAmount);
+       $('play').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' ' + LILY;
      }
    }
    requestAnimationFrame(animate);
@@ -747,41 +808,28 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  async function loadHistory() {
    try {
      const me = await api('/api/me');
-     const rows = (me.history||[]).map(h => {
+     const rows = (me.history||[]).map((h, idx) => {
        const isWin = h.status === 'cashed';
        const isLoss = h.status === 'lost' || h.status === 'crashed';
        const cls = isWin ? 'positive' : isLoss ? 'negative' : '';
        const m = h.cashout_multiplier || h.crash_point || '';
-       
        let res = '';
        if (isWin) {
            let payoutAmt = h.payout;
-           if (!payoutAmt && h.cashout_multiplier) {
-               payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
-           }
+           if (!payoutAmt && h.cashout_multiplier) payoutAmt = Math.floor(h.bet * h.cashout_multiplier);
            res = '+' + fmt(payoutAmt);
        } else if (isLoss) {
            res = '−' + fmt(h.bet);
        } else {
            res = h.status;
        }
-       return `<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res} ⚜</b></div>`;
+       return `<div class="history-item" style="animation-delay: ${idx * 0.03}s"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res} ${LILY}</b></div>`;
      }).join('');
 
-     const boxRows = (me.boxes||[]).map(b => {
-         if (b.reward > 0) {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ⚜</b></div>`;
-         } else {
-             return `<div class="history-item"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ⚜</b></div>`;
-         }
-     }).join('');
-
-     const minesRows = (me.mines||[]).map(m => {
-         if (m.status === 'cashed') {
-             return `<div class="history-item"><span>💣 Мульти: ${Number(m.multiplier).toFixed(2)}x</span><b class="positive">+${fmt(m.payout)} ⚜</b></div>`;
-         } else {
-             return `<div class="history-item"><span>💣 Взрыв</span><b class="negative">−${fmt(m.bet)} ⚜</b></div>`;
-         }
+     const boxRows = (me.boxes||[]).map((b, idx) => {
+         const delay = (me.history.length + idx) * 0.03;
+         if (b.reward > 0) return `<div class="history-item" style="animation-delay: ${delay}s"><span>📦 Бокс #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ${LILY}</b></div>`;
+         else return `<div class="history-item" style="animation-delay: ${delay}s"><span>📦 Бокс #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ${LILY}</b></div>`;
      }).join('');
 
      cachedHistoryHTML = `
@@ -789,8 +837,6 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
         ${rows || '<div class="muted">Нет ставок</div>'}
         <h3 style="font-size:13px;margin:16px 0 8px;color:var(--gold)">Боксы</h3>
         ${boxRows || '<div class="muted">Нет открытий</div>'}
-        <h3 style="font-size:13px;margin:16px 0 8px;color:var(--gold)">Мины</h3>
-        ${minesRows || '<div class="muted">Нет игр</div>'}
      `;
      return cachedHistoryHTML;
    } catch(e) {
@@ -798,41 +844,27 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    }
  }
 
+ let pollErrors = 0;
+
  async function poll(){
    try {
      const s = await api('/api/state');
+     pollErrors = 0;
      balance = s.balance;
-     renderBalance();
+     renderBalance(); 
      
      const r = s.round;
      const b = s.bet;
-     const m = s.mines;
      
-     if (m) {
-         if (!currentMinesGame || currentMinesGame.id !== m.id) {
-             currentMinesGame = m;
-             isMinesPlaying = true;
-             $('minesSetup').style.display = 'none';
-             $('minesGame').style.display = 'block';
-             $('minesStatusTag').textContent = 'В ИГРЕ';
-             $('minesStatusTag').style.color = 'var(--green)';
-             renderMinesBoard();
-         }
-         currentMinesMultiplier = m.multiplier;
-     } else {
-         if (isMinesPlaying && !isMinesAnimationPlaying) {
-             isMinesPlaying = false;
-             currentMinesGame = null;
-             $('minesSetup').style.display = 'block';
-             $('minesGame').style.display = 'none';
-             $('minesStartBtn').textContent = 'НАЧАТЬ';
-             $('minesStartBtn').disabled = false;
-             $('minesStatusTag').textContent = 'ЖДЕТ';
-             $('minesStatusTag').style.color = 'var(--gold-light)';
-             $('minesCashoutBtn').style.background = '';
-         }
+     if (s.mines && !minesGame) {
+         minesGame = s.mines;
+         showMinesActive();
+         renderMinesGrid();
+     } else if (!s.mines && minesGame) {
+         minesGame = null;
+         showMinesSetup();
      }
-     
+
      if (!r) {
        renderIdle();
        return;
@@ -859,8 +891,13 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      
    } catch(e) {
      console.error(e);
+     pollErrors++;
+     if (pollErrors > 3) {
+         $('status').textContent = 'ОШИБКА СЕТИ...';
+         $('countdown').textContent = 'Проверьте соединение';
+     }
    }
-   pollTimer = setTimeout(poll, 500);
+   pollTimer = setTimeout(poll, 1000);
  }
 
  async function placeBet(){
@@ -868,17 +905,17 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    const isAuto = $('autoToggle').checked;
    const auto = isAuto ? parseFloat($('autoTarget').value) : null;
    
-   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИН 10'; return; }
-   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { $('status').textContent = 'АВТО ≥ 1.01x'; return; }
-   if (bet > balance) { $('status').textContent = 'МАЛО'; return; }
+   if (!Number.isFinite(bet) || bet < 10) { $('status').textContent = 'МИНИМУМ 10'; return; }
+   if (isAuto && (!Number.isFinite(auto) || auto < 1.01)) { $('status').textContent = 'АВТОВЫВОД ≥ 1.01x'; return; }
+   if (bet > balance) { $('status').textContent = 'НЕДОСТАТОЧНО'; return; }
    
    try {
      setPlay('...', true, false);
      const res = await api('/api/bet', { method: 'POST', body: JSON.stringify({ amount: bet, auto_cashout: auto }) });
-     balance = res.balance; renderBalance();
+     balance = res.balance; renderBalance('lose');
      currentBetAmt = bet;
      hasActiveBet = true;
-     setPlay('ПРИНЯТА: ' + fmt(bet), true, false);
+     setPlay('СТАВКА ПРИНЯТА: ' + fmt(bet) + ' ' + LILY, true, false);
    } catch(e) {
      $('status').textContent = 'ОШИБКА: '+e.message;
      poll();
@@ -889,9 +926,9 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    try {
      setPlay('...', true, false);
      const res = await api('/api/cashout', { method: 'POST' });
-     balance = res.balance; renderBalance();
+     balance = res.balance; renderBalance('win');
      hasActiveBet = true; 
-     setPlay('ЗАБРАЛИ: ' + fmt(res.payout), true, false);
+     setPlay('ВЫ ЗАБРАЛИ: ' + fmt(res.payout) + ' ' + LILY, true, false);
    } catch(e) {
      $('status').textContent = 'ОШИБКА: '+e.message;
      poll();
@@ -900,22 +937,17 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
 
  $('play').addEventListener('click', () => {
    const btnText = $('play').textContent;
-   if (btnText === 'СТАВКА') {
-       placeBet();
-   } else if (btnText.includes('ЗАБРАТЬ')) {
-       doCashout();
-   }
+   if (btnText === 'СТАВКА') placeBet();
+   else if (btnText.includes('ЗАБРАТЬ')) doCashout();
  });
 
  $('plus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)+10); };
  $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0)-10); };
 
- // ============ ЛОГИКА БОКСОВ ============
- 
+ // ============ БОКСЫ ============
  const getBoxSVG = (type) => {
      const isRare = type === 2;
      const isEpic = type === 3;
-     
      const bgColor = isEpic ? '#3a0a10' : (isRare ? '#2b0d12' : '#14090b');
      const goldColor = isEpic ? '#F5D77B' : (isRare ? '#D4AF37' : '#8a5a19');
      
@@ -923,48 +955,27 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      <svg class="box-svg ${isEpic ? 'box-epic' : isRare ? 'box-rare' : 'box-common'}" viewBox="0 0 100 100">
          <defs>
              <linearGradient id="boxGrad${type}" x1="0%" y1="0%" x2="0%" y2="100%">
-                 <stop offset="0%" stop-color="${bgColor}" />
-                 <stop offset="100%" stop-color="#050203" />
+                 <stop offset="0%" stop-color="${bgColor}" /><stop offset="100%" stop-color="#050203" />
              </linearGradient>
              <linearGradient id="goldGrad${type}" x1="0%" y1="0%" x2="100%" y2="100%">
-                 <stop offset="0%" stop-color="#FFF5C2" />
-                 <stop offset="50%" stop-color="${goldColor}" />
-                 <stop offset="100%" stop-color="#5B3B0C" />
+                 <stop offset="0%" stop-color="#FFF5C2" /><stop offset="50%" stop-color="${goldColor}" /><stop offset="100%" stop-color="#5B3B0C" />
              </linearGradient>
          </defs>
-         
          <ellipse cx="50" cy="90" rx="35" ry="10" fill="rgba(0,0,0,0.8)"/>
-         
          <rect x="20" y="45" width="60" height="40" rx="4" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}"/>
-         
          <path d="M 15 45 L 50 25 L 85 45 L 50 55 Z" fill="url(#boxGrad${type})" stroke="url(#goldGrad${type})" stroke-width="${isEpic ? 3 : 2}" stroke-linejoin="round"/>
          <path d="M 15 45 Q 50 55 85 45 L 85 50 Q 50 60 15 50 Z" fill="url(#goldGrad${type})" />
-         
-         ${isEpic ? `
-             <rect x="40" y="48" width="20" height="15" rx="2" fill="url(#goldGrad${type})"/>
-             <path d="M 20 45 L 30 50 L 30 60 L 20 55 Z" fill="url(#goldGrad${type})"/>
-             <path d="M 80 45 L 70 50 L 70 60 L 80 55 Z" fill="url(#goldGrad${type})"/>
-         ` : isRare ? `
-             <rect x="42" y="48" width="16" height="12" rx="1" fill="url(#goldGrad${type})"/>
-             <path d="M 20 45 L 25 48 L 25 55 L 20 52 Z" fill="url(#goldGrad${type})"/>
-             <path d="M 80 45 L 75 48 L 75 55 L 80 52 Z" fill="url(#goldGrad${type})"/>
-         ` : `
-             <rect x="45" y="50" width="10" height="8" rx="1" fill="url(#goldGrad${type})"/>
-         `}
-         
-         <g transform="translate(45, 50) scale(0.4)" fill="${isEpic ? '#14090b' : '#050203'}">
-             <path d="M50 10 C40 30 20 20 15 45 C25 40 35 50 40 65 C30 65 20 75 15 90 C30 80 45 80 50 90 C55 80 70 80 85 90 C80 75 70 65 60 65 C65 50 75 40 85 45 C80 20 60 30 50 10 Z" />
-         </g>
-     </svg>
-     `;
+         ${isEpic ? `<rect x="40" y="48" width="20" height="15" rx="2" fill="url(#goldGrad${type})"/><path d="M 20 45 L 30 50 L 30 60 L 20 55 Z" fill="url(#goldGrad${type})"/><path d="M 80 45 L 70 50 L 70 60 L 80 55 Z" fill="url(#goldGrad${type})"/>` : isRare ? `<rect x="42" y="48" width="16" height="12" rx="1" fill="url(#goldGrad${type})"/><path d="M 20 45 L 25 48 L 25 55 L 20 52 Z" fill="url(#goldGrad${type})"/><path d="M 80 45 L 75 48 L 75 55 L 80 52 Z" fill="url(#goldGrad${type})"/>` : `<rect x="45" y="50" width="10" height="8" rx="1" fill="url(#goldGrad${type})"/>`}
+         <g transform="translate(45, 50) scale(0.4)" fill="${isEpic ? '#14090b' : '#050203'}"><use href="#ico-lily" /></g>
+     </svg>`;
  };
 
  function renderBoxes() {
      $('boxesGrid').innerHTML = boxesData.map(b => `
         <div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">
             ${getBoxSVG(b.id)}
-            <div class="box-reward">До ${fmt(b.max_reward)} ⚜</div>
-            <div class="box-cost">${fmt(b.cost)} ⚜</div>
+            <div class="box-reward">До ${fmt(b.max_reward)} ${LILY}</div>
+            <div class="box-cost">${fmt(b.cost)} ${LILY}</div>
         </div>
      `).join('');
  }
@@ -978,36 +989,25 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  window.openRoulette = (boxId, cost) => {
      if (spinning) return;
      if (balance < cost) { alert('Недостаточно средств!'); return; }
-     
-     clearTimeout(spinTimeout1);
-     clearTimeout(spinTimeout2);
-     spinning = false;
-     
-     currentBoxId = boxId;
-     currentBoxCost = cost;
+     clearTimeout(spinTimeout1); clearTimeout(spinTimeout2); spinning = false;
+     currentBoxId = boxId; currentBoxCost = cost;
      
      $('rouletteTitle').textContent = 'Открытие бокса';
      $('rouletteResult').style.opacity = '0';
-     $('rouletteResult').innerHTML = '0 <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-     
-     $('spinBtn').style.display = 'block';
-     $('spinBtn').disabled = false;
-     $('spinBtn').innerHTML = 'Открыть за ' + fmt(cost) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-     
+     $('rouletteResult').innerHTML = '0 ' + LILY;
+     $('rouletteResult').classList.remove('result-pop', 'result-shake');
+     $('spinBtn').style.display = 'flex'; $('spinBtn').disabled = false;
+     $('spinBtn').innerHTML = 'Открыть за ' + fmt(cost) + ' ' + LILY;
      $('closeRouletteBtn').style.display = 'none';
+     $('rouletteTrack').classList.remove('bounce-stop');
      
      const pool = boxId === 1 ? [0, 50, 100, 150, 500, 1000] : boxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
      let initialHtml = '';
-     for(let i=0; i<30; i++) {
-         let fake = pool[Math.floor(Math.random() * pool.length)];
-         initialHtml += `<div class="roulette-item">${fake} ⚜</div>`;
-     }
+     for(let i=0; i<30; i++) initialHtml += `<div class="roulette-item">${pool[Math.floor(Math.random() * pool.length)]} ${LILY}</div>`;
      $('rouletteTrack').innerHTML = initialHtml;
-     
-     $('rouletteTrack').style.transition = 'none';
-     $('rouletteTrack').style.transform = 'translateX(0px)';
-     
+     $('rouletteTrack').style.transition = 'none'; $('rouletteTrack').style.transform = 'translateX(0px)';
      $('rouletteModal').classList.add('open');
+     document.body.style.overflow = 'hidden';
      
      setTimeout(() => {
          const itemWidth = 80;
@@ -1017,79 +1017,78 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      }, 10);
  };
 
- $('closeRouletteBtn').onclick = () => {
-     spinning = false;
-     clearTimeout(spinTimeout1);
-     clearTimeout(spinTimeout2);
-     $('rouletteModal').classList.remove('open');
+ $('closeRouletteBtn').onclick = () => { 
+     spinning = false; clearTimeout(spinTimeout1); clearTimeout(spinTimeout2); 
+     $('rouletteModal').classList.remove('open'); 
+     document.body.style.overflow = '';
  };
 
  $('spinBtn').onclick = async () => {
      if (spinning) return;
-     spinning = true;
-     $('spinBtn').disabled = true;
-     $('spinBtn').textContent = 'Крутим...';
+     spinning = true; $('spinBtn').disabled = true; $('spinBtn').textContent = 'Крутим...';
      
      try {
          const res = await api('/api/boxes/spin', { method: 'POST', body: JSON.stringify({ box_id: currentBoxId }) });
-         balance = res.balance;
-         renderBalance();
-         const winAmount = res.reward;
+         balance = res.balance; renderBalance(res.reward > 0 ? 'win' : 'lose'); const winAmount = res.reward;
          
-         const itemsCount = 50;
-         const winIndex = 45;
-         
+         const itemsCount = 50; const winIndex = 45;
          let html = '';
          const pool = currentBoxId === 1 ? [0, 50, 100, 150, 500, 1000] : currentBoxId === 2 ? [0, 200, 500, 800, 2500, 10000] : [0, 500, 2000, 5000, 10000, 50000];
          
          for (let i = 0; i < itemsCount; i++) {
              if (i === winIndex) {
-                 html += `<div class="roulette-item" style="color:var(--green);">${winAmount} ⚜</div>`;
+                 html += `<div class="roulette-item win-slot" style="color:var(--green);">${winAmount} ${LILY}</div>`;
              } else {
-                 const fake = pool[Math.floor(Math.random() * pool.length)];
-                 html += `<div class="roulette-item">${fake} ⚜</div>`;
+                 html += `<div class="roulette-item">${pool[Math.floor(Math.random() * pool.length)]} ${LILY}</div>`;
              }
          }
          
-         $('rouletteTrack').style.transition = 'none';
-         $('rouletteTrack').style.transform = 'translateX(0px)';
-         $('rouletteTrack').innerHTML = html;
+         $('rouletteTrack').style.transition = 'none'; $('rouletteTrack').style.transform = 'translateX(0px)'; $('rouletteTrack').innerHTML = html;
          
          spinTimeout1 = setTimeout(() => {
              const itemWidth = 80;
              const centerOffset = $('rouletteTrack').parentElement.clientWidth / 2 - itemWidth / 2;
-             const targetX = -(winIndex * itemWidth) + centerOffset + (Math.random() * 40 - 20);
+             const targetX = -(winIndex * itemWidth) + centerOffset;
+             
+             $('rouletteTrack').style.setProperty('--tw', `${targetX}px`);
              
              $('rouletteTrack').style.transition = 'transform 3.5s cubic-bezier(0.15, 0.85, 0.15, 1)';
              $('rouletteTrack').style.transform = `translateX(${targetX}px)`;
              
              spinTimeout2 = setTimeout(() => {
                  spinning = false;
-                 $('rouletteResult').innerHTML = winAmount > 0 ? `+${fmt(winAmount)} <svg style="width:16px;height:16px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>` : `Пусто`;
+                 $('rouletteTrack').classList.add('bounce-stop');
+                 
+                 $('rouletteResult').innerHTML = winAmount > 0 ? `+${fmt(winAmount)} ${LILY}` : `Пусто`;
                  $('rouletteResult').style.color = winAmount > 0 ? 'var(--green)' : 'var(--red)';
                  $('rouletteResult').style.opacity = '1';
                  
-                 $('spinBtn').style.display = 'none';
-                 $('closeRouletteBtn').style.display = 'block';
+                 if (winAmount > 0) {
+                     $('rouletteResult').classList.add('result-pop');
+                 } else {
+                     $('rouletteResult').classList.add('result-shake');
+                 }
+                 
+                 $('spinBtn').style.display = 'none'; $('closeRouletteBtn').style.display = 'flex';
                  loadHistory();
              }, 3600);
-             
-         }, 50);
+         }, 100);
          
      } catch(e) {
          alert('Ошибка: ' + e.message);
-         spinning = false;
-         $('spinBtn').style.display = 'none';
-         $('closeRouletteBtn').style.display = 'block';
+         spinning = false; $('spinBtn').style.display = 'none'; $('closeRouletteBtn').style.display = 'flex';
      }
  };
 
- // ШАНСЫ
- $('showChancesBtn').onclick = async () => {
-     $('chancesModal').classList.add('open');
-     updateChancesUI(1);
+ $('showChancesBtn').onclick = async () => { 
+     $('chancesModal').classList.add('open'); 
+     document.body.style.overflow = 'hidden';
+     updateChancesUI(1); 
  };
- $('chancesClose').onclick = () => $('chancesModal').classList.remove('open');
+ $('chancesClose').onclick = () => { 
+     $('chancesModal').classList.remove('open'); 
+     document.body.style.overflow = '';
+ };
 
  function updateChancesUI(boxId) {
      const chancesMap = {
@@ -1097,11 +1096,9 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
          2: [ {r: 0, c: '30%'}, {r: 200, c: '30%'}, {r: 500, c: '25%'}, {r: 800, c: '10%'}, {r: 2500, c: '4%'}, {r: 10000, c: '1%'} ],
          3: [ {r: 0, c: '40%'}, {r: 500, c: '25%'}, {r: 2000, c: '20%'}, {r: 5000, c: '10%'}, {r: 10000, c: '4%'}, {r: 50000, c: '1%'} ]
      };
-     
      $('chancesList').innerHTML = chancesMap[boxId].map(item => `
          <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--panel2); border-radius:8px; border:1px solid var(--line);">
-             <span>${item.r} ⚜</span>
-             <b style="color:var(--gold);">${item.c}</b>
+             <span>${item.r} ${LILY}</span><b style="color:var(--gold);">${item.c}</b>
          </div>
      `).join('');
  }
@@ -1110,265 +1107,264 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      updateChancesUI(Number(b.dataset.cbox));
  });
 
- // ============ ЛОГИКА МИН ============
- 
- $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)-10); };
- $('minesPlus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)+10); };
-
- $('minesStartBtn').onclick = async () => {
-     if ($('minesStartBtn').disabled) return;
-     const bet = Math.floor(Number($('minesBet').value));
-     const mines = Number($('minesCount').value);
-     if (bet < 10) { alert('Минимальная ставка 10 ⚜'); return; }
-     if (bet > balance) { alert('Недостаточно средств'); return; }
-     
-     try {
-         clearTimeout(minesResetTimeout); 
-         $('minesStartBtn').textContent = '...';
-         $('minesStartBtn').disabled = true;
-         
-         const res = await api('/api/mines/start', { method: 'POST', body: JSON.stringify({ bet, mines_count: mines }) });
-         balance = res.balance;
-         renderBalance();
-         
-         $('minesSetup').style.display = 'none';
-         $('minesGame').style.display = 'block';
-         $('minesResultText').textContent = '';
-         $('minesStatusTag').textContent = 'В ИГРЕ';
-         $('minesStatusTag').style.color = 'var(--green)';
-         
-         currentMinesGame = { id: res.game_id, bet: bet, mines_count: mines, opened_cells: [], multiplier: 1.00 };
-         currentMinesMultiplier = 1.00;
-         renderMinesBoard();
-         
-     } catch(e) {
-         alert('Ошибка: ' + e.message);
-     } finally {
-         $('minesStartBtn').textContent = 'НАЧАТЬ';
-         $('minesStartBtn').disabled = false;
-     }
- };
-
- function renderMinesBoard() {
+ // ============ МИНЫ ============
+ function renderMinesGrid() {
      const grid = $('minesGrid');
-     grid.innerHTML = '';
+     if (!minesGame) { grid.innerHTML = ''; return; }
+     
+     if (grid.children.length !== 25) {
+         grid.innerHTML = '';
+         for (let i = 0; i < 25; i++) {
+             const cell = document.createElement('div');
+             cell.className = 'mine-cell';
+             cell.dataset.i = i;
+             cell.onclick = () => revealMine(i, cell);
+             grid.appendChild(cell);
+         }
+     }
      
      for (let i = 0; i < 25; i++) {
-         const cell = document.createElement('div');
-         cell.className = 'mines-cell';
-         
-         if (currentMinesGame.opened_cells.includes(i)) {
-             cell.classList.add('revealed');
-         } else {
-             cell.onclick = () => handleMinesCellClick(i, cell);
+         const cell = grid.children[i];
+         cell.className = 'mine-cell';
+         cell.textContent = '';
+         if (minesGame.opened_cells.includes(i)) {
+             cell.classList.add('opened');
+             cell.textContent = '💎';
          }
-         
-         grid.appendChild(cell);
      }
-     
-     $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
-     const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-     $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ ' + fmt(winAmount) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-     $('minesCashoutBtn').disabled = currentMinesGame.opened_cells.length === 0;
  }
 
- async function handleMinesCellClick(index, cellElement) {
-     if (!currentMinesGame || currentMinesGame.opened_cells.includes(index) || cellElement.classList.contains('revealed')) return;
+ function showMinesSetup() {
+     $('minesSetup').style.display = 'block';
+     $('minesActive').style.display = 'none';
+     $('minesMultBadge').textContent = 'x1.00';
+     $('minesGrid').classList.remove('grid-lost');
+     renderMinesGrid();
+ }
+
+ function showMinesActive() {
+     $('minesSetup').style.display = 'none';
+     $('minesActive').style.display = 'block';
+     $('minesMultBadge').textContent = 'x' + Number(minesGame.multiplier).toFixed(2);
+     const winAmt = Math.floor(minesGame.bet * minesGame.multiplier);
+     $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmt) + ' ' + LILY;
+     renderMinesGrid();
+ }
+
+ async function revealMine(index, cell) {
+     if (!minesGame || isMinesRevealing || cell.classList.contains('opened')) return;
+     isMinesRevealing = true;
+     
+     cell.classList.add('opened');
+     cell.textContent = '...';
      
      try {
-         cellElement.style.pointerEvents = 'none';
          const res = await api('/api/mines/reveal', { method: 'POST', body: JSON.stringify({ cell_index: index }) });
-         
          if (res.is_mine) {
-             isMinesAnimationPlaying = true; 
-             cellElement.classList.add('mine');
-             $('minesStatusTag').textContent = 'ВЗРЫВ';
-             $('minesStatusTag').style.color = 'var(--red)';
-             $('minesMult').textContent = '0.00x';
-             $('minesResultText').textContent = 'Вы подорвались на мине!';
-             $('minesCashoutBtn').disabled = true;
-             $('minesCashoutBtn').textContent = 'ПОТЕРЯНО';
-             $('minesCashoutBtn').style.background = 'var(--red)';
-             
-             document.querySelectorAll('.mines-cell:not(.revealed)').forEach((c, i) => {
-                 setTimeout(() => {
-                     if (i % 3 === 0) c.style.background = 'rgba(255,113,133,0.3)';
-                 }, i * 50);
-             });
-             
-             minesResetTimeout = setTimeout(() => {
-                 isMinesAnimationPlaying = false; 
-                 isMinesPlaying = false;
-                 currentMinesGame = null;
-                 $('minesSetup').style.display = 'block';
-                 $('minesGame').style.display = 'none';
-                 $('minesStartBtn').textContent = 'НАЧАТЬ';
-                 $('minesStartBtn').disabled = false;
-                 $('minesStatusTag').textContent = 'ЖДЕТ';
-                 $('minesStatusTag').style.color = 'var(--gold-light)';
-                 $('minesCashoutBtn').style.background = '';
-                 loadHistory();
-                 poll();
-             }, 2500);
-             
+             cell.textContent = '💥';
+             cell.classList.add('mine-explode');
+             $('minesGrid').classList.add('grid-lost');
+             balance = res.balance; renderBalance('lose');
+             minesGame = null;
+             setTimeout(showMinesSetup, 1500);
          } else {
-             cellElement.classList.add('revealed');
-             currentMinesMultiplier = res.multiplier;
-             currentMinesGame.opened_cells.push(index);
-             
-             $('minesMult').textContent = currentMinesMultiplier.toFixed(2) + 'x';
-             const winAmount = Math.floor(currentMinesGame.bet * currentMinesMultiplier);
-             $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ ' + fmt(winAmount) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-             $('minesCashoutBtn').disabled = false;
-             $('minesResultText').textContent = 'Найдено безопасных: ' + currentMinesGame.opened_cells.length;
+             cell.textContent = '💎';
+             cell.classList.add('safe-pop');
+             minesGame.opened_cells.push(index);
+             minesGame.multiplier = res.multiplier;
+             if (res.balance) { balance = res.balance; renderBalance('win'); }
              
              if (res.auto_win) {
-                 isMinesAnimationPlaying = true; 
-                 $('minesResultText').textContent = 'Вы открыли все безопасные клетки!';
-                 $('minesCashoutBtn').disabled = true;
-                 $('minesCashoutBtn').innerHTML = 'ВЫИГРАНО +' + fmt(res.payout) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-                 $('minesCashoutBtn').style.background = 'var(--green)';
-                 
-                 minesResetTimeout = setTimeout(() => {
-                     isMinesAnimationPlaying = false; 
-                     isMinesPlaying = false;
-                     currentMinesGame = null;
-                     $('minesSetup').style.display = 'block';
-                     $('minesGame').style.display = 'none';
-                     $('minesStartBtn').textContent = 'НАЧАТЬ';
-                     $('minesStartBtn').disabled = false;
-                     $('minesStatusTag').textContent = 'ЖДЕТ';
-                     $('minesStatusTag').style.color = 'var(--gold-light)';
-                     $('minesCashoutBtn').style.background = '';
-                     loadHistory();
-                     poll();
-                 }, 2500);
+                 minesGame = null;
+                 setTimeout(showMinesSetup, 1500);
+             } else {
+                 $('minesMultBadge').textContent = 'x' + Number(res.multiplier).toFixed(2);
+                 $('minesMultBadge').classList.remove('pulse'); void $('minesMultBadge').offsetWidth; $('minesMultBadge').classList.add('pulse');
+                 const winAmt = Math.floor(minesGame.bet * res.multiplier);
+                 $('minesCashoutBtn').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmt) + ' ' + LILY;
              }
          }
      } catch(e) {
-         console.error(e);
-         cellElement.style.pointerEvents = 'auto';
+         cell.classList.remove('opened'); cell.textContent = '';
+         alert(e.message);
+     }
+     isMinesRevealing = false;
+ }
+
+ $('minesPlus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)+10); };
+ $('minesMinus').onclick = () => { $('minesBet').value = Math.max(10, Number($('minesBet').value||0)-10); };
+ $('minesCountPlus').onclick = () => { $('minesCount').value = Math.min(24, Number($('minesCount').value||0)+1); };
+ $('minesCountMinus').onclick = () => { $('minesCount').value = Math.max(1, Number($('minesCount').value||0)-1); };
+
+ $('minesStartBtn').onclick = async () => {
+     const bet = Math.floor(Number($('minesBet').value));
+     const count = Math.floor(Number($('minesCount').value));
+     if (bet < 10) return alert('Минимум 10');
+     if (bet > balance) return alert('Недостаточно средств');
+     if (count < 1 || count > 24) return alert('От 1 до 24 мин');
+     
+     $('minesStartBtn').disabled = true;
+     try {
+         const res = await api('/api/mines/start', { method: 'POST', body: JSON.stringify({ bet, mines_count: count }) });
+         balance = res.balance; renderBalance('lose');
+         minesGame = { id: res.game_id, bet, mines_count: count, opened_cells: [], multiplier: 1.00, status: 'active' };
+         showMinesActive();
+     } catch(e) { alert(e.message); }
+     $('minesStartBtn').disabled = false;
+ };
+
+ $('minesCashoutBtn').onclick = async () => {
+     if (!minesGame) return;
+     $('minesCashoutBtn').disabled = true;
+     try {
+         const res = await api('/api/mines/cashout', { method: 'POST' });
+         balance = res.balance; renderBalance('win');
+         alert('Вы забрали ' + res.payout + ' ' + LILY);
+         minesGame = null;
+         showMinesSetup();
+     } catch(e) { alert(e.message); }
+     $('minesCashoutBtn').disabled = false;
+ };
+
+ // ============ СВАЙП И МОДАЛКИ ============
+ function switchGameTab(tabId, trackPercent) {
+     document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+     $(tabId).classList.add('active');
+     $('gamesTrack').style.transform = `translateX(-${trackPercent}%)`;
+     
+     document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active-screen'));
+     const index = ['tab-rocket', 'tab-boxes', 'tab-mines'].indexOf(tabId);
+     if(index !== -1) {
+         document.querySelectorAll('.game-screen')[index].classList.add('active-screen');
      }
  }
 
- $('minesCashoutBtn').onclick = async () => {
-     if (!currentMinesGame || currentMinesGame.opened_cells.length === 0 || $('minesCashoutBtn').disabled) return;
-     
-     try {
-         isMinesAnimationPlaying = true; 
-         $('minesCashoutBtn').disabled = true;
-         $('minesCashoutBtn').textContent = '...';
-         
-         const res = await api('/api/mines/cashout', { method: 'POST' });
-         balance = res.balance;
-         renderBalance();
-         
-         $('minesResultText').textContent = 'Успешный вывод!';
-         $('minesCashoutBtn').innerHTML = 'ВЫИГРАНО +' + fmt(res.payout) + ' <svg style="width:12px;height:12px;fill:currentColor;display:inline-block;vertical-align:middle;"><use href="#ico-lily"/></svg>';
-         $('minesCashoutBtn').style.background = 'var(--green)';
-         $('minesStatusTag').textContent = 'ВЫИГРАЛ';
-         
-         minesResetTimeout = setTimeout(() => {
-             isMinesAnimationPlaying = false; 
-             isMinesPlaying = false;
-             currentMinesGame = null;
-             $('minesSetup').style.display = 'block';
-             $('minesGame').style.display = 'none';
-             $('minesStartBtn').textContent = 'НАЧАТЬ';
-             $('minesStartBtn').disabled = false;
-             $('minesStatusTag').textContent = 'ЖДЕТ';
-             $('minesStatusTag').style.color = 'var(--gold-light)';
-             $('minesCashoutBtn').style.background = '';
-             loadHistory();
-             poll();
-         }, 2000);
-         
-     } catch(e) {
-         isMinesAnimationPlaying = false; 
-         alert('Ошибка: ' + e.message);
-         $('minesCashoutBtn').disabled = false;
-         renderMinesBoard();
-     }
- };
+ $('tab-rocket').onclick = () => switchGameTab('tab-rocket', 0);
+ $('tab-boxes').onclick = () => switchGameTab('tab-boxes', 33.333);
+ $('tab-mines').onclick = () => switchGameTab('tab-mines', 66.666);
 
- // СВАЙП МЕЖДУ ИГРАМИ
- $('tab-rocket').onclick = () => {
-     $('tab-rocket').classList.add('active');
-     $('tab-boxes').classList.remove('active');
-     $('tab-mines').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(0%)';
- };
- $('tab-boxes').onclick = () => {
-     $('tab-boxes').classList.add('active');
-     $('tab-rocket').classList.remove('active');
-     $('tab-mines').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(-33.333%)';
- };
- $('tab-mines').onclick = () => {
-     $('tab-mines').classList.add('active');
-     $('tab-rocket').classList.remove('active');
-     $('tab-boxes').classList.remove('active');
-     $('gamesTrack').style.transform = 'translateX(-66.666%)';
- };
+ let touchStartX = 0, touchStartY = 0;
+ const container = $('gamesContainer');
+ let currentTabIndex = 0;
+ const tabIds = ['tab-rocket', 'tab-boxes', 'tab-mines'];
+ const tabPercents = [0, 33.333, 66.666];
+
+ container.addEventListener('touchstart', e => {
+     touchStartX = e.touches[0].clientX;
+     touchStartY = e.touches[0].clientY;
+ }, {passive: true});
+
+ container.addEventListener('touchend', e => {
+     let dx = e.changedTouches[0].clientX - touchStartX;
+     let dy = e.changedTouches[0].clientY - touchStartY;
+     
+     if (Math.abs(dx) > 60 && Math.abs(dy) < 40) {
+         if (dx < 0 && currentTabIndex < 2) {
+             currentTabIndex++;
+             switchGameTab(tabIds[currentTabIndex], tabPercents[currentTabIndex]);
+         } else if (dx > 0 && currentTabIndex > 0) {
+             currentTabIndex--;
+             switchGameTab(tabIds[currentTabIndex], tabPercents[currentTabIndex]);
+         }
+     }
+ }, {passive: true});
+
+ $('tab-rocket').addEventListener('click', () => currentTabIndex = 0);
+ $('tab-boxes').addEventListener('click', () => currentTabIndex = 1);
+ $('tab-mines').addEventListener('click', () => currentTabIndex = 2);
+
 
  document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
    const tab = b.dataset.tab;
    
-   if (tab === 'game') {
-     $('panel').innerHTML = '<h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div>';
-   } 
-   else if (tab === 'history') {
-     if (cachedHistoryHTML) {
-         $('panel').innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
-     } else {
-         $('panel').innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>';
-         $('histContent').innerHTML = await loadHistory();
-     }
-   } 
-   else {
-     try {
-       const me = await api('/api/me');
-       let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ⚜</div><h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Пополнения</h3>`;
-       const paid = (me.deposits || []).filter(d => d.status === 'paid');
-       if (paid.length === 0) { html += '<div class="muted">Пока нет.</div>'; } 
-       else {
-         paid.forEach(d => {
-           const inAmount = Number(d.amount_in).toFixed(0) + ' ' + d.currency;
-           html += `<div class="history-item"><span>${inAmount}</span><b class="positive">+${fmt(d.amount_credit)} ⚜</b></div>`;
-         });
+   const panel = $('panel');
+   panel.classList.add('slide-up');
+   
+   setTimeout(async () => {
+       if (tab === 'game') {
+         panel.innerHTML = '<h3>Как играть</h3><div class="muted">Выбери игру и сделай ставку.</div>';
+       } else if (tab === 'history') {
+         if (cachedHistoryHTML) panel.innerHTML = '<h3>История</h3>' + cachedHistoryHTML;
+         else { panel.innerHTML = '<h3>История</h3><div id="histContent">Загрузка...</div>'; panel.innerHTML = '<h3>История</h3>' + await loadHistory(); }
+       } else if (tab === 'admin') {
+         panel.innerHTML = '<h3>Заявки на вывод</h3><div class="muted">Загрузка...</div>';
+         const html = await loadAdminWithdrawals();
+         panel.innerHTML = '<h3>Заявки на вывод</h3>' + html;
+       } else {
+         try {
+           const me = await api('/api/me');
+           let html = `<h3>Профиль</h3><div class="muted" style="margin-bottom:10px">Баланс: ${fmt(balance)} ${LILY}</div><h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Пополнения</h3>`;
+           const paid = (me.deposits || []).filter(d => d.status === 'paid');
+           if (paid.length === 0) html += '<div class="muted">Пока нет.</div>';
+           else paid.forEach((d, i) => { html += `<div class="history-item" style="animation-delay: ${i*0.03}s"><span>${Number(d.amount_in).toFixed(0)} ${d.currency}</span><b class="positive">+${fmt(d.amount_credit)} ${LILY}</b></div>`; });
+           panel.innerHTML = html;
+         } catch(e) { panel.innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
        }
-       
-       // ВЫВОДЫ
-       html += `<h3 style="font-size:13px;margin-top:12px; color:var(--gold);">Выводы</h3>`;
-       const wds = (me.withdrawals || []);
-       if (wds.length === 0) { html += '<div class="muted">Пока нет.</div>'; }
-       else {
-           wds.forEach(w => {
-               let statusText = w.status === 'pending' ? '⏳ Ожидает' : w.status === 'paid' ? '✅ Выплачено' : '❌ Отклонено';
-               let cls = w.status === 'paid' ? 'positive' : w.status === 'rejected' ? 'negative' : '';
-               html += `<div class="history-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
-                   <div style="display:flex; justify-content:space-between; width:100%;">
-                       <span>TXID: <code style="color:#aaa; font-size:10px;">${w.transaction_id}</code></span>
-                       <b class="${cls}">${statusText}</b>
-                   </div>
-                   <div style="display:flex; justify-content:space-between; width:100%; font-size:10px; color:var(--muted);">
-                       <span>${w.amount_debit} ⚜ → ${Number(w.amount_out).toFixed(4)} ${w.currency}</span>
-                       <span>${new Date(w.created_at).toLocaleDateString()}</span>
-                   </div>
-               </div>`;
-           });
-       }
-       
-       $('panel').innerHTML = html;
-     } catch(e) { $('panel').innerHTML = '<h3>Профиль</h3><div class="muted">Ошибка: ' + e.message + '</div>'; }
-   }
+       panel.classList.remove('slide-up');
+   }, 150);
  });
 
- const modal = $('depositModal');
- $('depositBtn').onclick = async () => { modal.classList.add('open'); await loadRates(); };
- $('depositClose').onclick = () => modal.classList.remove('open');
- modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+ // ============ АДМИН ПАНЕЛЬ ============
+ async function loadAdminWithdrawals() {
+     try {
+         const res = await api('/api/admin/withdrawals');
+         if (!res.withdrawals || res.withdrawals.length === 0) return '<div class="muted">Нет заявок на вывод.</div>';
+         
+         return res.withdrawals.map(w => {
+             let statusBadge = '';
+             if (w.status === 'paid') statusBadge = '<span style="color:var(--green); font-size:10px; border:1px solid var(--green); padding:2px 6px; border-radius:4px;">ОПЛАЧЕНО</span>';
+             else if (w.status === 'rejected') statusBadge = '<span style="color:var(--red); font-size:10px; border:1px solid var(--red); padding:2px 6px; border-radius:4px;">ОТКЛОНЕНО</span>';
+             else statusBadge = '<span style="color:var(--gold); font-size:10px; border:1px solid var(--gold); padding:2px 6px; border-radius:4px;">В ОЖИДАНИИ</span>';
+             
+             return `
+             <div class="admin-card">
+                 <div class="admin-header">
+                     <b>#${w.id} | @${esc(w.username) || 'ID:'+w.telegram_id}</b>
+                     ${statusBadge}
+                 </div>
+                 <div class="admin-details">
+                     Сумма: <b>${fmt(w.amount_debit)} ${LILY}</b><br>
+                     К выплате: <b>${Number(w.amount_out).toFixed(6)} ${w.currency}</b><br>
+                     Адрес: <code style="color:var(--gold-light)">${esc(w.address)}</code>
+                 </div>
+                 ${w.status === 'pending' ? `
+                 <div class="admin-actions">
+                     <button class="btn-approve" onclick="approveW(${w.id})">✅ Выплачено</button>
+                     <button class="btn-reject" onclick="rejectW(${w.id})">❌ Отклонить</button>
+                 </div>
+                 ` : ''}
+             </div>`;
+         }).join('');
+     } catch(e) {
+         return '<div class="muted" style="color:var(--red)">Ошибка загрузки заявок: ' + e.message + '</div>';
+     }
+ }
+
+ window.approveW = async (id) => {
+     if (!confirm('Подтвердить, что вы перевели средства?')) return;
+     try {
+         await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Paid manually via WebApp' }) });
+         document.querySelector('[data-tab="admin"]').click(); // Обновляем панель
+     } catch(e) { alert('Ошибка: ' + e.message); }
+ };
+
+ window.rejectW = async (id) => {
+     if (!confirm('Отклонить заявку? Средства вернутся на баланс игроку.')) return;
+     try {
+         await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id, comment: 'Rejected via WebApp' }) });
+         document.querySelector('[data-tab="admin"]').click(); // Обновляем панель
+     } catch(e) { alert('Ошибка: ' + e.message); }
+ };
+
+ function toggleModal(id, show) {
+     if (show) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+     else { $(id).classList.remove('open'); document.body.style.overflow = ''; }
+ }
+
+ $('depositBtn').onclick = async () => { toggleModal('depositModal', true); await loadRates(); };
+ $('depositClose').onclick = () => toggleModal('depositModal', false);
+ $('depositModal').onclick = (e) => { if (e.target === $('depositModal')) toggleModal('depositModal', false); };
 
  document.querySelectorAll('[data-deptab]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-deptab]').forEach(x => x.classList.toggle('active', x === b));
@@ -1389,7 +1385,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  document.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-asset]').forEach(x => x.classList.toggle('active', x === b));
    currentAsset = b.dataset.asset;
-   $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ⚜';
+   $('cryptoRate').innerHTML = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ' + LILY;
    updateCryptoCredit();
  });
  $('cryptoAmount').oninput = updateCryptoCredit;
@@ -1398,23 +1394,15 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  async function loadRates(){
    try {
      const r = await api('/api/rates');
-     starsRate = r.stars_to_orbit;
-     assetRates = r.asset_rates;
-     $('starsRate').textContent = '1 ⭐ = ' + starsRate + ' ⚜';
-     $('cryptoRate').textContent = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ⚜';
+     starsRate = r.stars_to_orbit; assetRates = r.asset_rates;
+     $('starsRate').innerHTML = '1 ⭐ = ' + starsRate + ' ' + LILY;
+     $('cryptoRate').innerHTML = '1 ' + currentAsset + ' = ' + (assetRates[currentAsset]||0) + ' ' + LILY;
      updateStarsCredit(); updateCryptoCredit(); updateWdCredit();
    } catch(e){}
  }
 
- function updateStarsCredit(){
-   const a = Math.max(0, Math.floor(Number($('starsAmount').value)||0));
-   $('starsCredit').textContent = fmt(a * starsRate) + ' ⚜';
- }
- function updateCryptoCredit(){
-   const a = Math.max(0, Number($('cryptoAmount').value)||0);
-   const rate = assetRates[currentAsset] || 0;
-   $('cryptoCredit').textContent = fmt(a * rate) + ' ⚜';
- }
+ function updateStarsCredit() { $('starsCredit').innerHTML = fmt(Math.max(0, Math.floor(Number($('starsAmount').value)||0) * starsRate)) + ' ' + LILY; }
+ function updateCryptoCredit() { $('cryptoCredit').innerHTML = fmt(Math.max(0, Number($('cryptoAmount').value)||0) * (assetRates[currentAsset] || 0)) + ' ' + LILY; }
 
  $('buyStars').onclick = async () => {
    const amount = Math.floor(Number($('starsAmount').value)||0);
@@ -1425,10 +1413,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
      if (tg?.openInvoice) {
        tg.openInvoice(res.invoice_url, async (status) => {
          btn.disabled = false; btn.textContent = old;
-         if (status === 'paid') {
-           modal.classList.remove('open');
-           setTimeout(async () => { try { const me = await api('/api/me'); balance = me.balance; renderBalance(); } catch(e){} }, 1500);
-         }
+         if (status === 'paid') { toggleModal('depositModal', false); setTimeout(async () => { try { const me = await api('/api/me'); balance = me.balance; renderBalance('win'); } catch(e){} }, 1500); }
        });
      } else { window.open(res.invoice_url, '_blank'); btn.disabled = false; btn.textContent = old; }
    } catch(e) { $('status').textContent = 'ОШИБКА: ' + e.message; btn.disabled = false; btn.textContent = old; }
@@ -1440,7 +1425,7 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
    const btn = $('buyCrypto'); btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
    try {
      const res = await api('/api/deposit/crypto/invoice', { method: 'POST', body: JSON.stringify({ asset: currentAsset, amount }) });
-     modal.classList.remove('open');
+     toggleModal('depositModal', false);
      if (tg?.openTelegramLink) tg.openTelegramLink(res.pay_url); else window.open(res.pay_url, '_blank');
      $('status').textContent = 'ОЖИДАНИЕ ОПЛАТЫ...';
      btn.disabled = false; btn.textContent = old;
@@ -1448,79 +1433,86 @@ input:checked+.slider:before{transform:translateX(clamp(10px, 3vw, 16px));backgr
  };
 
  let wdAsset = 'TON';
- const wdModal = $('withdrawModal');
- $('withdrawBtn').onclick = () => { wdModal.classList.add('open'); updateWdCredit(); };
- $('withdrawClose').onclick = () => wdModal.classList.remove('open');
- wdModal.onclick = (e) => { if (e.target === wdModal) wdModal.classList.remove('open'); };
+ $('withdrawBtn').onclick = () => { toggleModal('withdrawModal', true); updateWdCredit(); };
+ $('withdrawClose').onclick = () => toggleModal('withdrawModal', false);
+ $('withdrawModal').onclick = (e) => { if (e.target === $('withdrawModal')) toggleModal('withdrawModal', false); };
 
  document.querySelectorAll('[data-wdasset]').forEach(b => b.onclick = () => {
    document.querySelectorAll('[data-wdasset]').forEach(x => x.classList.toggle('active', x === b));
    wdAsset = b.dataset.wdasset;
-   $('wdRateLabel').textContent = `1 ${wdAsset} = ${assetRates[wdAsset]} ⚜`;
+   $('wdRateLabel').innerHTML = `1 ${wdAsset} = ${assetRates[wdAsset]} ${LILY}`;
    $('wdAddress').placeholder = `Вставь адрес ${wdAsset}...`;
    updateWdCredit();
  });
 
  $('wdAmount').oninput = updateWdCredit;
 
- function updateWdCredit() {
-   const orbit = Number($('wdAmount').value) || 0;
-   const rate = assetRates[wdAsset] || 1;
-   $('wdCredit').textContent = (orbit / rate).toFixed(6) + ' ' + wdAsset;
- }
+ function updateWdCredit() { $('wdCredit').textContent = ((Number($('wdAmount').value) || 0) / (assetRates[wdAsset] || 1)).toFixed(6) + ' ' + wdAsset; }
 
  $('submitWithdraw').onclick = async () => {
    const amount = Number($('wdAmount').value);
    const address = $('wdAddress').value.trim();
    const btn = $('submitWithdraw');
-   if (amount < 500) { alert('Минимум 500 ⚜'); return; }
-   if (address.length < 10) { alert('Введи корректный адрес кошелька'); return; }
+   if (amount < 500) { alert('Минимум 500'); return; }
+   if (address.length < 10) { alert('Введи корректный адрес'); return; }
    btn.disabled = true; btn.textContent = '...';
    try {
-     const res = await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
-     alert(`✅ Заявка создана!\n\nНомер заявки (TXID): ${res.tx_id}\n\nСохраните его для обращения в поддержку.`);
-     wdModal.classList.remove('open'); $('wdAmount').value = ''; $('wdAddress').value = '';
-     const me = await api('/api/me'); balance = me.balance; renderBalance();
+     await api('/api/withdraw/request', { method: 'POST', body: JSON.stringify({ amount_orbit: amount, asset: wdAsset, address: address }) });
+     alert('Заявка создана! Ожидайте выплату.');
+     toggleModal('withdrawModal', false); $('wdAmount').value = ''; $('wdAddress').value = '';
+     const me = await api('/api/me'); balance = me.balance; renderBalance('lose');
    } catch(e) { alert('Ошибка: ' + e.message); } finally { btn.disabled = false; btn.textContent = 'Создать заявку'; }
  };
 
+ function createRipple(event) {
+     const button = event.currentTarget;
+     if (button.disabled) return;
+     const circle = document.createElement("span");
+     const diameter = Math.max(button.clientWidth, button.clientHeight);
+     const radius = diameter / 2;
+     circle.style.width = circle.style.height = `${diameter}px`;
+     circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+     circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+     circle.classList.add("ripple");
+     const ripple = button.querySelector(".ripple");
+     if (ripple) ripple.remove();
+     button.appendChild(circle);
+ }
+ document.querySelectorAll('.action, .play, .dep-btn, .step, .tab, .game-tab, .box-card').forEach(btn => {
+     btn.addEventListener('click', createRipple);
+ });
+
  async function boot(){
-   if (tg?.initDataUnsafe?.user) {
-     const u = tg.initDataUnsafe.user;
-     $('avatar').innerHTML = '<svg style="width:18px;height:18px;fill:currentColor;"><use href="#ico-lily"/></svg>';
-   }
-   
+   if (tg?.initDataUnsafe?.user) $('avatar').textContent = (tg.initDataUnsafe.user.first_name || 'S').slice(0,1).toUpperCase();
    renderBoxes();
-
-   await loadRates();
    
-   try {
-     const res = await fetch(API_BASE + '/api/boxes/info');
-     const data = await res.json();
-     if (data.boxes && data.boxes.length > 0) {
-         boxesData = data.boxes;
-         renderBoxes();
-     }
-   } catch(e) { console.error('Boxes info error', e); }
-
-   try { const me = await api('/api/me'); balance = me.balance; } catch(e){}
-   renderBalance();
-   
-   await loadHistory();
-
-   try {
-     const res = await fetch(API_BASE + '/api/recent-crashes');
-     const data = await res.json();
-     if (data.crashes) {
-         historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' }));
-         updateHistoryStrip();
-     }
-   } catch(e) {}
-
    poll();
    fetchLiveFeed();
    setInterval(fetchLiveFeed, 1000); 
    requestAnimationFrame(animate);
+
+   // Проверка на админа
+   try {
+       await api('/api/admin/withdrawals');
+       $('nav-admin').style.display = 'block';
+   } catch(e) {}
+
+   await loadRates();
+   
+   try {
+       const res = await fetch(API_BASE + '/api/boxes/info');
+       const data = await res.json();
+       if (data.boxes && data.boxes.length > 0) { boxesData = data.boxes; renderBoxes(); }
+   } catch(e) { console.error('Boxes info error', e); }
+
+   try { const me = await api('/api/me'); balance = me.balance; renderBalance(); } catch(e){}
+   await loadHistory();
+
+   try {
+       const res = await fetch(API_BASE + '/api/recent-crashes');
+       const data = await res.json();
+       if (data.crashes) { historyData = data.crashes.map(c => ({ mult: c, status: 'crashed' })); updateHistoryStrip(); }
+   } catch(e) {}
  }
  boot();
 })();
