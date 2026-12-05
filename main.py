@@ -553,6 +553,69 @@ def admin_reject(data: ApproveIn, authorization: str | None = Header(default=Non
 
     return {"ok": True}
 
+# ---------- ADMIN WEB APP API ----------
+class AdminUserAction(BaseModel):
+    target_id: int
+    amount: int = 0
+    action: str # 'add', 'set', 'check'
+
+@app.post("/api/admin/user_action")
+def admin_user_action(data: AdminUserAction, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
+    
+    with db() as conn:
+        p = conn.execute("SELECT telegram_id, username, first_name, balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()
+        if not p: raise HTTPException(404, "Игрок не найден")
+        
+        if data.action == 'check':
+            return {"ok": True, "msg": f"Игрок: @{p['username'] or p['first_name']}\nТекущий баланс: {p['balance']} ◈"}
+            
+        if data.action == 'add':
+            conn.execute("UPDATE players SET balance = balance + %s WHERE telegram_id=%s", (data.amount, data.target_id))
+            msg = f"Начислено {data.amount} ◈"
+        elif data.action == 'set':
+            conn.execute("UPDATE players SET balance = %s WHERE telegram_id=%s", (data.amount, data.target_id))
+            msg = f"Баланс изменен на {data.amount} ◈"
+        else:
+            raise HTTPException(400, "Неверное действие")
+            
+        new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()["balance"]
+        return {"ok": True, "msg": f"{msg}\nНовый баланс: {new_bal} ◈"}
+
+@app.get("/api/admin/diagnostics")
+def admin_diagnostics(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
+    
+    webhook_status = "❌ Ошибка"
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=3).json()
+        if r.get("ok") and r["result"].get("url"):
+            webhook_status = f"✅ Активен ({r['result']['url']})"
+        else:
+            webhook_status = "❌ Не установлен"
+    except: pass
+
+    with db() as conn:
+        pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
+        db_status = "✅ Подключена"
+        
+    return {
+        "admin_id": f"✅ ADMIN_ID: Настроен ({ADMIN_ID}). Твой ID: {user['id']}.",
+        "db": f"✅ База данных: {db_status}.",
+        "webhook": f"✅ Webhook: {webhook_status}.",
+        "cryptopay": f"{'✅' if CRYPTOPAY_TOKEN else '❌'} CryptoPay: Токен {'задан' if CRYPTOPAY_TOKEN else 'отсутствует'}.",
+        "pending": pending
+    }
+
+@app.post("/api/admin/test_notify")
+def admin_test_notify(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
+    send_admin_msg("🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!")
+    return {"ok": True}
+
 # ---------- WEBHOOKS ----------
 @app.post("/api/telegram/webhook")
 async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = Header(default="")):
