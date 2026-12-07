@@ -48,6 +48,7 @@ MAX_STARS = 10000
 MIN_CRYPTO_ORBIT = 100
 MAX_CRYPTO_ORBIT = 1_000_000
 MIN_WITHDRAW_ORBIT = 500
+WITHDRAW_UNLOCK_SOLA = 2000
 
 BOX_1_CHANCES = [{"reward": 0, "chance": 0.25}, {"reward": 20, "chance": 0.30}, {"reward": 50, "chance": 0.25}, {"reward": 100, "chance": 0.15}, {"reward": 250, "chance": 0.04}, {"reward": 500, "chance": 0.01}]
 BOX_2_CHANCES = [{"reward": 0, "chance": 0.30}, {"reward": 100, "chance": 0.30}, {"reward": 200, "chance": 0.25}, {"reward": 500, "chance": 0.10}, {"reward": 1000, "chance": 0.04}, {"reward": 3000, "chance": 0.01}]
@@ -168,8 +169,9 @@ async def game_loop():
                     auto_bets = conn.execute("SELECT b.* FROM bets b WHERE b.round_id=%s AND b.status='active' AND b.auto_cashout IS NOT NULL AND b.auto_cashout <= %s FOR UPDATE", (round_id, mult)).fetchall()
                     for bet in auto_bets:
                         payout = int(bet["amount"] * float(bet["auto_cashout"]))
+                        profit = max(0, payout - bet["amount"])
                         upd = conn.execute("UPDATE bets SET status='cashed', cashout_multiplier=%s, payout=%s WHERE id=%s AND status='active' RETURNING id", (bet["auto_cashout"], payout, bet["id"])).fetchone()
-                        if upd: conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, payout, bet["telegram_id"]))
+                        if upd: conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, profit, bet["telegram_id"]))
                 await asyncio.sleep(0.1)
             with db() as conn:
                 conn.execute("UPDATE rounds SET status='crashed' WHERE id=%s AND status='running'", (round_id,))
@@ -241,7 +243,7 @@ async def shutdown(): pool.close()
 def health(): return {"ok": True}
 
 @app.get("/api/rates")
-def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": get_dynamic_rates(), "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT}
+def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": get_dynamic_rates(), "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT, "unlock_sola": WITHDRAW_UNLOCK_SOLA}
 
 @app.get("/api/feed")
 def feed():
@@ -294,6 +296,13 @@ def me(authorization: str | None = Header(default=None)):
         withdrawals = conn.execute("SELECT id, ticket_number, amount_debit, amount_out, currency, address, status, admin_comment, created_at, updated_at FROM withdrawals WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (user["id"],)).fetchall()
     return {"telegram_id": user["id"], "balance": player["balance"], "total_earned": player["total_earned"], "reward_claimed": player["reward_claimed"], "username": player["username"], "first_name": player["first_name"], "history": rounds, "boxes": boxes, "mines": mines, "deposits": deposits, "withdrawals": withdrawals}
 
+@app.post("/api/acknowledge_unlock")
+def acknowledge_unlock(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    with db() as conn:
+        conn.execute("UPDATE players SET reward_claimed = TRUE WHERE telegram_id = %s", (user["id"],))
+    return {"ok": True}
+
 class BetIn(BaseModel):
     amount: int = Field(ge=MIN_BET, le=MAX_BET)
     auto_cashout: float | None = Field(default=None, ge=1.01, le=1000)
@@ -323,21 +332,11 @@ def cashout(authorization: str | None = Header(default=None)):
         mult = calc_multiplier(max(0, (now() - r["start_time"]).total_seconds()))
         if mult >= float(r["crash_point"]): raise HTTPException(400, "Ракета уже упала")
         payout = int(bet["amount"] * mult)
+        profit = max(0, payout - bet["amount"])
         upd = conn.execute("UPDATE bets SET status='cashed', cashout_multiplier=%s, payout=%s WHERE id=%s AND status='active' RETURNING id", (mult, payout, bet["id"])).fetchone()
         if not upd: raise HTTPException(400, "Ставка уже закрыта")
-        conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, payout, user["id"]))
+        conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, profit, user["id"]))
         return {"ok": True, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"], "payout": payout, "multiplier": mult}
-
-@app.post("/api/claim_reward")
-def claim_reward(authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
-    with db() as conn:
-        p = conn.execute("SELECT total_earned, reward_claimed FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
-        if not p: raise HTTPException(404, "User not found")
-        if p["reward_claimed"]: raise HTTPException(400, "Reward already claimed")
-        if p["total_earned"] < 2000: raise HTTPException(400, "Not enough progress")
-        conn.execute("UPDATE players SET balance = balance + 1000, reward_claimed = TRUE WHERE telegram_id=%s", (user["id"],))
-        return {"ok": True, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]}
 
 @app.get("/api/boxes/info")
 def boxes_info():
@@ -372,7 +371,8 @@ def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
                 pos_rewards = [c["reward"] for c in pos_chances]
                 pos_probs = [c["chance"] for c in pos_chances]
                 result = random.choices(pos_rewards, weights=pos_probs, k=1)[0]
-        if result > 0: conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (result, result, user["id"]))
+        profit = max(0, result - cost)
+        if result > 0: conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (result, profit, user["id"]))
         conn.execute("INSERT INTO box_openings (telegram_id, box_type, cost, reward) VALUES (%s, %s, %s, %s)", (user["id"], data.box_id, cost, result))
         new_balance = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
     return {"ok": True, "reward": result, "balance": new_balance}
@@ -416,7 +416,8 @@ def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default
         new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
         if len(opened) == 25 - game["mines_count"]:
             payout = int(game["bet"] * new_mult)
-            conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, payout, user["id"]))
+            profit = max(0, payout - game["bet"])
+            conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, profit, user["id"]))
             conn.execute("UPDATE mines_games SET status='cashed', opened_cells=%s, multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s", (opened, new_mult, payout, game["id"]))
             return {"ok": True, "is_mine": False, "cell": data.cell_index, "multiplier": new_mult, "auto_win": True, "payout": payout, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]}
         conn.execute("UPDATE mines_games SET opened_cells=%s, multiplier=%s WHERE id=%s", (opened, new_mult, game["id"]))
@@ -432,7 +433,8 @@ def mines_cashout(authorization: str | None = Header(default=None)):
         if len(opened) == 0: raise HTTPException(400, "Вы не открыли ни одной клетки")
         new_mult = calc_mines_multiplier(game["mines_count"], len(opened))
         payout = int(game["bet"] * new_mult)
-        conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, payout, user["id"]))
+        profit = max(0, payout - game["bet"])
+        conn.execute("UPDATE players SET balance=balance+%s, total_earned=total_earned+%s WHERE telegram_id=%s", (payout, profit, user["id"]))
         conn.execute("UPDATE mines_games SET status='cashed', multiplier=%s, payout=%s, ended_at=NOW() WHERE id=%s AND status='active'", (new_mult, payout, game["id"]))
         return {"ok": True, "balance": conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"], "payout": payout, "multiplier": new_mult}
 
@@ -487,9 +489,9 @@ def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=No
     with db() as conn:
         ensure_user(conn, user)
         if not is_admin:
-            p_info = conn.execute("SELECT reward_claimed FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
-            if not p_info or not p_info["reward_claimed"]:
-                raise HTTPException(400, "Вывод доступен только после накопления 2000 SOLA и получения награды.")
+            p_info = conn.execute("SELECT total_earned FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()
+            if not p_info or p_info["total_earned"] < WITHDRAW_UNLOCK_SOLA:
+                raise HTTPException(400, f"Вывод доступен только после накопления {WITHDRAW_UNLOCK_SOLA} SOLA чистого профита.")
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         pending_total = conn.execute("SELECT COALESCE(SUM(amount_debit), 0) as total FROM withdrawals WHERE telegram_id=%s AND status='pending'", (user["id"],)).fetchone()["total"]
         if pending_total + data.amount_orbit > p["balance"]: raise HTTPException(400, "Сумма всех активных заявок превышает ваш баланс")
