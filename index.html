@@ -131,8 +131,48 @@ body[data-theme="dark"] .icon-moon { display: block; }
 
 .flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
 .flight-svg .path-line { fill: none; stroke: var(--line); stroke-width: 4; stroke-dasharray: 4 4; }
-.explosion { position: absolute; width: 80px; height: 80px; background: var(--red); opacity: 0; transition: opacity 0.1s; z-index: 4; transform: translate(-50%, -50%) scale(0); pointer-events: none; border-radius: 50%; filter: blur(2px); }
-.explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+
+/* НОВАЯ АНИМАЦИЯ ВЗРЫВА */
+.explosion {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: var(--red);
+    border-radius: 50%;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 4;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+    box-shadow: 0 0 20px var(--red), 0 0 40px var(--line);
+}
+.explosion.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(2);
+}
+.explosion.active::before, .explosion.active::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 2px dashed var(--line);
+    border-radius: 50%;
+    animation: blast 0.5s ease-out forwards;
+}
+.explosion.active::after {
+    animation-delay: 0.1s;
+    border-color: var(--red);
+}
+@keyframes blast {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* ПЛАМЯ РАКЕТЫ */
+.flame { animation: flicker 0.1s infinite alternate; transform-origin: right center; }
+@keyframes flicker {
+    0% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(0.8); opacity: 0.8; }
+}
 
 .controls { padding-top: 16px; }
 .labelrow { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
@@ -309,7 +349,14 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
                 <svg class="flight-svg" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
                     <path id="flightPathLine" class="path-line" d="M 30 180" />
                     <g id="rocketGroup" transform="translate(30, 180)">
-                        <polygon points="0,0 15,5 15,-5" fill="var(--line)" />
+                        <!-- Flame -->
+                        <path d="M -5 -3 L -15 0 L -5 3 Z" fill="var(--red)" class="flame" />
+                        <!-- Inner Flame -->
+                        <path d="M -5 -1.5 L -10 0 L -5 1.5 Z" fill="var(--line)" />
+                        <!-- Body -->
+                        <path d="M 0 -5 L 10 -5 L 15 0 L 10 5 L 0 5 Z" fill="var(--line)" />
+                        <!-- Window -->
+                        <circle cx="8" cy="0" r="2" fill="var(--bg)" />
                     </g>
                 </svg>
                 <div class="explosion" id="explosion"></div>
@@ -546,6 +593,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  let balance = 0; let historyData = []; let lastRoundId = null;
  let localStartTime = 0; let isRunning = false; let currentBetAmt = 0; let hasActiveBet = false;
  let minesGame = null; let isMinesRevealing = false;
+ let predictedStartTime = 0; // НОВАЯ ПЕРЕМЕННАЯ ДЛЯ СИНХРОНИЗАЦИИ
 
  const P0 = { x: 30, y: 180 }; const P1 = { x: 100, y: 180 }; const P2 = { x: 250, y: 50 }; const P3 = { x: 370, y: 30 };
  let boxesData = [
@@ -611,13 +659,20 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
    isRunning = false; lastStatus = 'idle'; $('mult').firstChild.textContent = '1.00x';
    $('status').textContent = 'ОЖИДАНИЕ'; $('countdown').textContent = '';
    setPlay('ОЖИДАНИЕ', true, false); resetArena();
+   predictedStartTime = 0;
  }
 
  function renderWaiting(r, b){
+   if (r.remaining <= 0) return; // Защита от перезаписи локального запуска
    isRunning = false;
    if (lastStatus !== 'waiting') { resetArena(); lastStatus = 'waiting'; }
    $('mult').firstChild.textContent = '1.00x'; $('status').textContent = 'ОЖИДАНИЕ СТАВОК';
    const sec = Math.max(0, Math.ceil(r.remaining)); $('countdown').innerHTML = 'ЗАПУСК ЧЕРЕЗ '+sec+' СЕК';
+   
+   if (r.starts_at) {
+       predictedStartTime = new Date(r.starts_at).getTime();
+   }
+   
    if (b) { hasActiveBet = true; if (!['...', ''].includes($('play').textContent)) setPlay('СТАВКА ПРИНЯТА: ' + fmt(b.amount) + ' ' + LILY, true, false); } 
    else { hasActiveBet = false; if (!['...', ''].includes($('play').textContent)) setPlay('СДЕЛАТЬ СТАВКУ', false, false); }
  }
@@ -639,13 +694,22 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
  function triggerExplosion(crashVal, pt) {
    if (lastStatus === 'crashed') return;
-   isRunning = false; lastStatus = 'crashed';
+   isRunning = false; 
+   lastStatus = 'crashed';
+   predictedStartTime = 0;
+   
    $('rocketGroup').style.opacity = '0';
-   $('explosion').style.left = (pt.x / 400) * 100 + '%'; $('explosion').style.top = (pt.y / 210) * 100 + '%';
+   $('explosion').style.left = (pt.x / 400) * 100 + '%'; 
+   $('explosion').style.top = (pt.y / 210) * 100 + '%';
    $('explosion').classList.add('active');
-   $('mult').className = 'mult crashed'; $('mult').firstChild.textContent = Number(crashVal).toFixed(2) + 'x';
-   $('status').textContent = 'КРАШ'; $('countdown').textContent = '';
+   
+   $('mult').className = 'mult crashed'; 
+   $('mult').firstChild.textContent = Number(crashVal).toFixed(2) + 'x';
+   $('status').textContent = 'КРАШ'; 
+   $('countdown').textContent = '';
    setPlay('ОЖИДАНИЕ', true, false);
+   
+   setTimeout(() => { $('explosion').classList.remove('active'); }, 800);
  }
 
  function updateHistoryStrip() {
@@ -675,15 +739,43 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  let lastFeedHtml = '';
 
  function animate() {
+   const now = Date.now();
+   
+   // ЛОКАЛЬНЫЙ ПРЕДИКТИВНЫЙ ЗАПУСК
+   if (!isRunning && predictedStartTime > 0 && now >= predictedStartTime) {
+       isRunning = true;
+       localStartTime = predictedStartTime;
+       $('starsBg').classList.add('active');
+       $('status').textContent = 'В ПОЛЕТЕ';
+       $('countdown').innerHTML = 'ЗАБИРАЙ ДО КРАША!';
+       $('mult').classList.remove('crashed');
+       if (hasActiveBet) setPlay('ЗАБРАТЬ', false, true);
+       else setPlay('ОЖИДАНИЕ', true, false);
+   }
+
    if (isRunning) {
-     const elapsed = (Date.now() - localStartTime) / 1000;
-     const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01); $('mult').firstChild.textContent = m.toFixed(2) + 'x';
-     const t = Math.min(1, Math.log2(Math.max(1, m)) / 5); const pt = getBezierPoint(t); const angle = getBezierAngle(t);
-     let d = `M ${P0.x} ${P0.y} `; const steps = 30;
-     for (let i = 1; i <= steps; i++) { const tt = (i / steps) * t; const p = getBezierPoint(tt); d += `L ${p.x} ${p.y} `; }
+     const elapsed = (now - localStartTime) / 1000;
+     const m = 1.00 + (Math.floor(elapsed * (100 / 6.0)) * 0.01); 
+     $('mult').firstChild.textContent = m.toFixed(2) + 'x';
+     
+     const t = Math.min(1, Math.log2(Math.max(1, m)) / 5); 
+     const pt = getBezierPoint(t); 
+     const angle = getBezierAngle(t);
+     
+     let d = `M ${P0.x} ${P0.y} `; 
+     const steps = 30;
+     for (let i = 1; i <= steps; i++) { 
+         const tt = (i / steps) * t; 
+         const p = getBezierPoint(tt); 
+         d += `L ${p.x} ${p.y} `; 
+     }
      $('flightPathLine').setAttribute('d', d);
      $('rocketGroup').setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${angle})`);
-     if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) { const winAmount = Math.floor(currentBetAmt * m); $('play').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' ' + LILY; }
+     
+     if (lastStatus === 'running' && hasActiveBet && $('play').textContent.includes('ЗАБРАТЬ')) { 
+         const winAmount = Math.floor(currentBetAmt * m); 
+         $('play').innerHTML = 'ЗАБРАТЬ · ' + fmt(winAmount) + ' ' + LILY; 
+     }
    }
    requestAnimationFrame(animate);
  }
@@ -713,15 +805,37 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      const r = s.round; const b = s.bet;
      if (s.mines && !minesGame) { minesGame = s.mines; showMinesActive(); renderMinesGrid(); } 
      else if (!s.mines && minesGame) { minesGame = null; showMinesSetup(); }
+     
      if (!r) { renderIdle(); return; }
-     if (r.status === 'waiting') renderWaiting(r, b); 
-     else if (r.status === 'running') renderRunning(r, b); 
+     
+     if (r.status === 'waiting') {
+         if (r.remaining > 0) {
+             renderWaiting(r, b);
+         } else {
+             // Ожидание закончилось, но сервер ещё не переключил статус. 
+             // Мы уже локально запустили анимацию, просто обновляем кнопку.
+             if (b) {
+                 hasActiveBet = true;
+                 if (!['...', ''].includes($('play').textContent)) setPlay('СТАВКА ПРИНЯТА: ' + fmt(b.amount) + ' ' + LILY, true, false);
+             } else {
+                 hasActiveBet = false;
+                 if (!['...', ''].includes($('play').textContent)) setPlay('СДЕЛАТЬ СТАВКУ', false, false);
+             }
+         }
+     } 
+     else if (r.status === 'running') {
+         if (!isRunning) {
+             isRunning = true;
+             localStartTime = new Date(r.start_time).getTime();
+         }
+         renderRunning(r, b);
+     } 
      else if (r.status === 'crashed') {
        if (lastRoundId !== r.id) { lastRoundId = r.id; historyData.unshift({ mult: r.crash_point, status: 'crashed' }); historyData = historyData.slice(0, 20); updateHistoryStrip(); }
        const t = Math.min(1, Math.log2(Math.max(1, Number(r.crash_point))) / 5); const pt = getBezierPoint(t); triggerExplosion(r.crash_point, pt);
      }
    } catch(e) { $('status').textContent = 'ОШИБКА СЕТИ'; $('countdown').textContent = e.message === 'AbortError' ? 'СЕРВЕР СПИТ...' : 'ОШИБКА: ' + e.message; }
-   pollTimer = setTimeout(poll, 2000);
+   pollTimer = setTimeout(poll, 1000);
  }
  let pollTimer = null;
 
@@ -886,7 +1000,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
          
          let html = '';
 
-         // 1. ДИАГНОСТИКА
          html += `
          <div class="admin-section">
              <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
@@ -899,7 +1012,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
              </div>
          </div>`;
 
-         // 2. УПРАВЛЕНИЕ ИГРОКАМИ
          html += `
          <div class="admin-section">
              <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
@@ -918,7 +1030,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
              </div>
          </div>`;
 
-         // 3. ЗАЯВКИ НА ВЫВОД
          const pendingWd = (wd.withdrawals||[]).filter(w => w.status==='pending');
          html += `
          <div class="admin-section">
@@ -938,7 +1049,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
              </div>
          </div>`;
 
-         // 4. ПОДДЕРЖКА
          const openTickets = (support.tickets||[]).filter(t => t.status === 'new' || t.status === 'answered');
          html += `
          <div class="admin-section">
@@ -963,7 +1073,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
          panel.innerHTML = html;
 
-         // Обработчик для управления игроком
          $('adminUserActionBtn').onclick = async () => {
              const target = Number($('adminTargetId').value);
              const amount = Number($('adminAmount').value) || 0;
