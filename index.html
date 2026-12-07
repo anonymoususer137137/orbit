@@ -26,9 +26,9 @@
 }
 
 [data-theme="dark"] {
-    --bg: #181818; /* Графитовый, чуть светлее */
-    --panel: #0a0a0a; /* Панели темнее фона */
-    --text: #e0e0e0; /* Не чисто белый */
+    --bg: #181818;
+    --panel: #0a0a0a;
+    --text: #e0e0e0;
     --line: #333333; 
     --muted: #888888;
     --red: #8a1c1c; 
@@ -180,7 +180,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 input:checked + .slider { background-color: var(--line); }
 input:checked + .slider:before { transform: translateX(20px); background-color: var(--bg); }
 
-/* ОБНОВЛЕННЫЕ ТАБЫ */
 .tabs { display: flex; gap: 4px; margin-top: 24px; border-top: 2px dashed var(--muted); padding-top: 16px; width: 100%; }
 .tab { flex: 1; background: var(--bg); border: 2px solid var(--line); padding: 10px 0; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; white-space: nowrap; }
 .tab.active { background: var(--line); color: var(--bg); }
@@ -192,7 +191,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .positive { color: var(--green); }
 .negative { color: var(--red); }
 
-/* АДМИНКА */
 .admin-section { background: var(--bg); border: 2px solid var(--line); margin-bottom: 12px; }
 .admin-section-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--text); user-select: none; text-transform: uppercase; border-bottom: 2px solid var(--line); background: var(--panel); }
 .admin-section-header span.arrow { transition: transform 0.3s; font-size: 12px; }
@@ -520,6 +518,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 <script>
 (()=> {
+ // --- ТЕМЫ ---
  const savedTheme = localStorage.getItem('solana_theme');
  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
  const initialTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
@@ -534,6 +533,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      if (tg) { try { tg.setHeaderColor(next === 'dark' ? '#181818' : '#e8e6e1'); tg.setBackgroundColor(next === 'dark' ? '#181818' : '#e8e6e1'); } catch(e){} }
  };
 
+ // --- ГЕНЕРАЦИЯ ФОНА ---
  const starsContainer = document.getElementById('bg-stars');
  for(let i=0; i<15; i++) {
      const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -566,6 +566,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      bgDust.appendChild(d);
  }
 
+ // --- ОСНОВНОЙ КОД ---
  window.onerror = function(m, s, l, c, e) { console.error(m, s, l, c, e); };
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
  const tg = window.Telegram?.WebApp;
@@ -594,7 +595,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  let localStartTime = 0; let isRunning = false; let currentBetAmt = 0; let hasActiveBet = false;
  let minesGame = null; let isMinesRevealing = false;
  let predictedStartTime = 0;
- let lastStatus = 'idle'; // <--- ИСПРАВЛЕНО ЗДЕСЬ
+ let lastStatus = 'idle';
 
  const P0 = { x: 30, y: 180 }; const P1 = { x: 100, y: 180 }; const P2 = { x: 250, y: 50 }; const P3 = { x: 370, y: 30 };
  let boxesData = [
@@ -1103,6 +1104,21 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      try {
        const me = await api('/api/me');
        let html = `<h3>ПРОФИЛЬ</h3><div class="muted" style="margin-bottom:16px;">БАЛАНС: <b>${fmt(balance)} SOLA</b></div>`;
+       
+       if (me.total_earned < 2000) {
+           const pct = Math.min(100, (me.total_earned / 2000) * 100);
+           html += `<div style="margin-bottom:16px;">
+               <div style="font-weight:700; font-size:12px; margin-bottom:4px;">ПРОГРЕСС: ${fmt(me.total_earned)} / 2000 SOLA</div>
+               <div style="width:100%; height:10px; background:var(--bg); border:2px solid var(--line);">
+                   <div style="width:${pct}%; height:100%; background:var(--line);"></div>
+               </div>
+           </div>`;
+       } else if (!me.reward_claimed) {
+           html += `<button class="action" style="width:100%; margin-bottom:16px; background:var(--green); color:var(--bg); border-color:var(--green);" onclick="claimReward()">ПОЛУЧИТЬ НАГРАДУ ЗА 2000 SOLA</button>`;
+       } else {
+           html += `<div class="muted" style="margin-bottom:16px; color:var(--green); font-weight:700;">НАГРАДА ПОЛУЧЕНА. ВЫВОД РАЗБЛОКИРОВАН.</div>`;
+       }
+
        html += `<h3>ЗАЯВКИ</h3>`;
        const withdrawals = me.withdrawals || [];
        if (withdrawals.length === 0) html += '<div class="muted">НЕТ ЗАЯВОК</div>';
@@ -1124,6 +1140,36 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  window.approveWd = async (id) => { await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id }) }); document.querySelector('[data-tab="admin"]').click(); };
  window.rejectWd = async (id) => { await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id }) }); document.querySelector('[data-tab="admin"]').click(); };
  window.replyTicket = async (id) => { const msg = $('reply_'+id).value; if(!msg) return; await api('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ ticket_id: id, message: msg }) }); document.querySelector('[data-tab="admin"]').click(); };
+
+ window.claimReward = async () => {
+     try {
+         const res = await api('/api/claim_reward', { method: 'POST' });
+         balance = res.balance; renderBalance('win');
+         showToast('НАГРАДА ПОЛУЧЕНА!', 'success');
+         document.querySelector('[data-tab="profile"]').click();
+     } catch(e) { showToast(e.message, 'error'); }
+ };
+
+ window.openSupport = (wId) => {
+     $('supportWithdrawalId').value = wId;
+     $('supportSub').innerText = `Заявка: ${wId}`;
+     $('supportMessage').value = '';
+     $('supportModal').classList.add('open');
+ };
+
+ $('supportSubmit').onclick = async () => {
+     const wId = Number($('supportWithdrawalId').value);
+     const reason = $('supportReason').value;
+     const msg = $('supportMessage').value;
+     if (!msg) return showToast('Введите сообщение', 'error');
+     try {
+         const res = await api('/api/support/create', { method: 'POST', body: JSON.stringify({ withdrawal_id: wId, reason, message: msg }) });
+         showToast('ОТПРАВЛЕНО: ' + res.ticket_number, 'success');
+         $('supportModal').classList.remove('open');
+     } catch(e) { showToast(e.message, 'error'); }
+ };
+
+ $('supportClose').onclick = () => $('supportModal').classList.remove('open');
 
  $('depositBtn').onclick = () => $('depositModal').classList.add('open');
  $('depositClose').onclick = () => $('depositModal').classList.remove('open');
