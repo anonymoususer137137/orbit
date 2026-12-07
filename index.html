@@ -7,11 +7,9 @@
 <title>SOLANA — PUNK ARCADE</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* ШРИФТЫ В СТИЛЕ ПАНК-ЛИСТОВОК */
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Mono:wght@400;700&family=Special+Elite&display=swap');
 
 :root {
-    /* LIGHT MODE (Старая бумага) */
     --bg: #e8e6e1; 
     --panel: #f4f2ec;
     --text: #111111;
@@ -28,7 +26,6 @@
 }
 
 [data-theme="dark"] {
-    /* NIGHT MODE (Ночной панк) */
     --bg: #0a0a0a;
     --panel: #151515;
     --text: #e8e6e1;
@@ -51,8 +48,6 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     transition: background-color 0.4s ease, color 0.4s ease;
-    
-    /* ТЕКСТУРА И ЗЕРНО */
     background-image: 
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='var(--noise-opacity)'/%3E%3C/svg%3E");
     background-attachment: fixed;
@@ -63,53 +58,31 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; outli
 .icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; display: inline-block; vertical-align: -0.15em; }
 .icon-fill { fill: currentColor; stroke: none; }
 
-/* ЖИВОЙ ФОН */
-#bg-layers {
-    position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden;
-}
-.bg-layer {
-    position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
-    transition: opacity 0.5s ease;
-}
-.bg-noise { 
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E"); 
-    z-index: 1;
-}
+#bg-layers { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.bg-layer { position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; transition: opacity 0.5s ease; }
+.bg-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E"); z-index: 1; }
 .bg-stars { z-index: 2; animation: drift 60s linear infinite; }
 .bg-blobs { z-index: 0; animation: pulseBg 20s ease-in-out infinite alternate; }
-.star-shape {
-    position: absolute; width: 20px; height: 20px; stroke: var(--line); fill: none; stroke-width: 2;
-    opacity: 0.3; animation: twinkle 4s ease-in-out infinite alternate;
-}
-.blob-shape {
-    position: absolute; border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; background: var(--line);
-    opacity: 0.05; filter: blur(20px); animation: floatBlob 25s ease-in-out infinite alternate;
-}
+.star-shape { position: absolute; width: 20px; height: 20px; stroke: var(--line); fill: none; stroke-width: 2; opacity: 0.3; animation: twinkle 4s ease-in-out infinite alternate; }
+.blob-shape { position: absolute; border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; background: var(--line); opacity: 0.05; filter: blur(20px); animation: floatBlob 25s ease-in-out infinite alternate; }
 
 @keyframes drift { 0% { transform: translate(0, 0); } 100% { transform: translate(-10%, -10%); } }
 @keyframes twinkle { 0% { opacity: 0.1; transform: scale(0.8); } 100% { opacity: 0.4; transform: scale(1.1); } }
 @keyframes pulseBg { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
 @keyframes floatBlob { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(50px, 50px) rotate(20deg); } }
 
-/* ОСНОВНОЙ ИНТЕРФЕЙС */
 .app { max-width: 520px; margin: auto; padding: 20px 16px 32px; position: relative; z-index: 1; }
 .top { display: flex; align-items: flex-end; justify-content: space-between; margin: 8px 0 24px; border-bottom: 4px solid var(--line); padding-bottom: 8px; }
 .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 2px; font-size: 38px; text-transform: uppercase; line-height: 0.9; transform: scaleY(1.2); transform-origin: bottom; }
 .avatar { width: 40px; height: 40px; background: var(--line); color: var(--bg); display: grid; place-items: center; font-weight: 900; font-size: 20px; border-radius: 50%; border: 3px solid var(--line); }
 
-/* КНОПКА ТЕМЫ */
-.theme-toggle {
-    background: var(--panel); border: 3px solid var(--line); width: 44px; height: 44px;
-    display: flex; align-items: center; justify-content: center; border-radius: 50%;
-    box-shadow: 3px 3px 0 var(--shadow); cursor: pointer; transition: transform 0.2s;
-}
+.theme-toggle { background: var(--panel); border: 3px solid var(--line); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 3px 3px 0 var(--shadow); cursor: pointer; transition: transform 0.2s; }
 .theme-toggle:active { transform: translate(2px, 2px); box-shadow: none; }
 .theme-toggle svg { width: 24px; height: 24px; stroke: var(--line); fill: none; stroke-width: 2; }
 body[data-theme="light"] .icon-moon { display: none; }
 body[data-theme="dark"] .icon-sun { display: none; }
 body[data-theme="dark"] .icon-moon { display: block; }
 
-/* БАЛАНС */
 .balance { background: var(--panel); border: 3px solid var(--line); padding: 20px; margin-bottom: 20px; box-shadow: 6px 6px 0 var(--line); position: relative; transition: transform 0.2s; }
 .balance.win-pulse { animation: glitchWin 0.4s 2; }
 .balance.lose-pulse { animation: glitchLose 0.4s 2; }
@@ -117,7 +90,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .amount { font-family: var(--font-display); font-size: clamp(32px, 10vw, 48px); font-weight: 700; margin: 12px 0 20px; display: flex; align-items: center; gap: 8px; line-height: 1; }
 .coin { color: var(--text); display: flex; align-items: center; }
 
-/* КНОПКИ */
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .action, .play, .dep-btn, .step, .game-tab, .box-card, .admin-btn {
     background: var(--panel); border: 3px solid var(--line); font-weight: 700; font-size: 14px; text-transform: uppercase;
@@ -127,7 +99,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .action:active, .play:active, .dep-btn:active, .step:active, .game-tab:active, .box-card:active, .admin-btn:active { transform: translate(3px, 3px) !important; box-shadow: 0 0 0 transparent !important; }
 .action.secondary { background: var(--bg); }
 
-/* ПЕРЕКЛЮЧАТЕЛЬ ИГР */
 .game-switcher { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .game-tab { padding: 14px; justify-content: flex-start; font-size: 15px; position: relative; }
 .game-tab.active { background: var(--line); color: var(--bg); }
@@ -142,18 +113,10 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .section-head h2 { font-family: var(--font-display); font-size: 24px; margin: 0; text-transform: uppercase; }
 .tag { font-size: 11px; font-weight: 700; background: var(--line); color: var(--bg); padding: 4px 8px; text-transform: uppercase; }
 
-/* КАРТОЧКИ ИГР (СТИЛЬ АФИШ) */
-.game, .box-card { 
-    background: var(--panel); border: 3px solid var(--line); padding: 16px; box-shadow: 6px 6px 0 var(--line); 
-    position: relative; transition: transform 0.2s;
-}
-.game::before, .box-card::before {
-    content: ""; position: absolute; top: -10px; left: 20px; width: 60px; height: 20px;
-    background: var(--tape-bg); border: 1px solid var(--line); transform: rotate(-3deg); z-index: 2;
-}
+.game, .box-card { background: var(--panel); border: 3px solid var(--line); padding: 16px; box-shadow: 6px 6px 0 var(--line); position: relative; transition: transform 0.2s; }
+.game::before, .box-card::before { content: ""; position: absolute; top: -10px; left: 20px; width: 60px; height: 20px; background: var(--tape-bg); border: 1px solid var(--line); transform: rotate(-3deg); z-index: 2; }
 .box-card:nth-child(even)::before { left: auto; right: 20px; transform: rotate(2deg); }
 
-/* АРЕНА РАКЕТКИ */
 .history-strip { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; margin-bottom: 12px; white-space: nowrap; scrollbar-width: none; }
 .history-badge { padding: 4px 8px; font-size: 12px; font-weight: 700; background: var(--bg); border: 2px solid var(--line); flex-shrink: 0; }
 .history-badge.crashed { background: var(--red); color: var(--bg); border-color: var(--red); }
@@ -171,7 +134,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .explosion { position: absolute; width: 80px; height: 80px; background: var(--red); opacity: 0; transition: opacity 0.1s; z-index: 4; transform: translate(-50%, -50%) scale(0); pointer-events: none; border-radius: 50%; filter: blur(2px); }
 .explosion.active { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
 
-/* КОНТРОЛЫ */
 .controls { padding-top: 16px; }
 .labelrow { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
 .betrow { display: flex; gap: 6px; margin-bottom: 12px; }
@@ -187,7 +149,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 input:checked + .slider { background-color: var(--line); }
 input:checked + .slider:before { transform: translateX(20px); background-color: var(--bg); }
 
-/* ТАБЫ */
 .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 24px; border-top: 2px dashed var(--muted); padding-top: 16px; }
 .tab { background: var(--bg); border: 2px solid var(--line); padding: 10px 0; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; }
 .tab.active { background: var(--line); color: var(--bg); }
@@ -199,14 +160,37 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .positive { color: var(--green); }
 .negative { color: var(--red); }
 
-/* ЛЕНТА СТАВОК */
+/* АДМИНКА */
+.admin-section { background: var(--bg); border: 2px solid var(--line); margin-bottom: 12px; }
+.admin-section-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--text); user-select: none; text-transform: uppercase; border-bottom: 2px solid var(--line); background: var(--panel); }
+.admin-section-header span.arrow { transition: transform 0.3s; font-size: 12px; }
+.admin-section.collapsed .admin-section-header span.arrow { transform: rotate(-90deg); }
+.admin-section-content { padding: 16px; display: block; }
+.admin-section.collapsed .admin-section-content { display: none; }
+.admin-input { width: 100%; padding: 10px; background: var(--panel); border: 2px solid var(--line); color: var(--text); font-size: 14px; font-family: var(--font-main); outline: none; margin-bottom: 10px; }
+.admin-btn { width: 100%; padding: 10px; font-weight: 800; font-size: 13px; border: 2px solid var(--line); background: var(--panel); text-transform: uppercase; margin-bottom: 10px; }
+.admin-btn-green { background: var(--green); color: var(--bg); border-color: var(--green); }
+.admin-btn-red { background: var(--red); color: var(--bg); border-color: var(--red); }
+.admin-btn-black { background: var(--line); color: var(--bg); }
+
+.admin-card { border: 2px dashed var(--line); padding: 12px; margin-bottom: 12px; background: var(--panel); }
+.admin-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+.admin-details { font-size: 12px; line-height: 1.4; margin-bottom: 12px; word-break: break-all; }
+.admin-actions { display: flex; gap: 8px; }
+.admin-actions button { flex: 1; padding: 8px; border: 2px solid var(--line); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+
+.ticket-card { border: 2px solid var(--line); padding: 12px; margin-bottom: 12px; background: var(--panel); }
+.ticket-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; margin-bottom: 8px; }
+.ticket-msg { font-size: 12px; padding: 8px; border: 1px solid var(--muted); margin-bottom: 6px; }
+.ticket-msg.user { border-left: 4px solid var(--line); }
+.ticket-msg.admin { border-left: 4px solid var(--green); }
+
 .live-feed { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; max-height: 180px; overflow-y: auto; }
 .feed-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; background: var(--bg); }
 .feed-item.win { border-left: 6px solid var(--green); }
 .feed-item.loss { border-left: 6px solid var(--red); }
 .feed-item.flying { border-left: 6px solid var(--line); }
 
-/* МОДАЛКИ */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; opacity: 0; pointer-events: none; }
 .modal.open { opacity: 1; pointer-events: auto; }
 .modal-content { background: var(--panel); border: 3px solid var(--line); padding: 24px; width: 100%; max-width: 420px; position: relative; box-shadow: 8px 8px 0 var(--shadow); transform: translateY(20px); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -220,21 +204,18 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .dep-rate { background: var(--line); color: var(--bg); padding: 12px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 16px; }
 .dep-btn { width: 100%; padding: 16px; background: var(--line); color: var(--bg); font-size: 16px; }
 
-/* БОКСЫ */
 .boxes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .box-card { padding: 20px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--bg); box-shadow: 4px 4px 0 var(--line); border: 2px solid var(--line); }
 .box-svg { width: 60px; height: 60px; margin-bottom: 12px; stroke: var(--line); fill: none; stroke-width: 2; }
 .box-reward { font-weight: 700; font-size: 12px; text-transform: uppercase; margin-bottom: 4px; }
 .box-cost { font-weight: 900; font-size: 16px; border-top: 2px solid var(--line); padding-top: 4px; width: 100%; }
 
-/* МИНЫ */
 .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
 .mine-cell { aspect-ratio: 1; background: var(--bg); border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; user-select: none; }
 .mine-cell:active { background: var(--muted); }
 .mine-cell.opened { background: var(--line); color: var(--bg); border-color: var(--line); }
 .mine-cell.mine-explode { background: var(--red); color: var(--bg); border-color: var(--red); }
 
-/* АНИМАЦИИ */
 @keyframes glitchWin { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 40% { transform: translate(-2px, -2px); } 60% { transform: translate(2px, 2px); } 80% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
 @keyframes glitchLose { 0% { transform: translate(0); } 20% { transform: translate(2px, -2px); } 40% { transform: translate(2px, 2px); } 60% { transform: translate(-2px, -2px); } 80% { transform: translate(-2px, 2px); } 100% { transform: translate(0); } }
 
@@ -252,7 +233,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 </head>
 <body data-theme="light">
 
-<!-- ЖИВОЙ ФОН -->
 <div id="bg-layers">
     <div class="bg-layer bg-noise"></div>
     <div class="bg-layer bg-blobs">
@@ -280,7 +260,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
         <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
         <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
         <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
-        <!-- ТЕМА -->
         <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
         <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
     </defs>
@@ -322,7 +301,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  <div class="games-container" id="gamesContainer">
      <div class="games-track" id="gamesTrack">
          
-         <!-- РАКЕТКА -->
          <div class="game-screen active-screen">
              <div class="section-head"><h2>Космос</h2><span class="tag">DEMO</span></div>
              <section class="game">
@@ -353,7 +331,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
              </section>
          </div>
 
-         <!-- БОКСЫ -->
          <div class="game-screen">
              <div class="section-head"><h2>Боксы</h2><button class="tag" id="showChancesBtn" style="border:0; cursor:pointer;">ШАНСЫ</button></div>
              <section class="game" style="min-height:310px; padding:0; border:none; box-shadow:none; background:transparent;">
@@ -361,7 +338,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
              </section>
          </div>
 
-         <!-- МИНЫ -->
          <div class="game-screen">
              <div class="section-head"><h2>Мины</h2><span class="tag" id="minesMultBadge">x1.00</span></div>
              <section class="game" style="min-height:310px;">
@@ -406,7 +382,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  <div class="footer" style="text-align:center; font-size:10px; font-weight:700; margin-top:24px; letter-spacing:2px;">SOLANA ARCADE © 202X</div>
 </div>
 
-<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
 <div class="modal" id="customConfirm">
     <div class="modal-content" style="text-align:center;">
         <h2 id="confirmTitle" style="margin-bottom:8px;">ВНИМАНИЕ</h2>
@@ -418,23 +393,19 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
     </div>
 </div>
 
-<!-- МОДАЛКА ПОДДЕРЖКИ -->
 <div class="modal" id="supportModal">
     <div class="modal-content">
         <button class="modal-close" id="supportClose"><svg class="icon"><use href="#icon-x"/></svg></button>
         <h2>ПОДДЕРЖКА</h2>
         <div class="modal-sub" id="supportSub">Заявка: -</div>
         <input type="hidden" id="supportWithdrawalId">
-        
         <select class="dep-input" id="supportReason">
             <option value="Задерживается выплата">Задерживается выплата</option>
             <option value="Не поступила">Не поступила</option>
             <option value="Неверная сумма">Неверная сумма</option>
             <option value="Другое">Другое</option>
         </select>
-        
         <textarea class="dep-input" id="supportMessage" rows="3" placeholder="ТЕКСТ..."></textarea>
-        
         <button class="dep-btn" id="supportSubmit">ОТПРАВИТЬ</button>
     </div>
 </div>
@@ -516,7 +487,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 <script>
 (()=> {
- // --- СИСТЕМА ТЕМ ---
  const savedTheme = localStorage.getItem('solana_theme');
  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
  const initialTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
@@ -528,9 +498,9 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      document.body.setAttribute('data-theme', next);
      localStorage.setItem('solana_theme', next);
      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+     if (tg) { try { tg.setHeaderColor(next === 'dark' ? '#0a0a0a' : '#e8e6e1'); tg.setBackgroundColor(next === 'dark' ? '#0a0a0a' : '#e8e6e1'); } catch(e){} }
  };
 
- // --- ГЕНЕРАЦИЯ ФОНА ---
  const starsContainer = document.getElementById('bg-stars');
  for(let i=0; i<15; i++) {
      const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -549,11 +519,10 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      starsContainer.appendChild(star);
  }
 
- // --- СТАРЫЙ ЛОГИЧЕСКИЙ КОД ---
  window.onerror = function(m, s, l, c, e) { console.error(m, s, l, c, e); };
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
  const tg = window.Telegram?.WebApp;
- if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor(document.body.getAttribute('data-theme') === 'dark' ? '#0a0a0a' : '#e8e6e1'); tg.setBackgroundColor(document.body.getAttribute('data-theme') === 'dark' ? '#0a0a0a' : '#e8e6e1'); } catch(e){} }
+ if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor(initialTheme === 'dark' ? '#0a0a0a' : '#e8e6e1'); tg.setBackgroundColor(initialTheme === 'dark' ? '#0a0a0a' : '#e8e6e1'); } catch(e){} }
 
  const $ = id => document.getElementById(id);
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
@@ -562,9 +531,9 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
  if (!initData) { document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;font-weight:700;">ОТКРОЙ В TELEGRAM</div>'; return; }
 
- // ПРОВЕРКА НА АДМИНА
+ let isAdmin = false;
  fetch(API_BASE + '/api/admin/diagnostics', { headers: { 'Authorization': 'tma ' + initData } })
- .then(r => { if (r.ok) { $('nav-admin').style.display = 'block'; } })
+ .then(r => { if (r.ok) { isAdmin = true; $('nav-admin').style.display = 'block'; } })
  .catch(()=>{});
 
  function showToast(msg, type = 'info') {
@@ -783,7 +752,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  $('plus').onclick = () => { const inc = Math.floor(Math.random() * 3) + 5; $('bet').value = Math.max(10, Number($('bet').value||0) + inc); };
  $('minus').onclick = () => { $('bet').value = Math.max(10, Number($('bet').value||0) - 5); };
 
- // БОКСЫ
  const getBoxSVG = (type) => `<svg class="box-svg" viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="40" rx="4" stroke-width="3" fill="none"/><path d="M 15 40 L 50 20 L 85 40 L 50 50 Z" stroke-width="3" stroke-linejoin="round" fill="none"/><path d="M 15 40 Q 50 50 85 40" stroke-width="3" fill="none"/><text x="50" y="65" font-family="var(--font-display)" font-size="20" font-weight="bold" text-anchor="middle" fill="var(--text)">#${type}</text></svg>`;
 
  function renderBoxes() { $('boxesGrid').innerHTML = boxesData.map(b => `<div class="box-card" onclick="openRoulette(${b.id}, ${b.cost})">${getBoxSVG(b.id)}<div class="box-reward">ДО ${fmt(b.max_reward)}</div><div class="box-cost">${fmt(b.cost)} ${LILY}</div></div>`).join(''); }
@@ -835,7 +803,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  }
  document.querySelectorAll('[data-cbox]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-cbox]').forEach(x => x.classList.toggle('active', x === b)); updateChancesUI(Number(b.dataset.cbox)); });
 
- // МИНЫ
  function renderMinesGrid() {
      const grid = $('minesGrid'); if (!minesGame) return;
      if (grid.children.length !== 25) {
@@ -885,7 +852,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      $('minesCashoutBtn').disabled = false;
  };
 
- // НАВИГАЦИЯ
  function switchGameTab(tabId, trackPercent) {
      document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
      $(tabId).classList.add('active'); $('gamesTrack').style.transform = `translateX(-${trackPercent}%)`;
@@ -913,23 +879,103 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
    else if (tab === 'history') { panel.innerHTML = '<h3>Логи</h3>' + await loadHistory(); }
    else if (tab === 'admin') {
      panel.innerHTML = '<h3>АДМИН</h3><div class="muted">ЗАГРУЗКА...</div>';
-     const diag = await api('/api/admin/diagnostics');
-     const wd = await api('/api/admin/withdrawals');
-     
-     let html = `<div style="border:2px solid var(--line); padding:12px; margin-bottom:16px; background:var(--panel);">
-         <div style="font-size:12px; font-weight:700; margin-bottom:8px;">СИСТЕМА:</div>
-         <div style="font-size:11px; line-height:1.4;">${diag.admin_id}<br>${diag.db}<br>${diag.webhook}<br>${diag.cryptopay}<br>PENDING: ${diag.pending}</div>
-     </div>`;
+     try {
+         const diag = await api('/api/admin/diagnostics');
+         const wd = await api('/api/admin/withdrawals');
+         const support = await api('/api/admin/support');
+         
+         let html = '';
 
-     html += `<h3>ЗАЯВКИ НА ВЫВОД</h3>`;
-     (wd.withdrawals||[]).filter(w => w.status==='pending').forEach(w => {
-         html += `<div style="border:2px dashed var(--line); padding:12px; margin-bottom:12px; background:var(--panel);">
-             <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px;"><span>${w.ticket_number||w.id}</span><span>${w.amount_debit} SOLA</span></div>
-             <div style="font-size:11px; margin-bottom:8px;">USER: @${w.username||w.telegram_id}<br>ADDR: ${w.address}</div>
-             <div style="display:flex; gap:8px;"><button class="action" style="flex:1; background:var(--green); color:var(--bg); border-color:var(--green);" onclick="approveWd(${w.id})">ВЫПЛАТИТЬ</button><button class="action" style="flex:1; background:var(--red); color:var(--bg); border-color:var(--red);" onclick="rejectWd(${w.id})">ОТКЛОНИТЬ</button></div>
+         // 1. ДИАГНОСТИКА
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                 <span>ДИАГНОСТИКА СИСТЕМЫ</span><span class="arrow">▼</span>
+             </div>
+             <div class="admin-section-content">
+                 <div class="muted" style="font-size:12px; line-height:1.6; margin-bottom:10px;">
+                     ${diag.admin_id}<br>${diag.db}<br>${diag.webhook}<br>${diag.cryptopay}<br>ОЖИДАЮТ: ${diag.pending}
+                 </div>
+             </div>
          </div>`;
-     });
-     panel.innerHTML = html;
+
+         // 2. УПРАВЛЕНИЕ ИГРОКАМИ
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                 <span>УПРАВЛЕНИЕ ИГРОКАМИ</span><span class="arrow">▼</span>
+             </div>
+             <div class="admin-section-content">
+                 <input class="admin-input" id="adminTargetId" type="number" placeholder="Telegram ID">
+                 <select class="admin-input" id="adminActionType">
+                     <option value="check">CHECK (Баланс)</option>
+                     <option value="add">ADD (Начислить)</option>
+                     <option value="set">SET (Установить)</option>
+                 </select>
+                 <input class="admin-input" id="adminAmount" type="number" placeholder="Сумма (для add/set)" value="0">
+                 <button class="admin-btn admin-btn-black" id="adminUserActionBtn">ВЫПОЛНИТЬ</button>
+                 <div id="adminUserResult" class="muted" style="font-size:12px; margin-top:8px;"></div>
+             </div>
+         </div>`;
+
+         // 3. ЗАЯВКИ НА ВЫВОД
+         const pendingWd = (wd.withdrawals||[]).filter(w => w.status==='pending');
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                 <span>ЗАЯВКИ НА ВЫВОД (${pendingWd.length})</span><span class="arrow">▼</span>
+             </div>
+             <div class="admin-section-content">
+                 ${pendingWd.length === 0 ? '<div class="muted">НЕТ ЗАЯВОК</div>' : pendingWd.map(w => `
+                     <div class="admin-card">
+                         <div class="admin-header"><span>${w.ticket_number || w.id}</span><span>${fmt(w.amount_debit)} SOLA</span></div>
+                         <div class="admin-details">USER: @${w.username || w.telegram_id}<br>ADDR: ${w.address}</div>
+                         <div class="admin-actions">
+                             <button style="background:var(--green); color:var(--bg); border-color:var(--green);" onclick="approveWd(${w.id})">ВЫПЛАТИТЬ</button>
+                             <button style="background:var(--red); color:var(--bg); border-color:var(--red);" onclick="rejectWd(${w.id})">ОТКЛОНИТЬ</button>
+                         </div>
+                     </div>`).join('')}
+             </div>
+         </div>`;
+
+         // 4. ПОДДЕРЖКА
+         const openTickets = (support.tickets||[]).filter(t => t.status === 'new' || t.status === 'answered');
+         html += `
+         <div class="admin-section">
+             <div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                 <span>ПОДДЕРЖКА (${openTickets.length})</span><span class="arrow">▼</span>
+             </div>
+             <div class="admin-section-content">
+                 ${openTickets.length === 0 ? '<div class="muted">НЕТ ТИКЕТОВ</div>' : openTickets.map(t => `
+                     <div class="ticket-card">
+                         <div class="ticket-header"><span>${t.ticket_number}</span><span>${t.reason}</span></div>
+                         ${(t.messages||[]).map(m => `
+                             <div class="ticket-msg ${m.is_admin ? 'admin' : 'user'}">
+                                 <div style="font-size:10px; opacity:0.7; margin-bottom:4px;">${m.is_admin ? 'АДМИН' : 'ЮЗЕР'}:</div>
+                                 ${m.message}
+                             </div>
+                         `).join('')}
+                         <input class="admin-input" id="reply_${t.id}" placeholder="ОТВЕТ...">
+                         <button class="admin-btn admin-btn-green" onclick="replyTicket(${t.id})">ОТВЕТИТЬ</button>
+                     </div>`).join('')}
+             </div>
+         </div>`;
+
+         panel.innerHTML = html;
+
+         // Обработчик для управления игроком
+         $('adminUserActionBtn').onclick = async () => {
+             const target = Number($('adminTargetId').value);
+             const amount = Number($('adminAmount').value) || 0;
+             const action = $('adminActionType').value;
+             if (!target) return showToast('Введите ID', 'error');
+             try {
+                 const res = await api('/api/admin/user_action', { method: 'POST', body: JSON.stringify({ target_id: target, amount, action }) });
+                 $('adminUserResult').innerText = res.msg;
+             } catch(e) { showToast(e.message, 'error'); }
+         };
+
+     } catch(e) { panel.innerHTML = '<h3>ОШИБКА</h3><div class="muted">' + e.message + '</div>'; }
    } else {
      try {
        const me = await api('/api/me');
@@ -954,8 +1000,8 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
  window.approveWd = async (id) => { await api('/api/admin/withdrawals/approve', { method: 'POST', body: JSON.stringify({ w_id: id }) }); document.querySelector('[data-tab="admin"]').click(); };
  window.rejectWd = async (id) => { await api('/api/admin/withdrawals/reject', { method: 'POST', body: JSON.stringify({ w_id: id }) }); document.querySelector('[data-tab="admin"]').click(); };
+ window.replyTicket = async (id) => { const msg = $('reply_'+id).value; if(!msg) return; await api('/api/admin/support/reply', { method: 'POST', body: JSON.stringify({ ticket_id: id, message: msg }) }); document.querySelector('[data-tab="admin"]').click(); };
 
- // МОДАЛКИ
  $('depositBtn').onclick = () => $('depositModal').classList.add('open');
  $('depositClose').onclick = () => $('depositModal').classList.remove('open');
  $('withdrawBtn').onclick = () => $('withdrawModal').classList.add('open');
