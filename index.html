@@ -26,19 +26,19 @@
 }
 
 [data-theme="dark"] {
-    --bg: #080707; /* Очень глубокий черный */
-    --panel: #121212; /* Темный графит */
-    --text: #d4d4d4;
-    --line: #3a3a3a; 
-    --muted: #777777;
-    --red: #6a1c1c; /* Приглушенный бордовый */
-    --green: #1c6a3a;
-    --shadow: rgba(255,255,255,0.05);
+    --bg: #181818; /* Графитовый, чуть светлее */
+    --panel: #0a0a0a; /* Панели темнее фона */
+    --text: #e0e0e0; /* Не чисто белый */
+    --line: #333333; 
+    --muted: #888888;
+    --red: #8a1c1c; 
+    --green: #1c8a4a;
+    --shadow: rgba(0,0,0,0.6);
     --noise-opacity: 0.12;
-    --tape-bg: rgba(50, 50, 50, 0.6);
+    --tape-bg: rgba(60, 60, 60, 0.8);
     --bg-particle-color: rgba(255,255,255,0.03);
-    --arena-bg: #0a0909;
-    --arena-grid: rgba(255,255,255,0.02);
+    --arena-bg: #0f0f0f;
+    --arena-grid: rgba(255,255,255,0.03);
 }
 
 * { box-sizing: border-box; }
@@ -61,7 +61,6 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; outli
 .icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; display: inline-block; vertical-align: -0.15em; }
 .icon-fill { fill: currentColor; stroke: none; }
 
-/* МНОГОСЛОЙНЫЙ ЖИВОЙ ФОН */
 #bg-layers { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .bg-layer { position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; transition: opacity 0.5s ease; }
 .bg-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E"); z-index: 1; }
@@ -129,7 +128,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .history-badge.crashed { background: var(--red); color: var(--bg); border-color: var(--red); }
 .history-badge.win { background: var(--green); color: var(--bg); border-color: var(--green); }
 
-/* ОБНОВЛЕННАЯ АРЕНА */
 .arena { 
     height: 200px; 
     background-color: var(--arena-bg); 
@@ -153,7 +151,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
 .flight-svg .path-line { fill: none; stroke: var(--line); stroke-width: 4; stroke-dasharray: 4 4; }
 
-/* ВЗРЫВНЫЕ ЧАСТИЦЫ */
 .explosion-particle {
     position: absolute;
     width: 6px;
@@ -183,8 +180,9 @@ body[data-theme="dark"] .icon-moon { display: block; }
 input:checked + .slider { background-color: var(--line); }
 input:checked + .slider:before { transform: translateX(20px); background-color: var(--bg); }
 
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 24px; border-top: 2px dashed var(--muted); padding-top: 16px; }
-.tab { background: var(--bg); border: 2px solid var(--line); padding: 10px 0; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; }
+/* ОБНОВЛЕННЫЕ ТАБЫ */
+.tabs { display: flex; gap: 4px; margin-top: 24px; border-top: 2px dashed var(--muted); padding-top: 16px; width: 100%; }
+.tab { flex: 1; background: var(--bg); border: 2px solid var(--line); padding: 10px 0; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; white-space: nowrap; }
 .tab.active { background: var(--line); color: var(--bg); }
 
 .panel { margin-top: 16px; background: var(--panel); border: 2px solid var(--line); padding: 16px; box-shadow: 4px 4px 0 var(--shadow); }
@@ -344,7 +342,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
                 <svg class="flight-svg" id="flightSvg" viewBox="0 0 400 210" preserveAspectRatio="none">
                     <path id="flightPathLine" class="path-line" d="M 30 180" />
                     <g id="rocketGroup" transform="translate(30, 180)">
-                        <!-- Убрал красный огонь. Теперь ракета чистая. -->
                         <path d="M 0 -5 L 10 -5 L 15 0 L 10 5 L 0 5 Z" fill="var(--line)" />
                         <circle cx="8" cy="0" r="2" fill="var(--bg)" />
                     </g>
@@ -410,7 +407,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  
  <nav class="tabs">
      <button class="tab active" data-tab="game">Игра</button>
-     <button class="tab" data-tab="history">Логи</button>
+     <button class="tab" data-tab="history">История</button>
      <button class="tab" data-tab="profile">Профиль</button>
      <button class="tab" data-tab="admin" id="nav-admin" style="display:none; color:var(--red); border-color:var(--red); font-weight:900;">АДМИН</button>
  </nav>
@@ -523,7 +520,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 <script>
 (()=> {
- // --- ТЕМЫ ---
  const savedTheme = localStorage.getItem('solana_theme');
  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
  const initialTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
@@ -535,10 +531,9 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      document.body.setAttribute('data-theme', next);
      localStorage.setItem('solana_theme', next);
      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-     if (tg) { try { tg.setHeaderColor(next === 'dark' ? '#080707' : '#e8e6e1'); tg.setBackgroundColor(next === 'dark' ? '#080707' : '#e8e6e1'); } catch(e){} }
+     if (tg) { try { tg.setHeaderColor(next === 'dark' ? '#181818' : '#e8e6e1'); tg.setBackgroundColor(next === 'dark' ? '#181818' : '#e8e6e1'); } catch(e){} }
  };
 
- // --- ГЕНЕРАЦИЯ ФОНА ---
  const starsContainer = document.getElementById('bg-stars');
  for(let i=0; i<15; i++) {
      const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -571,11 +566,10 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      bgDust.appendChild(d);
  }
 
- // --- ОСНОВНОЙ КОД ---
  window.onerror = function(m, s, l, c, e) { console.error(m, s, l, c, e); };
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
  const tg = window.Telegram?.WebApp;
- if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor(initialTheme === 'dark' ? '#080707' : '#e8e6e1'); tg.setBackgroundColor(initialTheme === 'dark' ? '#080707' : '#e8e6e1'); } catch(e){} }
+ if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor(initialTheme === 'dark' ? '#181818' : '#e8e6e1'); tg.setBackgroundColor(initialTheme === 'dark' ? '#181818' : '#e8e6e1'); } catch(e){} }
 
  const $ = id => document.getElementById(id);
  const fmt = n => Math.floor(n).toLocaleString('ru-RU');
@@ -600,6 +594,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  let localStartTime = 0; let isRunning = false; let currentBetAmt = 0; let hasActiveBet = false;
  let minesGame = null; let isMinesRevealing = false;
  let predictedStartTime = 0;
+ let lastStatus = 'idle'; // <--- ИСПРАВЛЕНО ЗДЕСЬ
 
  const P0 = { x: 30, y: 180 }; const P1 = { x: 100, y: 180 }; const P2 = { x: 250, y: 50 }; const P3 = { x: 370, y: 30 };
  let boxesData = [
@@ -706,7 +701,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
    
    $('rocketGroup').style.opacity = '0';
    
-   // Создаем частицы взрыва
    const arena = $('arena');
    const rect = arena.getBoundingClientRect();
    const px = (pt.x / 400) * rect.width;
@@ -1010,7 +1004,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
    const tab = b.dataset.tab; const panel = $('panel');
    
    if (tab === 'game') panel.innerHTML = '<h3>Система</h3><div class="muted">Выбери игру.</div>';
-   else if (tab === 'history') { panel.innerHTML = '<h3>Логи</h3>' + await loadHistory(); }
+   else if (tab === 'history') { panel.innerHTML = '<h3>История</h3>' + await loadHistory(); }
    else if (tab === 'admin') {
      panel.innerHTML = '<h3>АДМИН</h3><div class="muted">ЗАГРУЗКА...</div>';
      try {
