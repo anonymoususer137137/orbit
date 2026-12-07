@@ -54,13 +54,95 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* --- СИСТЕМА GLITCH-ЭФФЕКТОВ --- */
+#glitch-overlay {
+    position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0; mix-blend-mode: difference; 
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--text) 2px, var(--text) 4px);
+    transition: opacity 0.1s;
+}
+#glitch-overlay.active { animation: glitch-scan 0.3s steps(2, end); }
+
+@keyframes glitch-scan {
+    0% { opacity: 0.8; transform: translateY(-10%); }
+    20% { opacity: 0.4; transform: translateY(20%); }
+    40% { opacity: 0.9; transform: translateY(-5%); }
+    60% { opacity: 0.3; transform: translateY(10%); }
+    100% { opacity: 0; transform: translateY(0); }
+}
+
+.glitch-tear {
+    clip-path: polygon(0 10%, 100% 10%, 100% 25%, 0 25%, 0 40%, 100% 40%, 100% 60%, 0 60%, 0 80%, 100% 80%, 100% 100%, 0 100%);
+    transform: translateX(5px);
+    transition: transform 0.1s, clip-path 0.1s;
+}
+
+.glitch-heavy {
+    animation: glitch-shake 0.4s cubic-bezier(.25,.46,.45,.94) both;
+}
+
+@keyframes glitch-shake {
+    0% { transform: translate(0, 0) skewX(0deg); filter: invert(0); }
+    10% { transform: translate(-10px, 0) skewX(10deg); filter: invert(1); }
+    20% { transform: translate(10px, 0) skewX(-10deg); filter: invert(0); }
+    30% { transform: translate(-5px, 5px) skewX(5deg); filter: invert(1); }
+    40% { transform: translate(5px, -5px) skewX(-5deg); filter: invert(0); }
+    50% { transform: translate(-2px, 0) skewX(0deg); filter: invert(0); }
+    100% { transform: translate(0, 0) skewX(0deg); filter: invert(0); }
+}
+
+.glitch-text {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-family: var(--font-display); font-size: 48px; font-weight: 900; color: var(--red);
+    text-transform: uppercase; z-index: 20; pointer-events: none;
+    animation: glitch-text-fade 1s ease-out forwards;
+}
+
+@keyframes glitch-text-fade {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0px); }
+    20% { opacity: 0.8; transform: translate(-48%, -52%) scale(1.05); filter: blur(2px); }
+    40% { opacity: 1; transform: translate(-52%, -48%) scale(0.95); filter: blur(0px); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+.glitch-btn {
+    animation: glitch-btn-anim 0.2s cubic-bezier(.25,.46,.45,.94) both;
+}
+
+@keyframes glitch-btn-anim {
+    0% { transform: translate(0); box-shadow: 4px 4px 0 var(--line); }
+    20% { transform: translate(-2px, 2px); box-shadow: 6px 6px 0 var(--line); }
+    40% { transform: translate(2px, -2px); box-shadow: 2px 2px 0 var(--line); }
+    60% { transform: translate(-1px, 1px); box-shadow: 5px 5px 0 var(--line); }
+    100% { transform: translate(0); box-shadow: 4px 4px 0 var(--line); }
+}
+
+.tile-explode {
+    animation: tile-glitch 0.4s ease-out forwards;
+}
+@keyframes tile-glitch {
+    0% { transform: scale(1); filter: invert(0); background: var(--line); color: var(--bg); }
+    20% { transform: scale(1.2) translate(5px, -5px); filter: invert(1); }
+    40% { transform: scale(0.9) translate(-5px, 5px); filter: invert(0); }
+    60% { transform: scale(1.1) translate(2px, -2px); filter: invert(1); }
+    100% { transform: scale(1); filter: invert(0); }
+}
+
+.digital-dust {
+    position: absolute; width: 4px; height: 4px; background: var(--line);
+    pointer-events: none; z-index: 10;
+    animation: dust-fly 0.6s ease-out forwards;
+}
+@keyframes dust-fly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* --- ОСТАЛЬНОЙ ИНТЕРФЕЙС --- */
 button { font-family: inherit; border: 0; cursor: pointer; color: inherit; outline: none; -webkit-tap-highlight-color: transparent; }
 .icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; display: inline-block; vertical-align: -0.15em; }
 .icon-fill { fill: currentColor; stroke: none; }
 
-.app { max-width: 520px; margin: auto; padding: 20px 16px 32px; position: relative; z-index: 1; }
-
-/* HEADER & LOGO */
+.app { max-width: 520px; margin: auto; padding: 20px 16px 32px; position: relative; z-index: 1; transition: transform 0.1s; }
 .top { display: flex; align-items: flex-start; justify-content: space-between; margin: 8px 0 20px; border-bottom: 4px solid var(--line); padding-bottom: 12px; }
 .brand-container { display: flex; flex-direction: column; }
 .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 2px; font-size: 38px; text-transform: uppercase; line-height: 0.9; transform: scaleY(1.2); transform-origin: bottom; }
@@ -77,21 +159,12 @@ body[data-theme="dark"] .icon-sun { display: none; }
 body[data-theme="dark"] .icon-moon { display: block; }
 .avatar { width: 40px; height: 40px; background: var(--line); color: var(--bg); display: grid; place-items: center; font-weight: 900; font-size: 18px; border-radius: 50%; border: 3px solid var(--line); }
 
-/* EMBLEMS */
 .emblems-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.emblem-box { 
-    flex: 1; border: 2px solid var(--line); background: var(--panel); padding: 10px; 
-    display: flex; justify-content: center; align-items: center; box-shadow: 4px 4px 0 var(--shadow);
-    position: relative;
-}
-.emblem-box::after { content: "EST. 202X"; position: absolute; bottom: 4px; right: 6px; font-size: 8px; color: var(--muted); font-family: var(--font-mono); }
-.emblem-img { 
-    height: 60px; width: auto; max-width: 100%; object-fit: contain; 
-    filter: grayscale(100%) contrast(150%); /* Автоматический ч/б */
-}
+.emblem-box { flex: 1; border: 2px solid var(--line); background: var(--panel); padding: 10px; display: flex; justify-content: center; align-items: center; box-shadow: 4px 4px 0 var(--shadow); position: relative; }
+.emblem-box::after { content: "EST. 202X"; position: absolute; bottom: 4px; right: 6px; font-size: 8px; color: var(--muted); font-family: var(--font-main); }
+.emblem-img { height: 60px; width: auto; max-width: 100%; object-fit: contain; filter: grayscale(100%) contrast(150%); }
 [data-theme="dark"] .emblem-img { filter: grayscale(100%) contrast(150%) invert(1); }
 
-/* БАЛАНС */
 .balance { background: var(--panel); border: 3px solid var(--line); padding: 20px; margin-bottom: 20px; box-shadow: 6px 6px 0 var(--shadow); position: relative; transition: transform 0.2s; }
 .balance::before { content: ""; position: absolute; top: -10px; left: 20px; width: 60px; height: 20px; background: var(--tape-bg); border: 1px solid var(--line); transform: rotate(-2deg); z-index: 2; }
 .balance.win-pulse { animation: glitchWin 0.4s 2; }
@@ -100,18 +173,15 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .amount { font-family: var(--font-display); font-size: clamp(32px, 10vw, 48px); font-weight: 700; margin: 12px 0 20px; display: flex; align-items: center; gap: 8px; line-height: 1; }
 .coin { color: var(--text); display: flex; align-items: center; }
 
-/* КНОПКИ */
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .action, .play, .dep-btn, .step, .game-tab, .box-card, .admin-btn {
     background: var(--panel); border: 3px solid var(--line); font-weight: 700; font-size: 14px; text-transform: uppercase;
     padding: 12px; display: flex; justify-content: center; align-items: center; gap: 8px;
-    box-shadow: 4px 4px 0 var(--line); transition: all 0.1s ease;
-    font-family: var(--font-display);
+    box-shadow: 4px 4px 0 var(--line); transition: all 0.1s ease; font-family: var(--font-display);
 }
 .action:active, .play:active, .dep-btn:active, .step:active, .game-tab:active, .box-card:active, .admin-btn:active { transform: translate(4px, 4px) !important; box-shadow: 0 0 0 transparent !important; }
 .action.secondary { background: var(--bg); }
 
-/* ИГРЫ */
 .game-switcher { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .game-tab { padding: 14px; justify-content: flex-start; font-size: 15px; position: relative; }
 .game-tab.active { background: var(--line); color: var(--bg); }
@@ -129,26 +199,12 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .game, .box-card { background: var(--panel); border: 3px solid var(--line); padding: 16px; box-shadow: 6px 6px 0 var(--shadow); position: relative; transition: transform 0.2s; }
 .game::after { content: ""; position: absolute; bottom: -8px; right: 30px; width: 40px; height: 15px; background: var(--tape-bg); border: 1px solid var(--line); transform: rotate(3deg); z-index: 2; pointer-events: none; }
 
-/* АРЕНА РАКЕТКИ */
 .history-strip { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; margin-bottom: 12px; white-space: nowrap; scrollbar-width: none; }
 .history-badge { padding: 4px 8px; font-size: 12px; font-weight: 700; background: var(--bg); border: 2px solid var(--line); flex-shrink: 0; font-family: var(--font-typewriter); }
 .history-badge.crashed { background: var(--red); color: var(--bg); border-color: var(--line); }
 .history-badge.win { background: var(--green); color: var(--bg); border-color: var(--line); }
 
-.arena { 
-    height: 200px; 
-    background-color: var(--bg); 
-    position: relative; 
-    overflow: hidden; 
-    border: 2px solid var(--line); 
-    margin-bottom: 16px; 
-    background-image: 
-        linear-gradient(var(--line) 1px, transparent 1px), 
-        linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 20px 20px;
-    background-position: center;
-    opacity: 0.9;
-}
+.arena { height: 200px; background-color: var(--bg); position: relative; overflow: hidden; border: 2px solid var(--line); margin-bottom: 16px; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 20px 20px; background-position: center; opacity: 0.9; }
 .arena::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 40px rgba(0,0,0,0.1); pointer-events: none; }
 
 .mult { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: 56px; font-weight: 700; text-transform: uppercase; z-index: 10; text-align: center; text-shadow: 2px 2px 0 var(--bg); }
@@ -158,16 +214,9 @@ body[data-theme="dark"] .icon-moon { display: block; }
 .flight-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
 .flight-svg .path-line { fill: none; stroke: var(--line); stroke-width: 4; stroke-dasharray: 4 4; }
 
-.explosion-particle {
-    position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 5;
-    animation: explode 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-}
-@keyframes explode {
-    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; }
-}
+.explosion-particle { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 5; animation: explode 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+@keyframes explode { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; } }
 
-/* КОНТРОЛЫ */
 .controls { padding-top: 16px; }
 .labelrow { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; font-family: var(--font-typewriter); }
 .betrow { display: flex; gap: 6px; margin-bottom: 12px; }
@@ -183,7 +232,6 @@ body[data-theme="dark"] .icon-moon { display: block; }
 input:checked + .slider { background-color: var(--line); }
 input:checked + .slider:before { transform: translateX(20px); background-color: var(--bg); }
 
-/* ТАБЫ */
 .tabs { display: flex; gap: 4px; margin-top: 24px; border-top: 2px dashed var(--muted); padding-top: 16px; width: 100%; }
 .tab { flex: 1; background: var(--bg); border: 2px solid var(--line); padding: 10px 0; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; white-space: nowrap; font-family: var(--font-display); }
 .tab.active { background: var(--line); color: var(--bg); }
@@ -195,7 +243,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .positive { color: var(--green); }
 .negative { color: var(--red); }
 
-/* АДМИНКА */
 .admin-section { background: var(--bg); border: 2px solid var(--line); margin-bottom: 12px; }
 .admin-section-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--text); user-select: none; text-transform: uppercase; border-bottom: 2px solid var(--line); background: var(--panel); }
 .admin-section-header span.arrow { transition: transform 0.3s; font-size: 12px; }
@@ -226,7 +273,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 .feed-item.loss { border-left: 6px solid var(--red); }
 .feed-item.flying { border-left: 6px solid var(--line); }
 
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; opacity: 0; pointer-events: none; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .modal.open { opacity: 1; pointer-events: auto; }
 .modal-content { background: var(--panel); border: 3px solid var(--line); padding: 24px; width: 100%; max-width: 420px; position: relative; box-shadow: 8px 8px 0 var(--shadow); transform: translateY(20px); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 .modal.open .modal-content { transform: translateY(0); }
@@ -262,13 +309,21 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    #glitch-overlay { display: none; }
 }
 </style>
 </head>
 <body data-theme="light">
 
+<div id="glitch-overlay"></div>
+
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
     <defs>
+        <!-- SVG-фильтр для аналогового искажения (Displacement Map) -->
+        <filter id="analog-glitch" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.01 0.2" numOctaves="1" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
         <symbol id="ico-lily" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C11.5 2 11 2.5 11 3V4.5C9.5 5 8 7 8 9C8 10.5 9 11.5 9 12C9 12.5 8.5 13 7 13C4 13 2 10 2 10C2 10 3 14 6 15.5C6.5 15.8 7 16 7 16.5C7 17 6 18 6 18C6 18 7.5 18.5 9 18C9.5 17.8 10 17.5 11 18V22H13V18C14 17.5 14.5 17.8 15 18C16.5 18.5 18 18 18 18C18 18 17 17 17 16.5C17 16 17.5 15.8 18 15.5C21 14 22 10 22 10C22 10 20 13 17 13C15.5 13 15 12.5 15 12C15 11.5 16 10.5 16 9C16 7 14.5 5 13 4.5V3C13 2.5 12.5 2 12 2Z"/></symbol>
         <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
         <symbol id="icon-bitcoin" viewBox="0 0 24 24"><path d="M11.5 22h-2v-3h-2v3h-2v-3h-2v-2h1.5v-10h-1.5v-2h2v-3h2v3h2v-3h2v3c2 0 4 1 4 3.5 0 1.5-1 2.5-2 3 2 .5 3 1.5 3 3.5 0 2.5-2 3.5-4 3.5v3z"/></symbol>
@@ -308,13 +363,12 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      </div>
  </header>
 
- <!-- БЛОК ЭМБЛЕМ -->
- < <div class="emblems-row">
+ <div class="emblems-row">
      <div class="emblem-box">
-         <img src="./lyceum.png?v=3" class="emblem-img" alt="Лицей №4" onerror="this.style.display='none'">
+         <img src="lyceum.png?v=4" class="emblem-img" alt="Лицей №4" onerror="this.style.display='none'">
      </div>
      <div class="emblem-box">
-         <img src="./crest.png?v=3" class="emblem-img" alt="Герб Кременчуга" onerror="this.style.display='none'">
+         <img src="crest.png?v=4" class="emblem-img" alt="Герб Кременчуга" onerror="this.style.display='none'">
      </div>
  </div>
  
@@ -529,6 +583,84 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
 
 <script>
 (()=> {
+ // --- GLITCH CONTROLLER ---
+ const Glitch = {
+     isReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+     trigger(type, element = null) {
+         if (this.isReducedMotion) return;
+         
+         if (type === 'transition') {
+             const app = document.querySelector('.app');
+             app.style.filter = 'url(#analog-glitch)';
+             app.style.transform = 'translateX(-5px) skewX(2deg)';
+             setTimeout(() => {
+                 app.style.filter = '';
+                 app.style.transform = 'translateX(5px) skewX(-2deg)';
+                 setTimeout(() => {
+                     app.style.transform = '';
+                 }, 50);
+             }, 50);
+         } 
+         else if (type === 'impact') {
+             const overlay = document.getElementById('glitch-overlay');
+             overlay.classList.remove('active'); void overlay.offsetWidth; overlay.classList.add('active');
+             const app = document.querySelector('.app');
+             app.style.filter = 'url(#analog-glitch)';
+             app.classList.add('glitch-heavy');
+             setTimeout(() => {
+                 app.style.filter = '';
+                 app.classList.remove('glitch-heavy');
+             }, 400);
+         }
+         else if (type === 'crash') {
+             this.trigger('impact');
+             const arena = document.getElementById('arena');
+             arena.classList.add('glitch-tear');
+             
+             const glitchText = document.createElement('div');
+             glitchText.className = 'glitch-text';
+             glitchText.innerText = 'CRASH';
+             arena.appendChild(glitchText);
+
+             // Цифровые частицы
+             for (let i = 0; i < 10; i++) {
+                 const dust = document.createElement('div');
+                 dust.className = 'digital-dust';
+                 dust.style.left = '50%';
+                 dust.style.top = '50%';
+                 dust.style.setProperty('--dx', (Math.random() - 0.5) * 100 + 'px');
+                 dust.style.setProperty('--dy', (Math.random() - 0.5) * 100 + 'px');
+                 arena.appendChild(dust);
+                 setTimeout(() => dust.remove(), 600);
+             }
+
+             setTimeout(() => {
+                 arena.classList.remove('glitch-tear');
+                 if(glitchText.parentNode) glitchText.remove();
+             }, 1000);
+         }
+         else if (type === 'button' && element) {
+             element.classList.add('glitch-btn');
+             setTimeout(() => {
+                 element.classList.remove('glitch-btn');
+             }, 200);
+         }
+         else if (type === 'explosion' && element) {
+             element.classList.add('tile-explode');
+             setTimeout(() => {
+                 element.classList.remove('tile-explode');
+             }, 400);
+         }
+     }
+ };
+
+ // Глобальный обработчик для кнопок
+ document.addEventListener('click', (e) => {
+     const btn = e.target.closest('button');
+     if (btn) Glitch.trigger('button', btn);
+ });
+
+ // --- СИСТЕМА ТЕМ ---
  const savedTheme = localStorage.getItem('solana_theme');
  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
  const initialTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
@@ -542,27 +674,6 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
      if (tg) { try { tg.setHeaderColor(next === 'dark' ? '#181818' : '#e5e3df'); tg.setBackgroundColor(next === 'dark' ? '#181818' : '#e5e3df'); } catch(e){} }
  };
-
- // --- ГЕНЕРАЦИЯ ФОНА (звёзды) ---
- const starsContainer = document.getElementById('bg-stars');
- if(starsContainer) {
-     for(let i=0; i<15; i++) {
-         const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-         star.setAttribute('class', 'star-shape');
-         star.setAttribute('viewBox', '0 0 24 24');
-         star.style.left = Math.random() * 100 + '%';
-         star.style.top = Math.random() * 100 + '%';
-         star.style.animationDelay = (Math.random() * 5) + 's';
-         star.style.transform = `scale(${0.5 + Math.random() * 1})`;
-         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-         path.setAttribute('d', 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z');
-         path.setAttribute('stroke', 'currentColor');
-         path.setAttribute('fill', 'none');
-         path.setAttribute('stroke-width', '2');
-         star.appendChild(path);
-         starsContainer.appendChild(star);
-     }
- }
 
  window.onerror = function(m, s, l, c, e) { console.error(m, s, l, c, e); };
  const API_BASE = 'https://orbit-api-p83r.onrender.com'; 
@@ -703,6 +814,9 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
    const rect = arena.getBoundingClientRect();
    const px = (pt.x / 400) * rect.width;
    const py = (pt.y / 210) * rect.height;
+
+   // Запуск визуального краша
+   Glitch.trigger('crash');
 
    for (let i = 0; i < 15; i++) {
        const p = document.createElement('div');
@@ -945,6 +1059,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
      try {
          const res = await api('/api/mines/reveal', { method: 'POST', body: JSON.stringify({ cell_index: index }) });
          if (res.is_mine) {
+             Glitch.trigger('explosion', cell);
              cell.innerHTML = 'B'; cell.classList.add('mine-explode'); balance = res.balance; renderBalance('lose'); minesGame = null; setTimeout(showMinesSetup, 1500);
          } else {
              cell.innerHTML = 'OK'; if (res.balance) { balance = res.balance; renderBalance('win'); }
@@ -979,6 +1094,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  };
 
  function switchGameTab(tabId, trackPercent) {
+     Glitch.trigger('transition');
      document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
      $(tabId).classList.add('active'); $('gamesTrack').style.transform = `translateX(-${trackPercent}%)`;
      document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active-screen'));
@@ -998,6 +1114,7 @@ input:checked + .slider:before { transform: translateX(20px); background-color: 
  }, {passive: true});
 
  document.querySelectorAll('.tab').forEach(b => b.onclick = async () => {
+   Glitch.trigger('transition');
    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
    const tab = b.dataset.tab; const panel = $('panel');
    
