@@ -1,7 +1,7 @@
 import os, hmac, hashlib, json, math, secrets, time, random, asyncio, string
 from urllib.parse import parse_qsl
 from datetime import datetime, timezone, timedelta
-from fastapi import FastAPI, HTTPException, Header, Request
+from fastapi import FastAPI, HTTPException, Header, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import psycopg
@@ -23,12 +23,15 @@ STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "10"))
 FALLBACK_RATES = {"USDT": 400, "TRX": 60}
 RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
 
-def get_dynamic_rates():
+def _fetch_rates():
+    return requests.get(f"{CRYPTOPAY_API}/getExchangeRates", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, timeout=5).json()
+
+async def get_dynamic_rates():
     now_ts = time.time()
     if now_ts - RATES_CACHE["last_updated"] < 300: return RATES_CACHE["data"]
     if not CRYPTOPAY_TOKEN: return FALLBACK_RATES
     try:
-        res = requests.get(f"{CRYPTOPAY_API}/getExchangeRates", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, timeout=5).json()
+        res = await asyncio.to_thread(_fetch_rates)
         if not res.get("ok"): return RATES_CACHE["data"]
         rates = res.get("result", [])
         trx_usdt = next((float(x["rate"]) for x in rates if x["source"] == "TRX" and x["target"] == "USDT"), None)
@@ -67,11 +70,8 @@ app = FastAPI(title="ORBIT API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://anonymoususer137137.github.io",
-        "https://web.telegram.org",
-        "https://*.telegram.org"
-    ],
+    allow_origins=["https://anonymoususer137137.github.io"],
+    allow_origin_regex=r"https://.*\.telegram\.org",
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"]
@@ -80,16 +80,50 @@ app.add_middleware(
 pool = ConnectionPool(DATABASE_URL, min_size=2, max_size=20, kwargs={"row_factory": dict_row}, open=True, timeout=10)
 def db(): return pool.connection()
 
-def send_admin_msg(text):
+# --- In-memory rate limiter ---
+_rate_buckets: dict[str, list[float]] = {}
+_rate_last_cleanup = 0.0
+
+def _rate_check(key: str, max_requests: int, window: int) -> bool:
+    """Return True if request is allowed, False if rate-limited."""
+    global _rate_last_cleanup
+    now = time.time()
+    if now - _rate_last_cleanup > 60:
+        _rate_last_cleanup = now
+        stale = [k for k, v in _rate_buckets.items() if not v or v[-1] < now - 120]
+        for k in stale: del _rate_buckets[k]
+    hits = _rate_buckets.get(key, [])
+    cutoff = now - window
+    hits = [t for t in hits if t > cutoff]
+    if len(hits) >= max_requests:
+        _rate_buckets[key] = hits
+        return False
+    hits.append(now)
+    _rate_buckets[key] = hits
+    return True
+
+def rate_limit(scope: str = "global", max_requests: int = 30, window: int = 60):
+    """FastAPI dependency for rate limiting per IP+scope."""
+    async def _check(request: Request):
+        ip = request.client.host if request.client else "unknown"
+        key = f"{scope}:{ip}"
+        if not _rate_check(key, max_requests, window):
+            raise HTTPException(429, "Too many requests")
+    return _check
+
+def _send_tg_msg(chat_id, text):
+    return requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=3)
+
+async def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
     if not ids: return
     for admin_id in ids:
-        try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": admin_id, "text": text, "parse_mode": "HTML"}, timeout=3)
+        try: await asyncio.to_thread(_send_tg_msg, admin_id, text)
         except: pass
 
-def send_user_msg(chat_id, text):
+async def send_user_msg(chat_id, text):
     try:
-        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=3)
+        res = await asyncio.to_thread(_send_tg_msg, chat_id, text)
         return res.json().get("ok", False)
     except: return False
 
@@ -195,7 +229,7 @@ async def reminder_loop():
             
             for o in old_orders:
                 msg = f"⏳ <b>Напоминание по заявке {o['ticket_number']}</b>\n\nВаша заявка на вывод <b>{o['amount_debit']} ◈</b> всё ещё находится в обработке (уже более 24 часов).\n\nЕсли у вас есть вопросы, вы можете обратиться в поддержку в приложении."
-                delivered = await asyncio.to_thread(send_user_msg, o["telegram_id"], msg)
+                delivered = await send_user_msg(o["telegram_id"], msg)
                 if delivered:
                     with db() as conn:
                         conn.execute("UPDATE withdrawals SET reminded = TRUE WHERE id=%s", (o["id"],))
@@ -243,7 +277,7 @@ async def shutdown(): pool.close()
 def health(): return {"ok": True}
 
 @app.get("/api/rates")
-def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": get_dynamic_rates(), "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT, "unlock_sola": WITHDRAW_UNLOCK_SOLA}
+async def rates(): return {"stars_to_orbit": STARS_TO_ORBIT, "asset_rates": await get_dynamic_rates(), "min_crypto_orbit": MIN_CRYPTO_ORBIT, "min_withdraw_orbit": MIN_WITHDRAW_ORBIT, "unlock_sola": WITHDRAW_UNLOCK_SOLA}
 
 @app.get("/api/feed")
 def feed():
@@ -307,7 +341,7 @@ class BetIn(BaseModel):
     amount: int = Field(ge=MIN_BET, le=MAX_BET)
     auto_cashout: float | None = Field(default=None, ge=1.01, le=1000)
 
-@app.post("/api/bet")
+@app.post("/api/bet", dependencies=[Depends(rate_limit("bet", 20, 60))])
 def place_bet(data: BetIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     with db() as conn:
@@ -349,7 +383,7 @@ def boxes_info():
 class BoxSpinIn(BaseModel):
     box_id: int = Field(ge=1, le=6)
 
-@app.post("/api/boxes/spin")
+@app.post("/api/boxes/spin", dependencies=[Depends(rate_limit("spin", 15, 60))])
 def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     box_config = BOXES_CONFIG.get(data.box_id)
@@ -381,7 +415,7 @@ class MinesStartIn(BaseModel):
     bet: int = Field(ge=MIN_BET, le=MAX_BET)
     mines_count: int = Field(ge=1, le=24)
 
-@app.post("/api/mines/start")
+@app.post("/api/mines/start", dependencies=[Depends(rate_limit("mines", 15, 60))])
 def mines_start(data: MinesStartIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     with db() as conn:
@@ -399,7 +433,7 @@ def mines_start(data: MinesStartIn, authorization: str | None = Header(default=N
 class MinesRevealIn(BaseModel):
     cell_index: int = Field(ge=0, le=24)
 
-@app.post("/api/mines/reveal")
+@app.post("/api/mines/reveal", dependencies=[Depends(rate_limit("reveal", 60, 60))])
 def mines_reveal(data: MinesRevealIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     with db() as conn:
@@ -445,23 +479,23 @@ class CryptoIn(BaseModel):
     asset: str
     amount: float = Field(gt=0)
 
-@app.post("/api/deposit/stars/invoice")
-def stars_invoice(data: StarsIn, authorization: str | None = Header(default=None)):
+@app.post("/api/deposit/stars/invoice", dependencies=[Depends(rate_limit("deposit", 5, 60))])
+async def stars_invoice(data: StarsIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     credit = int(data.amount_stars * STARS_TO_ORBIT)
     ext_id = f"stars:{user['id']}:{secrets.token_hex(8)}"
     with db() as conn:
         ensure_user(conn, user)
         conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'stars',%s,%s,'XTR',%s,%s,'pending')", (user["id"], ext_id, data.amount_stars, STARS_TO_ORBIT, credit))
-    r = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink", json={"title": f"{data.amount_stars} ⭐ → {credit} ◈", "description": "Пополнение баланса ORBIT", "payload": ext_id, "currency": "XTR", "prices": [{"label": "ORBIT", "amount": data.amount_stars}]}, timeout=10).json()
+    r = (await asyncio.to_thread(requests.post, f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink", json={"title": f"{data.amount_stars} ⭐ → {credit} ◈", "description": "Пополнение баланса ORBIT", "payload": ext_id, "currency": "XTR", "prices": [{"label": "ORBIT", "amount": data.amount_stars}]}, timeout=10)).json()
     if not r.get("ok"): raise HTTPException(502, f"Telegram invoice failed: {r.get('description', 'unknown')}")
     return {"invoice_url": r["result"], "credit": credit}
 
-@app.post("/api/deposit/crypto/invoice")
-def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=None)):
+@app.post("/api/deposit/crypto/invoice", dependencies=[Depends(rate_limit("deposit", 5, 60))])
+async def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=None)):
     require_cryptopay()
     user = current_user(authorization)
-    current_rates = get_dynamic_rates()
+    current_rates = await get_dynamic_rates()
     if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
     rate = current_rates[data.asset]
     credit = int(data.amount * rate)
@@ -470,7 +504,7 @@ def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=No
     with db() as conn:
         ensure_user(conn, user)
         conn.execute("INSERT INTO deposits (telegram_id, provider, external_id, amount_in, currency, rate_snapshot, amount_credit, status) VALUES (%s,'cryptopay',%s,%s,%s,%s,%s,'pending')", (user["id"], ext_id, data.amount, data.asset, rate, credit))
-    r = requests.post(f"{CRYPTOPAY_API}/createInvoice", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, json={"asset": data.asset, "amount": str(data.amount), "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10).json()
+    r = (await asyncio.to_thread(requests.post, f"{CRYPTOPAY_API}/createInvoice", headers={"Crypto-Pay-API-Token": CRYPTOPAY_TOKEN}, json={"asset": data.asset, "amount": str(data.amount), "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10)).json()
     if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed: {r.get('error', 'Unknown')}")
     return {"pay_url": r["result"]["bot_invoice_url"], "credit": credit}
 
@@ -479,11 +513,11 @@ class WithdrawIn(BaseModel):
     asset: str
     address: str = Field(min_length=10)
 
-@app.post("/api/withdraw/request")
-def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
+@app.post("/api/withdraw/request", dependencies=[Depends(rate_limit("withdraw", 3, 60))])
+async def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     is_admin = user["id"] == ADMIN_ID or user["id"] in ADMIN_IDS
-    current_rates = get_dynamic_rates()
+    current_rates = await get_dynamic_rates()
     if data.asset not in current_rates: raise HTTPException(400, "Unsupported asset")
     rate = current_rates[data.asset]
     with db() as conn:
@@ -501,7 +535,7 @@ def withdraw_req(data: WithdrawIn, authorization: str | None = Header(default=No
         t_num = generate_ticket_number(conn)
         wid = conn.execute("INSERT INTO withdrawals (telegram_id, amount_debit, amount_out, currency, address, status, ticket_number) VALUES (%s,%s,%s,%s,%s,'pending',%s) RETURNING id", (user["id"], data.amount_orbit, amount_out, data.asset, data.address, t_num)).fetchone()["id"]
         conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'pending')", (wid,))
-    send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nНомер: <b>{t_num}</b>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
+    await send_admin_msg(f"🔔 <b>Новая заявка на вывод!</b>\nID: <code>{wid}</code>\nНомер: <b>{t_num}</b>\nUser: {user['username'] or user['id']}\nСумма: {data.amount_orbit} ◈\nВыплатить: {amount_out:.6f} {data.asset}\nАдрес: <code>{data.address}</code>")
     return {"withdrawal_id": wid, "ticket_number": t_num, "status": "pending"}
 
 @app.get("/api/withdrawals")
@@ -528,7 +562,7 @@ class ApproveIn(BaseModel):
     comment: str = "Paid manually"
 
 @app.post("/api/admin/withdrawals/approve")
-def admin_approve(data: ApproveIn, authorization: str | None = Header(default=None)):
+async def admin_approve(data: ApproveIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
     with db() as conn:
@@ -536,11 +570,11 @@ def admin_approve(data: ApproveIn, authorization: str | None = Header(default=No
         if not w: raise HTTPException(404, "Заявка не найдена или уже обработана")
         conn.execute("UPDATE withdrawals SET status='paid', admin_comment=%s, completed_at=NOW(), updated_at=NOW() WHERE id=%s", (data.comment, data.w_id))
         conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'paid')", (data.w_id,))
-    send_user_msg(w["telegram_id"], f"✅ <b>Заявка на вывод {w['ticket_number']} выплачена!</b>\n\nСумма: {w['amount_debit']} ◈\nК получению: {float(w['amount_out']):.6f} {w['currency']}")
+    await send_user_msg(w["telegram_id"], f"✅ <b>Заявка на вывод {w['ticket_number']} выплачена!</b>\n\nСумма: {w['amount_debit']} ◈\nК получению: {float(w['amount_out']):.6f} {w['currency']}")
     return {"ok": True}
 
 @app.post("/api/admin/withdrawals/reject")
-def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
+async def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403)
     with db() as conn:
@@ -549,7 +583,7 @@ def admin_reject(data: ApproveIn, authorization: str | None = Header(default=Non
             conn.execute("UPDATE players SET balance=balance+%s WHERE telegram_id=%s", (w["amount_debit"], w["telegram_id"]))
             conn.execute("UPDATE withdrawals SET status='rejected', admin_comment=%s, completed_at=NOW(), updated_at=NOW() WHERE id=%s", (data.comment, data.w_id))
             conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'rejected')", (data.w_id,))
-            send_user_msg(w["telegram_id"], f"❌ <b>Заявка на вывод {w['ticket_number']} отклонена.</b>\n\nСумма: {w['amount_debit']} ◈ возвращена на ваш баланс.\nПричина: {data.comment}")
+            await send_user_msg(w["telegram_id"], f"❌ <b>Заявка на вывод {w['ticket_number']} отклонена.</b>\n\nСумма: {w['amount_debit']} ◈ возвращена на ваш баланс.\nПричина: {data.comment}")
     return {"ok": True}
 
 class TicketCreate(BaseModel):
@@ -557,13 +591,13 @@ class TicketCreate(BaseModel):
     reason: str
     message: str = ""
 
-@app.post("/api/support/create")
-def create_ticket(data: TicketCreate, authorization: str | None = Header(default=None)):
+@app.post("/api/support/create", dependencies=[Depends(rate_limit("support", 5, 60))])
+async def create_ticket(data: TicketCreate, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     with db() as conn:
         w = conn.execute("SELECT id FROM withdrawals WHERE id=%s AND telegram_id=%s", (data.withdrawal_id, user["id"])).fetchone()
         if not w: raise HTTPException(403, "Заявка не найдена или не принадлежит вам")
-        
+
         existing = conn.execute("SELECT id FROM support_tickets WHERE withdrawal_id=%s AND telegram_id=%s AND status != 'closed'", (data.withdrawal_id, user["id"])).fetchone()
         if existing:
             tid = existing["id"]
@@ -574,7 +608,7 @@ def create_ticket(data: TicketCreate, authorization: str | None = Header(default
             t_num = "TKT-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
             tid = conn.execute("INSERT INTO support_tickets (ticket_number, withdrawal_id, telegram_id, reason, message) VALUES (%s, %s, %s, %s, %s) RETURNING id", (t_num, data.withdrawal_id, user["id"], data.reason, data.message)).fetchone()["id"]
             conn.execute("INSERT INTO support_messages (ticket_id, sender_id, is_admin, message) VALUES (%s, %s, FALSE, %s)", (tid, user["id"], data.message))
-    send_admin_msg(f"🆘 <b>Новое обращение в поддержку!</b>\nНомер: {t_num}\nЗаявка: {data.withdrawal_id}\nПричина: {data.reason}\nСообщение: {data.message}")
+    await send_admin_msg(f"🆘 <b>Новое обращение в поддержку!</b>\nНомер: {t_num}\nЗаявка: {data.withdrawal_id}\nПричина: {data.reason}\nСообщение: {data.message}")
     return {"ok": True, "ticket_number": t_num}
 
 @app.get("/api/admin/support")
@@ -598,18 +632,18 @@ class ReplyIn(BaseModel):
     message: str
 
 @app.post("/api/admin/support/reply")
-def admin_support_reply(data: ReplyIn, authorization: str | None = Header(default=None)):
+async def admin_support_reply(data: ReplyIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     with db() as conn:
         t = conn.execute("SELECT telegram_id FROM support_tickets WHERE id=%s", (data.ticket_id,)).fetchone()
         if not t: raise HTTPException(404, "Тикет не найден")
-        
+
         mid = conn.execute("INSERT INTO support_messages (ticket_id, sender_id, is_admin, message, delivered) VALUES (%s, %s, TRUE, %s, FALSE) RETURNING id", (data.ticket_id, user["id"], data.message)).fetchone()["id"]
         conn.execute("UPDATE support_tickets SET status='answered', updated_at=NOW() WHERE id=%s", (data.ticket_id,))
-    
-    delivered = send_user_msg(t["telegram_id"], f"💬 <b>Ответ поддержки:</b>\n\n{data.message}")
-    
+
+    delivered = await send_user_msg(t["telegram_id"], f"💬 <b>Ответ поддержки:</b>\n\n{data.message}")
+
     with db() as conn:
         conn.execute("UPDATE support_messages SET delivered=%s WHERE id=%s", (delivered, mid))
     return {"ok": True, "delivered": delivered}
@@ -650,23 +684,23 @@ def admin_user_action(data: AdminUserAction, authorization: str | None = Header(
         return {"ok": True, "msg": f"{msg}\nНовый баланс: {new_bal} ◈"}
 
 @app.get("/api/admin/diagnostics")
-def admin_diagnostics(authorization: str | None = Header(default=None)):
+async def admin_diagnostics(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     webhook_status = "❌ Ошибка"
     try:
-        r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=3).json()
+        r = (await asyncio.to_thread(requests.get, f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo", timeout=3)).json()
         if r.get("ok") and r["result"].get("url"): webhook_status = f"✅ Активен ({r['result']['url']})"
     except: pass
     with db() as conn: pending = conn.execute("SELECT COUNT(*) as c FROM withdrawals WHERE status='pending'").fetchone()["c"]
     return {"admin_id": f"✅ ADMIN_ID: Настроен ({ADMIN_ID}). Твой ID: {user['id']}.", "db": "✅ База данных: Подключена.", "webhook": f"✅ Webhook: {webhook_status}.", "cryptopay": f"{'✅' if CRYPTOPAY_TOKEN else '❌'} CryptoPay: Токен {'задан' if CRYPTOPAY_TOKEN else 'отсутствует'}.", "pending": pending}
 
 @app.post("/api/admin/test_notify")
-def admin_test_notify(authorization: str | None = Header(default=None)):
+async def admin_test_notify(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
     try:
-        res = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!", "parse_mode": "HTML"}, timeout=5)
+        res = await asyncio.to_thread(requests.post, f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": ADMIN_ID, "text": "🔔 <b>Тестовое уведомление</b>\nСистема работает исправно!", "parse_mode": "HTML"}, timeout=5)
         return {"ok": True, "tg": res.json()}
     except Exception as e: return {"ok": False, "error": str(e)}
 
@@ -676,7 +710,7 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
     update = await request.json()
     pcq = update.get("pre_checkout_query")
     if pcq:
-        try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
+        try: await asyncio.to_thread(requests.post, f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery", json={"pre_checkout_query_id": pcq["id"], "ok": True}, timeout=10)
         except: pass
         return {"ok": True}
     sp = (update.get("message") or {}).get("successful_payment")
@@ -693,13 +727,13 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
     if msg and "text" in msg:
         text = msg["text"].strip(); chat_id = msg["chat"]["id"]; user_id = msg["from"]["id"]
         if text.startswith("/start"):
-            send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <сумма> — установить баланс")
+            await send_user_msg(chat_id, "Привет! Это SOLANA. Открывай мини-апп и играй 🚀\n\nДля админа:\n/add <сумма> — выдать баланс\n/set <сумма> — установить баланс")
         elif text.startswith("/add ") or text.startswith("/set "):
             if user_id != ADMIN_ID and user_id not in ADMIN_IDS:
-                send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды."); return {"ok": True}
+                await send_user_msg(chat_id, "⛔ У тебя нет прав для этой команды."); return {"ok": True}
             parts = text.split()
             if len(parts) != 2 or not parts[1].lstrip("-").isdigit():
-                send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/add 5000</code> или <code>/set 1000</code>"); return {"ok": True}
+                await send_user_msg(chat_id, "❌ Неверный формат. Пример: <code>/add 5000</code> или <code>/set 1000</code>"); return {"ok": True}
             amount = int(parts[1]); cmd = parts[0]
             with db() as conn:
                 ensure_user(conn, {"id": user_id, "username": msg["from"].get("username"), "first_name": msg["from"].get("first_name", "")})
@@ -710,7 +744,7 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
                     conn.execute("UPDATE players SET balance=%s WHERE telegram_id=%s", (amount, user_id))
                     msg_text = f"✅ Баланс изменен на <b>{amount} ◈</b>."
                 new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user_id,)).fetchone()["balance"]
-            send_user_msg(chat_id, f"{msg_text}\nТекущий баланс: <b>{new_bal} ◈</b>"); return {"ok": True}
+            await send_user_msg(chat_id, f"{msg_text}\nТекущий баланс: <b>{new_bal} ◈</b>"); return {"ok": True}
     return {"ok": True}
 
 def verify_cp_sig(body: bytes, sig: str) -> bool:
