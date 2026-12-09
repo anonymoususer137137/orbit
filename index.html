@@ -7,8 +7,8 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Mono:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #e5e3df; --text: #181818; --muted: #999; --line: #181818; --red: #c62828; --green: #2e7d32; --accent: #c62828; --card-bg: #d5d3cf; --modal-bg: rgba(0,0,0,0.6); }
-[data-theme="dark"] { --bg: #181818; --text: #e5e3df; --muted: #777; --line: #e5e3df; --red: #ff5252; --green: #69f0ae; --accent: #ff5252; --card-bg: #232323; --modal-bg: rgba(0,0,0,0.8); }
+:root { --bg: #f5f0e8; --text: #1a1a1a; --muted: #888; --line: #c9a84c; --red: #c62828; --green: #2e7d32; --accent: #c9a84c; --card-bg: #ede6d6; --modal-bg: rgba(0,0,0,0.7); --gold: #c9a84c; --gold-dim: #a8893a; --nav-bg: #1a1a1a; }
+[data-theme="dark"] { --bg: #0d0d0d; --text: #e8e0d0; --muted: #666; --line: #c9a84c; --red: #ff4444; --green: #4caf50; --accent: #c9a84c; --card-bg: #1a1714; --modal-bg: rgba(0,0,0,0.85); --gold: #c9a84c; --gold-dim: #8a7435; --nav-bg: #111; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
 .icon { width: 16px; height: 16px; vertical-align: middle; }
@@ -16,35 +16,34 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .icon-stroke { fill: none; stroke: var(--text); stroke-width: 2; }
 
 /* HEADER */
-.header { display:flex; align-items:center; justify-content:space-between; padding:8px 0 4px; }
-.brand { font-family:'Oswald',sans-serif; font-size:18px; font-weight:700; letter-spacing:2px; }
+.header { display:flex; align-items:center; justify-content:space-between; padding:10px 0 6px; border-bottom:1px solid var(--gold-dim); margin-bottom:4px; }
+.brand { font-family:'Oswald',sans-serif; font-size:20px; font-weight:700; letter-spacing:3px; color:var(--gold); text-shadow:0 1px 2px rgba(0,0,0,0.3); }
 .header-right { display:flex; align-items:center; gap:8px; }
-.theme-toggle { background:none; border:1px solid var(--line); padding:4px 6px; cursor:pointer; color:var(--text); font-size:14px; border-radius:0; }
-.avatar { width:28px; height:28px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:12px; }
+.theme-toggle { background:none; border:1px solid var(--gold-dim); padding:4px 6px; cursor:pointer; color:var(--gold); font-size:14px; border-radius:2px; }
+.avatar { width:30px; height:30px; border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:12px; color:var(--gold); }
 
 /* DAILY BONUS BAR */
-.daily-bar { display:flex; align-items:center; justify-content:space-between; border:2px solid var(--line); padding:6px 10px; margin:6px 0; font-size:11px; font-weight:700; gap:6px; }
-.daily-bar .streak-dots { display:flex; gap:3px; }
-.daily-bar .streak-dot { width:8px; height:8px; border:1.5px solid var(--line); background:transparent; }
-.daily-bar .streak-dot.filled { background:var(--green); border-color:var(--green); }
-.daily-bar .streak-dot.current { border-color:var(--accent); }
-.daily-claim-btn { background:var(--green); color:#fff; border:none; padding:4px 10px; font-family:'Oswald'; font-weight:700; font-size:11px; cursor:pointer; letter-spacing:1px; }
-.daily-claim-btn:disabled { opacity:0.4; cursor:default; }
-.daily-bar.locked { opacity:0.5; }
+.daily-bar { display:flex; align-items:center; justify-content:space-between; border:1px solid var(--gold-dim); border-radius:6px; padding:8px 12px; margin:6px 0; font-size:11px; font-weight:700; gap:6px; background:var(--card-bg); }
+.daily-bar .streak-dots { display:flex; gap:4px; }
+.daily-bar .streak-dot { width:10px; height:10px; border:2px solid var(--gold-dim); border-radius:50%; background:transparent; }
+.daily-bar .streak-dot.filled { background:var(--gold); border-color:var(--gold); }
+.daily-bar .streak-dot.current { border-color:var(--gold); box-shadow:0 0 4px var(--gold); }
+.daily-claim-btn { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; border:none; padding:6px 14px; font-family:'Oswald'; font-weight:700; font-size:11px; cursor:pointer; letter-spacing:1px; border-radius:4px; }
+.daily-claim-btn:disabled { opacity:0.35; cursor:default; }
+.daily-bar.locked { opacity:0.45; }
 
 /* BALANCE PANEL */
-.balance-panel { text-align:center; padding:10px 0 6px; }
-.balance-label { font-size:10px; letter-spacing:2px; opacity:0.6; margin-bottom:2px; }
-.balance-value { font-family:'Oswald'; font-size:36px; font-weight:700; letter-spacing:1px; }
-.balance-actions { display:flex; gap:8px; margin-top:6px; justify-content:center; }
-.action { font-family:'Oswald'; font-weight:700; font-size:12px; letter-spacing:1px; border:2px solid var(--line); background:transparent; color:var(--text); padding:6px 20px; cursor:pointer; }
-.action:active { transform:scale(0.95); }
+.balance-panel { text-align:center; padding:12px 16px 10px; background:var(--card-bg); border:1px solid var(--gold-dim); border-radius:8px; margin:6px 0; }
+.balance-label { font-size:9px; letter-spacing:3px; color:var(--gold); margin-bottom:2px; }
+.balance-value { font-family:'Oswald'; font-size:38px; font-weight:700; letter-spacing:1px; color:var(--gold); text-shadow:0 2px 4px rgba(0,0,0,0.2); }
+.balance-actions { display:flex; gap:8px; margin-top:8px; justify-content:center; }
+.action { font-family:'Oswald'; font-weight:700; font-size:12px; letter-spacing:1px; border:1px solid var(--gold-dim); background:transparent; color:var(--gold); padding:8px 24px; cursor:pointer; border-radius:4px; transition:all 0.15s; }
+.action:active { transform:scale(0.95); background:var(--gold); color:#111; }
 
 /* GAME SWITCHER */
-.game-switcher { display:flex; flex-direction:row; gap:0; margin:8px 0; border:2px solid var(--line); overflow:hidden; }
-.game-tab { flex:1; padding:8px 4px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; letter-spacing:1px; cursor:pointer; border:none; background:transparent; color:var(--text); border-right:2px solid var(--line); transition:background 0.15s; }
-.game-tab:last-child { border-right:none; }
-.game-tab.active { background:var(--text); color:var(--bg); }
+.game-switcher { display:flex; flex-direction:row; gap:4px; margin:8px 0; overflow:hidden; }
+.game-tab { flex:1; padding:8px 4px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; letter-spacing:1px; cursor:pointer; border:1px solid var(--gold-dim); background:var(--card-bg); color:var(--muted); border-radius:6px; transition:all 0.2s; }
+.game-tab.active { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; border-color:var(--gold); box-shadow:0 2px 8px rgba(201,168,76,0.3); }
 
 /* GAMES CONTAINER */
 .games-container { overflow:hidden; position:relative; }
@@ -52,29 +51,29 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .game-screen { width:25%; flex-shrink:0; min-height:200px; }
 
 /* ROCKET GAME */
-.arena { position:relative; border:2px solid var(--line); padding:8px; margin-bottom:6px; overflow:hidden; min-height:180px; }
+.arena { position:relative; border:1px solid var(--gold-dim); border-radius:8px; padding:8px; margin-bottom:6px; overflow:hidden; min-height:180px; background:var(--card-bg); }
 .mult { font-family:'Oswald'; font-size:32px; font-weight:700; text-align:center; transition:color 0.2s; position:relative; z-index:1; }
 .mult.crashed { color:var(--red); }
 #status { font-size:11px; text-align:center; letter-spacing:2px; margin-top:2px; }
 #countdown { font-size:10px; text-align:center; opacity:0.6; margin-top:2px; }
 .history-strip { display:flex; gap:4px; overflow-x:auto; padding:6px 0; scrollbar-width:none; }
 .history-strip::-webkit-scrollbar { display:none; }
-.history-badge { padding:3px 6px; font-family:'Oswald'; font-size:11px; font-weight:700; border:1.5px solid var(--line); white-space:nowrap; }
+.history-badge { padding:3px 8px; font-family:'Oswald'; font-size:11px; font-weight:700; border:1px solid var(--gold-dim); border-radius:4px; white-space:nowrap; background:var(--card-bg); }
 .history-badge.win { color:var(--green); border-color:var(--green); }
 .history-badge.high { color:var(--accent); border-color:var(--accent); }
 .history-badge.crashed { opacity:0.5; }
 .bet-row { display:flex; gap:6px; align-items:center; margin:6px 0; }
-.bet-row input { flex:1; font-family:'Roboto Mono'; font-size:14px; font-weight:700; text-align:center; border:2px solid var(--line); background:transparent; color:var(--text); padding:6px; outline:none; }
-.bet-row button { width:36px; height:36px; border:2px solid var(--line); background:transparent; color:var(--text); font-weight:700; font-size:16px; cursor:pointer; }
+.bet-row input { flex:1; font-family:'Roboto Mono'; font-size:14px; font-weight:700; text-align:center; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--text); padding:8px; outline:none; }
+.bet-row button { width:38px; height:38px; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--gold); font-weight:700; font-size:16px; cursor:pointer; }
 .auto-row { display:flex; align-items:center; gap:8px; font-size:11px; margin-bottom:6px; }
 .auto-row input[type="number"] { width:60px; border:2px solid var(--line); background:transparent; color:var(--text); font-family:'Roboto Mono'; font-size:12px; padding:4px; text-align:center; }
-.play-btn { width:100%; font-family:'Oswald'; font-weight:700; font-size:14px; letter-spacing:2px; padding:10px; border:2px solid var(--line); background:transparent; color:var(--text); cursor:pointer; transition:all 0.15s; }
-.play-btn:disabled { opacity:0.4; cursor:default; }
-.play-btn.cashout { background:var(--green); color:#fff; border-color:var(--green); }
+.play-btn { width:100%; font-family:'Oswald'; font-weight:700; font-size:14px; letter-spacing:2px; padding:12px; border:none; border-radius:6px; background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; cursor:pointer; transition:all 0.15s; box-shadow:0 2px 8px rgba(201,168,76,0.25); }
+.play-btn:disabled { opacity:0.35; cursor:default; box-shadow:none; }
+.play-btn.cashout { background:linear-gradient(135deg, #4caf50, #2e7d32); color:#fff; box-shadow:0 2px 8px rgba(76,175,80,0.3); }
 
 /* BOXES GAME */
 .boxes-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:8px; }
-.box-card { border:2px solid var(--line); padding:10px 6px; text-align:center; cursor:pointer; transition:transform 0.1s; }
+.box-card { border:1px solid var(--gold-dim); border-radius:8px; padding:10px 6px; text-align:center; cursor:pointer; transition:transform 0.1s; background:var(--card-bg); }
 .box-card:active { transform:scale(0.95); }
 .box-svg { width:60px; height:60px; stroke:var(--text); display:block; margin:0 auto; }
 .box-reward { font-family:'Oswald'; font-size:11px; font-weight:700; color:var(--green); margin-top:4px; }
@@ -82,7 +81,7 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 
 /* MINES GAME */
 .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:8px 0; }
-.mine-cell { aspect-ratio:1; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:14px; cursor:pointer; transition:all 0.15s; }
+.mine-cell { aspect-ratio:1; border:1px solid var(--gold-dim); border-radius:4px; background:var(--card-bg); display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:14px; cursor:pointer; transition:all 0.15s; }
 .mine-cell.opened { background:var(--card-bg); cursor:default; }
 .mine-cell.mine-explode { background:var(--red); color:#fff; animation:mineExplode 0.4s; }
 .mines-setup-row { display:flex; gap:6px; align-items:center; margin:6px 0; }
@@ -93,11 +92,10 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .plinko-controls { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
 .plinko-controls input { flex:1; font-family:'Roboto Mono'; font-size:14px; font-weight:700; text-align:center; border:2px solid var(--line); background:transparent; color:var(--text); padding:6px; outline:none; }
 .plinko-controls button { width:36px; height:36px; border:2px solid var(--line); background:transparent; color:var(--text); font-weight:700; font-size:16px; cursor:pointer; }
-.risk-selector { display:flex; gap:0; border:2px solid var(--line); margin-bottom:8px; }
-.risk-btn { flex:1; padding:6px 4px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; letter-spacing:1px; cursor:pointer; border:none; background:transparent; color:var(--text); border-right:2px solid var(--line); }
-.risk-btn:last-child { border-right:none; }
-.risk-btn.active { background:var(--text); color:var(--bg); }
-.plinko-board { position:relative; width:100%; aspect-ratio:1/1.1; border:2px solid var(--line); overflow:hidden; margin-bottom:8px; background:var(--card-bg); }
+.risk-selector { display:flex; gap:4px; margin-bottom:8px; }
+.risk-btn { flex:1; padding:6px 4px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; letter-spacing:1px; cursor:pointer; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--muted); }
+.risk-btn.active { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; border-color:var(--gold); }
+.plinko-board { position:relative; width:100%; aspect-ratio:1/1.1; border:1px solid var(--gold-dim); border-radius:8px; overflow:hidden; margin-bottom:8px; background:var(--card-bg); }
 .plinko-peg { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--line); transform:translate(-50%,-50%); opacity:0.5; }
 .plinko-ball { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--accent); transform:translate(-50%,-50%); z-index:5; display:none; transition:left 0.12s ease-out, top 0.12s ease-in; }
 .plinko-buckets { display:flex; position:absolute; bottom:0; left:0; right:0; height:28px; }
@@ -107,8 +105,8 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .plinko-result { text-align:center; font-family:'Oswald'; font-size:20px; font-weight:700; min-height:28px; }
 
 /* LIVE FEED */
-.live-feed-wrap { margin:8px 0; max-height:120px; overflow-y:auto; border:2px solid var(--line); }
-.live-feed-header { font-family:'Oswald'; font-size:11px; font-weight:700; letter-spacing:2px; padding:6px 8px; border-bottom:1px dashed var(--line); }
+.live-feed-wrap { margin:8px 0; max-height:120px; overflow-y:auto; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); }
+.live-feed-header { font-family:'Oswald'; font-size:11px; font-weight:700; letter-spacing:2px; padding:6px 8px; border-bottom:1px solid var(--gold-dim); color:var(--gold); }
 .feed-item { display:flex; justify-content:space-between; padding:4px 8px; font-size:10px; border-bottom:1px dashed var(--line); }
 .feed-item:last-child { border-bottom:none; }
 .feed-item.win span:last-child { color:var(--green); }
@@ -116,9 +114,9 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .feed-item.flying span:last-child { color:var(--accent); }
 
 /* FIXED BOTTOM NAV */
-.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:200; display:flex; background:var(--bg); border-top:2px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); }
-.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; font-family:'Oswald'; font-size:9px; font-weight:700; letter-spacing:1px; cursor:pointer; border:none; background:transparent; color:var(--muted); }
-.nav-btn.active { color:var(--text); }
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:200; display:flex; background:var(--nav-bg); border-top:1px solid var(--gold-dim); padding:2px 4px calc(2px + env(safe-area-inset-bottom, 0px)); }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; font-family:'Oswald'; font-size:9px; font-weight:700; letter-spacing:1px; cursor:pointer; border:none; background:transparent; color:#555; }
+.nav-btn.active { color:var(--gold); }
 .nav-btn svg { width:18px; height:18px; }
 
 /* MAIN CONTENT SECTIONS */
@@ -129,12 +127,12 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 
 /* PANEL */
 .panel { padding:8px 0; }
-.panel h3 { font-family:'Oswald'; font-size:16px; letter-spacing:2px; margin-bottom:8px; border-bottom:2px solid var(--line); padding-bottom:4px; }
+.panel h3 { font-family:'Oswald'; font-size:16px; letter-spacing:2px; margin-bottom:8px; border-bottom:1px solid var(--gold-dim); padding-bottom:6px; color:var(--gold); }
 
 /* LEADERBOARD */
 .lb-row { display:flex; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); font-size:12px; }
 .lb-rank { font-family:'Oswald'; font-weight:700; font-size:16px; width:32px; text-align:center; }
-.lb-rank.gold { color:#ffd600; }
+.lb-rank.gold { color:var(--gold); }
 .lb-rank.silver { color:#90a4ae; }
 .lb-rank.bronze { color:#8d6e63; }
 .lb-name { flex:1; font-weight:700; margin-left:8px; }
@@ -151,19 +149,17 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 /* MODALS */
 .modal-overlay { position:fixed; inset:0; background:var(--modal-bg); z-index:300; display:none; align-items:center; justify-content:center; padding:16px; }
 .modal-overlay.open { display:flex; }
-.modal { background:var(--bg); border:2px solid var(--line); padding:16px; width:100%; max-width:360px; max-height:80vh; overflow-y:auto; }
-.modal h3 { font-family:'Oswald'; font-size:16px; letter-spacing:2px; margin-bottom:12px; }
-.modal-close { background:none; border:2px solid var(--line); padding:6px 16px; font-family:'Oswald'; font-weight:700; cursor:pointer; color:var(--text); margin-top:12px; width:100%; }
-.dep-tabs { display:flex; gap:0; border:2px solid var(--line); margin-bottom:12px; }
-.dep-tab { flex:1; padding:8px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:12px; cursor:pointer; border:none; background:transparent; color:var(--text); border-right:2px solid var(--line); }
-.dep-tab:last-child { border-right:none; }
-.dep-tab.active { background:var(--text); color:var(--bg); }
-.dep-input { width:100%; border:2px solid var(--line); background:transparent; color:var(--text); font-family:'Roboto Mono'; font-size:14px; padding:8px; margin:6px 0; }
-.dep-btn { width:100%; font-family:'Oswald'; font-weight:700; font-size:14px; border:2px solid var(--line); background:var(--text); color:var(--bg); padding:10px; cursor:pointer; letter-spacing:2px; margin-top:6px; }
-.wd-asset-row { display:flex; gap:0; border:2px solid var(--line); margin:8px 0; }
-.wd-asset { flex:1; padding:6px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; cursor:pointer; border:none; background:transparent; color:var(--text); border-right:2px solid var(--line); }
-.wd-asset:last-child { border-right:none; }
-.wd-asset.active { background:var(--text); color:var(--bg); }
+.modal { background:var(--bg); border:1px solid var(--gold); border-radius:12px; padding:20px; width:100%; max-width:360px; max-height:80vh; overflow-y:auto; box-shadow:0 8px 32px rgba(0,0,0,0.5); }
+.modal h3 { font-family:'Oswald'; font-size:16px; letter-spacing:2px; margin-bottom:12px; color:var(--gold); }
+.modal-close { background:none; border:1px solid var(--gold-dim); border-radius:6px; padding:8px 16px; font-family:'Oswald'; font-weight:700; cursor:pointer; color:var(--text); margin-top:12px; width:100%; }
+.dep-tabs { display:flex; gap:4px; margin-bottom:12px; }
+.dep-tab { flex:1; padding:8px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:12px; cursor:pointer; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--muted); }
+.dep-tab.active { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; border-color:var(--gold); }
+.dep-input { width:100%; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--text); font-family:'Roboto Mono'; font-size:14px; padding:10px; margin:6px 0; }
+.dep-btn { width:100%; font-family:'Oswald'; font-weight:700; font-size:14px; border:none; border-radius:6px; background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; padding:12px; cursor:pointer; letter-spacing:2px; margin-top:6px; box-shadow:0 2px 8px rgba(201,168,76,0.25); }
+.wd-asset-row { display:flex; gap:4px; margin:8px 0; }
+.wd-asset { flex:1; padding:6px; text-align:center; font-family:'Oswald'; font-weight:700; font-size:11px; cursor:pointer; border:1px solid var(--gold-dim); border-radius:6px; background:var(--card-bg); color:var(--muted); }
+.wd-asset.active { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#111; border-color:var(--gold); }
 
 /* ADMIN */
 .admin-section { border:2px solid var(--line); margin-bottom:8px; }
@@ -227,7 +223,7 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 .positive { color:var(--green); }
 .negative { color:var(--red); }
 .history-item { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); font-size:12px; }
-.footer { text-align:center; padding:16px 0; font-size:9px; opacity:0.3; letter-spacing:2px; font-family:'Oswald'; }
+.footer { text-align:center; padding:16px 0; font-size:9px; opacity:0.25; letter-spacing:2px; font-family:'Oswald'; color:var(--gold); }
 </style>
 </head>
 <body data-theme="dark">
@@ -374,11 +370,11 @@ body { font-family: 'Roboto Mono', monospace; background: var(--bg); color: var(
 </div>
 
 <div class="bottom-nav" id="bottomNav">
- <button class="nav-btn active" data-nav="game"><svg class="icon-stroke" style="width:18px;height:18px;stroke:currentColor;fill:none;"><use href="#ico-game"/></svg>ИГРЫ</button>
- <button class="nav-btn" data-nav="leaderboard"><svg class="icon-stroke" style="width:18px;height:18px;stroke:currentColor;fill:none;"><use href="#ico-trophy"/></svg>ТОП</button>
- <button class="nav-btn" data-nav="history"><svg class="icon-stroke" style="width:18px;height:18px;stroke:currentColor;fill:none;"><use href="#ico-history"/></svg>ИСТОРИЯ</button>
- <button class="nav-btn" data-nav="profile"><svg class="icon-stroke" style="width:18px;height:18px;stroke:currentColor;fill:none;"><use href="#ico-user"/></svg>ПРОФИЛЬ</button>
- <button class="nav-btn" data-nav="admin" id="nav-admin" style="display:none;"><svg class="icon-stroke" style="width:18px;height:18px;stroke:currentColor;fill:none;"><use href="#ico-settings"/></svg>АДМИН</button>
+ <button class="nav-btn active" data-nav="game"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-game"/></svg>ИГРЫ</button>
+ <button class="nav-btn" data-nav="leaderboard"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-trophy"/></svg>ТОП</button>
+ <button class="nav-btn" data-nav="history"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-history"/></svg>ИСТОРИЯ</button>
+ <button class="nav-btn" data-nav="profile"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-user"/></svg>ПРОФИЛЬ</button>
+ <button class="nav-btn" data-nav="admin" id="nav-admin" style="display:none;"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-settings"/></svg>АДМИН</button>
 </div>
 
 <div class="modal-overlay" id="depositModal">
