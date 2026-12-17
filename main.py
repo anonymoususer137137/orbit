@@ -920,6 +920,15 @@ def admin_user_action(data: AdminUserAction, authorization: str | None = Header(
         new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()["balance"]
         return {"ok": True, "msg": f"{msg}\nНовый баланс: {new_bal} ◈"}
 
+@app.post("/api/admin/leaderboard/clear")
+def admin_leaderboard_clear(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    if user["id"] != ADMIN_ID and user["id"] not in ADMIN_IDS: raise HTTPException(403, "Admin only")
+    with db() as conn:
+        cur = conn.execute("UPDATE players SET total_earned = 0 WHERE total_earned > 0")
+        cleared = cur.rowcount
+    return {"ok": True, "cleared": cleared, "msg": f"Сброшено игроков: {cleared}"}
+
 @app.get("/api/admin/diagnostics")
 def admin_diagnostics(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
