@@ -6,303 +6,330 @@
 <title>SOLANA CASINO</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* ===== BLACK & GOLD — CUSTOM DESIGN SYSTEM ===== */
-:root {
-  --sc-bg: #F5F5F0;
-  --sc-text: #1A1A1A;
-  --sc-muted: #8A8A80;
-  --sc-line: rgba(214,174,99,0.18);
-  --sc-card: #EAEAE4;
-  --sc-card-hover: #E0E0DA;
-  --sc-gold: #D6AE63;
-  --sc-gold-dim: #B8944F;
-  --sc-gold-glow: rgba(214,174,99,0.15);
-  --sc-green: #2ECC71;
-  --sc-red: #E74C3C;
-  --sc-nav-bg: #F0F0EA;
-  --sc-modal-bg: rgba(0,0,0,0.5);
-  --sc-shadow: 0 2px 12px rgba(0,0,0,0.06);
-  --sc-input-bg: #E0E0DA;
-  --sc-border: rgba(0,0,0,0.08);
+/* ===== PREMIUM BLACK & GOLD — SOLANA CASINO ===== */
+:root, [data-bs-theme="dark"] {
+  --sc-bg: #08090A;
+  --sc-bg2: #0D0F11;
+  --sc-card: #111416;
+  --sc-card-hover: #171A1D;
+  --sc-border: rgba(255,255,255,0.06);
+  --sc-border-gold: rgba(214,173,99,0.18);
+  --sc-gold: #D6AD63;
+  --sc-gold-light: #F1CF87;
+  --sc-gold-dim: #98713B;
+  --sc-gold-glow: rgba(214,173,99,0.10);
+  --sc-text: #F2F0EB;
+  --sc-muted: #7A7D82;
+  --sc-inactive: #55585D;
+  --sc-green: #3BA55D;
+  --sc-red: #D44C4C;
+  --sc-nav-bg: #0A0B0D;
+  --sc-modal-bg: rgba(0,0,0,0.78);
+  --sc-shadow: 0 2px 16px rgba(0,0,0,0.4);
+  --sc-input-bg: #171A1D;
 }
-[data-bs-theme="dark"] {
-  --sc-bg: #08090B;
-  --sc-text: #E8E6E1;
-  --sc-muted: #6B6B65;
-  --sc-line: rgba(214,174,99,0.12);
-  --sc-card: #111318;
-  --sc-card-hover: #171A20;
-  --sc-gold: #D6AE63;
-  --sc-gold-dim: #B8944F;
-  --sc-gold-glow: rgba(214,174,99,0.08);
-  --sc-green: #2ECC71;
-  --sc-red: #E74C3C;
-  --sc-nav-bg: #0C0D10;
-  --sc-modal-bg: rgba(0,0,0,0.75);
-  --sc-shadow: 0 2px 12px rgba(0,0,0,0.3);
-  --sc-input-bg: #171A20;
-  --sc-border: rgba(255,255,255,0.05);
+[data-bs-theme="light"] {
+  --sc-bg: #F5F5F0; --sc-bg2: #EEEEE8; --sc-card: #E8E8E2; --sc-card-hover: #DDDDD7;
+  --sc-border: rgba(0,0,0,0.07); --sc-text: #1A1A1A; --sc-muted: #8A8A80; --sc-nav-bg: #F0F0EA;
+  --sc-modal-bg: rgba(0,0,0,0.5); --sc-shadow: 0 2px 12px rgba(0,0,0,0.06); --sc-input-bg: #E0E0DA;
+  --sc-border-gold: rgba(214,173,99,0.22); --sc-inactive: #999;
 }
 
 /* ===== BOOTSTRAP OVERRIDES ===== */
-body {
-  font-family: 'Inter', sans-serif;
-  background: var(--sc-bg) !important;
-  color: var(--sc-text) !important;
-  min-height: 100vh;
-  overflow-x: hidden;
-  position: relative;
-}
-.btn-warning, .btn-warning:hover, .btn-warning:focus, .btn-warning:active {
-  background: var(--sc-gold) !important;
-  border-color: var(--sc-gold) !important;
-  color: #0A0A0A !important;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-.btn-outline-secondary {
-  border-color: var(--sc-border) !important;
-  color: var(--sc-muted) !important;
-}
-.form-control, .form-select {
-  background: var(--sc-input-bg) !important;
-  border: 1px solid var(--sc-border) !important;
-  color: var(--sc-text) !important;
-  font-family: 'Space Mono', monospace;
-}
-.form-control:focus, .form-select:focus {
-  border-color: var(--sc-gold) !important;
-  box-shadow: 0 0 0 2px var(--sc-gold-glow) !important;
-}
+body { font-family:'Inter',sans-serif; background:var(--sc-bg)!important; color:var(--sc-text)!important; min-height:100vh; overflow-x:hidden; position:relative; }
+.btn-warning,.btn-warning:hover,.btn-warning:focus { background:var(--sc-gold)!important; border-color:var(--sc-gold)!important; color:#0A0A0A!important; }
+.form-control,.form-select { background:var(--sc-input-bg)!important; border:1px solid var(--sc-border)!important; color:var(--sc-text)!important; }
+.form-control:focus,.form-select:focus { border-color:var(--sc-gold)!important; box-shadow:0 0 0 2px var(--sc-gold-glow)!important; }
+
+/* ===== ATMOSPHERIC BACKGROUND ===== */
+body::before { content:''; position:fixed; top:-20%; left:-10%; width:60%; height:60%; background:radial-gradient(ellipse,rgba(214,173,99,0.04) 0%,transparent 70%); pointer-events:none; z-index:0; animation:ambientDrift1 20s ease-in-out infinite alternate; }
+body::after { content:''; position:fixed; bottom:-15%; right:-10%; width:50%; height:50%; background:radial-gradient(ellipse,rgba(214,173,99,0.03) 0%,transparent 70%); pointer-events:none; z-index:0; animation:ambientDrift2 25s ease-in-out infinite alternate; }
+@keyframes ambientDrift1 { 0%{transform:translate(0,0)} 100%{transform:translate(5%,8%)} }
+@keyframes ambientDrift2 { 0%{transform:translate(0,0)} 100%{transform:translate(-6%,-5%)} }
 
 /* ===== GLOBAL ===== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-.app, .bottom-nav, .modal-overlay, .toast-container, #glitch-overlay { position: relative; z-index: 1; }
-.icon { width: 16px; height: 16px; vertical-align: middle; }
-.icon-fill { fill: var(--sc-text); stroke: var(--sc-text); }
-.icon-stroke { fill: none; stroke: var(--sc-text); stroke-width: 2; }
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+.app,.bottom-nav,.modal-overlay,.toast-container,#glitch-overlay { position:relative; z-index:1; }
+.icon { width:16px; height:16px; vertical-align:middle; }
+.icon-fill { fill:var(--sc-text); stroke:var(--sc-text); }
+.icon-stroke { fill:none; stroke:var(--sc-text); stroke-width:2; }
+.app { padding:8px 16px 76px; max-width:480px; margin:0 auto; }
 
 /* ===== HEADER ===== */
-.header { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; margin-bottom: 6px; }
-.brand { font-family: 'Montserrat', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: 2.5px; color: var(--sc-gold); }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.theme-toggle { background: var(--sc-card); border: 1px solid var(--sc-border); padding: 6px 8px; cursor: pointer; color: var(--sc-gold); font-size: 14px; border-radius: 8px; transition: all 0.2s; }
-.theme-toggle:hover { background: var(--sc-card-hover); }
-.avatar { width: 32px; height: 32px; border: 2px solid var(--sc-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 700; font-size: 12px; color: var(--sc-gold); background: var(--sc-card); }
+.header { display:flex; align-items:center; justify-content:space-between; padding:14px 0 10px; }
+.brand-wrap { display:flex; align-items:center; gap:10px; }
+.brand-icon { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,var(--sc-gold),var(--sc-gold-dim)); display:flex; align-items:center; justify-content:center; font-family:'Montserrat'; font-weight:900; font-size:16px; color:#08090A; }
+.brand { font-family:'Montserrat'; line-height:1.1; }
+.brand b { font-size:16px; font-weight:800; letter-spacing:2px; color:var(--sc-text); display:block; }
+.brand small { font-size:9px; font-weight:600; letter-spacing:3px; color:var(--sc-muted); text-transform:uppercase; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.header-icon { width:20px; height:20px; color:var(--sc-muted); cursor:pointer; transition:color 0.2s; }
+.header-icon:hover { color:var(--sc-gold); }
+.avatar { width:32px; height:32px; border:2px solid var(--sc-gold); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Montserrat'; font-weight:700; font-size:12px; color:var(--sc-gold); background:var(--sc-card); }
+.back-btn { background:none; border:none; color:var(--sc-text); font-size:22px; cursor:pointer; padding:4px 8px 4px 0; display:none; line-height:1; }
+.back-btn:active { opacity:0.5; }
 
 /* ===== DAILY BONUS ===== */
-.daily-bar { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--sc-border); border-radius: 10px; padding: 10px 14px; margin: 6px 0; font-size: 11px; font-weight: 600; gap: 8px; background: var(--sc-card); }
-.daily-bar .streak-dots { display: flex; gap: 5px; }
-.daily-bar .streak-dot { width: 10px; height: 10px; border: 2px solid var(--sc-muted); border-radius: 50%; background: transparent; transition: all 0.3s; }
-.daily-bar .streak-dot.filled { background: var(--sc-gold); border-color: var(--sc-gold); }
-.daily-bar .streak-dot.current { border-color: var(--sc-gold); box-shadow: 0 0 6px var(--sc-gold-glow); }
-.daily-claim-btn { background: var(--sc-gold); color: #0A0A0A; border: none; padding: 7px 16px; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; cursor: pointer; letter-spacing: 0.5px; border-radius: 8px; transition: all 0.2s; }
-.daily-claim-btn:disabled { opacity: 0.3; cursor: default; }
-.daily-bar.locked { opacity: 0.4; }
+.daily-bar { display:flex; align-items:center; justify-content:space-between; border:1px solid var(--sc-border); border-radius:10px; padding:10px 14px; margin:6px 0; font-size:11px; font-weight:600; gap:8px; background:var(--sc-card); }
+.daily-bar .streak-dots { display:flex; gap:5px; }
+.daily-bar .streak-dot { width:10px; height:10px; border:2px solid var(--sc-muted); border-radius:50%; background:transparent; transition:all 0.3s; }
+.daily-bar .streak-dot.filled { background:var(--sc-gold); border-color:var(--sc-gold); }
+.daily-bar .streak-dot.current { border-color:var(--sc-gold); box-shadow:0 0 6px var(--sc-gold-glow); }
+.daily-claim-btn { background:var(--sc-gold); color:#0A0A0A; border:none; padding:7px 16px; font-family:'Montserrat'; font-weight:700; font-size:11px; cursor:pointer; letter-spacing:0.5px; border-radius:8px; transition:all 0.2s; }
+.daily-claim-btn:disabled { opacity:0.3; cursor:default; }
+.daily-bar.locked { opacity:0.4; }
 
-/* ===== BALANCE PANEL ===== */
-.balance-panel { text-align: center; padding: 18px 20px 16px; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 12px; margin: 8px 0; box-shadow: var(--sc-shadow); position: relative; overflow: hidden; }
-.balance-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--sc-gold), transparent); }
-.balance-label { font-family: 'Montserrat'; font-size: 10px; font-weight: 600; letter-spacing: 3px; color: var(--sc-muted); margin-bottom: 4px; }
-.balance-value { font-family: 'Space Mono', monospace; font-size: 36px; font-weight: 700; letter-spacing: -1px; color: var(--sc-gold); }
-.balance-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: center; }
-.action { font-family: 'Montserrat'; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; border: none; background: var(--sc-gold); color: #0A0A0A; padding: 10px 28px; cursor: pointer; border-radius: 8px; transition: all 0.2s; }
-.action:active { transform: scale(0.95); opacity: 0.85; }
+/* ===== HIDDEN BALANCE PANEL (JS updates this) ===== */
+.balance-panel { display:none; }
 
-/* ===== GAME SWITCHER ===== */
-.game-switcher { display: flex; gap: 3px; margin: 10px 0 8px; overflow: hidden; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 10px; padding: 3px; }
-.game-tab { flex: 1; padding: 9px 4px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; letter-spacing: 0.5px; cursor: pointer; border: none; background: transparent; color: var(--sc-muted); border-radius: 8px; transition: all 0.25s; }
-.game-tab.active { background: var(--sc-gold); color: #0A0A0A; }
+/* ===== HOME SCREEN ===== */
+.home-screen { animation:fadeUp 0.4s ease-out; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.hero-banner { position:relative; border-radius:16px; overflow:hidden; margin:12px 0 16px; background:linear-gradient(135deg,#0D0F14 0%,#111820 50%,#0D0F14 100%); min-height:200px; display:flex; align-items:flex-end; padding:24px; }
+.hero-banner::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 70% 30%,rgba(214,173,99,0.08) 0%,transparent 60%); }
+.hero-banner::after { content:''; position:absolute; top:0; right:0; width:60%; height:100%; background:radial-gradient(ellipse at 80% 40%,rgba(214,173,99,0.05) 0%,transparent 50%); }
+.hero-text { position:relative; z-index:2; }
+.hero-text h1 { font-family:'Montserrat'; font-size:36px; font-weight:900; letter-spacing:2px; color:var(--sc-text); line-height:1; }
+.hero-text h2 { font-family:'Montserrat'; font-size:36px; font-weight:900; letter-spacing:2px; color:var(--sc-text); line-height:1; margin-bottom:6px; }
+.hero-text p { font-family:'Inter'; font-size:12px; color:var(--sc-muted); font-weight:500; }
+.hero-rocket-wrap { position:absolute; right:10px; top:10px; width:55%; height:90%; z-index:1; overflow:hidden; }
+.hero-rocket-svg { width:100%; height:100%; }
+.hero-indicator { text-align:center; margin:-8px 0 16px; }
+.hero-indicator-bar { display:inline-block; width:32px; height:4px; border-radius:2px; background:var(--sc-muted); opacity:0.4; }
+
+.home-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.home-card { background:var(--sc-card); border:1px solid var(--sc-border); border-radius:14px; padding:18px 14px; cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.home-card:active { transform:scale(0.97); }
+.home-card:hover { border-color:var(--sc-border-gold); background:var(--sc-card-hover); }
+.home-card-icon { font-size:28px; margin-bottom:4px; }
+.home-card-name { font-family:'Montserrat'; font-size:14px; font-weight:700; color:var(--sc-text); }
+.home-card-desc { font-family:'Inter'; font-size:11px; color:var(--sc-muted); font-weight:500; }
+
+/* ===== GAME SECTION ===== */
+.section-game { display:none; animation:fadeUp 0.3s ease-out; }
+.section-game.active { display:block; }
+.section-panel { display:none; animation:fadeUp 0.3s ease-out; }
+.section-panel.active { display:block; }
+
+/* ===== GAME SWITCHER — PILL TABS ===== */
+.game-switcher { display:flex; gap:6px; margin:4px 0 12px; overflow-x:auto; padding:2px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.game-switcher::-webkit-scrollbar { display:none; }
+.game-tab { padding:8px 14px; white-space:nowrap; font-family:'Montserrat'; font-weight:600; font-size:12px; cursor:pointer; border:1px solid var(--sc-border); background:transparent; color:var(--sc-muted); border-radius:20px; transition:all 0.25s; flex-shrink:0; }
+.game-tab.active { background:var(--sc-gold); color:#0A0A0A; border-color:var(--sc-gold); font-weight:700; }
+.game-tab:active { transform:scale(0.95); }
 
 /* ===== GAMES CONTAINER ===== */
-.games-container { overflow: hidden; position: relative; }
-.games-track { display: flex; width: 400%; transition: transform 0.35s cubic-bezier(.4,0,.2,1); }
-.game-screen { width: 25%; flex-shrink: 0; min-height: 200px; }
+.games-container { overflow:hidden; position:relative; }
+.games-track { display:flex; width:400%; transition:transform 0.35s cubic-bezier(.4,0,.2,1); }
+.game-screen { width:25%; flex-shrink:0; min-height:200px; }
 
 /* ===== ROCKET GAME ===== */
-.arena { position: relative; border: 1px solid var(--sc-border); border-radius: 12px; padding: 10px; margin-bottom: 8px; overflow: hidden; min-height: 180px; background: var(--sc-card); box-shadow: var(--sc-shadow); }
-.mult { font-family: 'Space Mono', monospace; font-size: 30px; font-weight: 700; text-align: center; color: var(--sc-text); transition: color 0.3s; position: relative; z-index: 1; }
-.mult.crashed { color: var(--sc-red); }
-#status { font-family: 'Montserrat'; font-size: 11px; font-weight: 600; text-align: center; letter-spacing: 1.5px; margin-top: 4px; color: var(--sc-muted); }
-#countdown { font-family: 'Inter'; font-size: 10px; text-align: center; opacity: 0.5; margin-top: 2px; }
-.history-strip { display: flex; gap: 5px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
-.history-strip::-webkit-scrollbar { display: none; }
-.history-badge { padding: 4px 10px; font-family: 'Space Mono'; font-size: 11px; font-weight: 700; border: 1px solid var(--sc-border); border-radius: 6px; white-space: nowrap; background: var(--sc-card); }
-.history-badge.win { color: var(--sc-green); background: rgba(46,204,113,0.08); border-color: rgba(46,204,113,0.2); }
-.history-badge.high { color: var(--sc-gold); background: var(--sc-gold-glow); border-color: rgba(214,174,99,0.2); }
-.history-badge.crashed { opacity: 0.4; }
-.bet-row { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
-.bet-row input { flex: 1; font-family: 'Space Mono'; font-size: 14px; font-weight: 700; text-align: center; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-input-bg); color: var(--sc-text); padding: 10px; outline: none; }
-.bet-row input:focus { border-color: var(--sc-gold); }
-.bet-row button { width: 40px; height: 40px; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-card); color: var(--sc-gold); font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.15s; }
-.bet-row button:active { transform: scale(0.9); }
-.auto-row { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 8px; font-weight: 500; }
-.auto-row input[type="number"] { width: 60px; border: 1px solid var(--sc-border); border-radius: 6px; background: var(--sc-input-bg); color: var(--sc-text); font-family: 'Space Mono'; font-size: 12px; padding: 6px; text-align: center; }
-.play-btn { width: 100%; font-family: 'Montserrat'; font-weight: 700; font-size: 14px; letter-spacing: 1.5px; padding: 13px; border: none; border-radius: 10px; background: var(--sc-gold); color: #0A0A0A; cursor: pointer; transition: all 0.2s; }
-.play-btn:disabled { opacity: 0.3; cursor: default; }
-.play-btn:active:not(:disabled) { transform: scale(0.97); }
-.play-btn.cashout { background: var(--sc-green); color: #0A0A0A; }
+.arena { position:relative; border:1px solid var(--sc-border); border-radius:14px; padding:10px; margin-bottom:8px; overflow:hidden; min-height:200px; background:var(--sc-card); }
+.arena::before { content:''; position:absolute; bottom:0; left:0; right:0; height:60px; background:linear-gradient(0deg,rgba(20,24,28,0.9) 0%,transparent 100%); pointer-events:none; z-index:0; }
+.arena-mountains { position:absolute; bottom:0; left:0; right:0; height:60px; z-index:0; }
+.mult { font-family:'Space Mono',monospace; font-size:34px; font-weight:700; text-align:center; color:var(--sc-text); transition:color 0.3s; position:relative; z-index:1; }
+.mult.crashed { color:var(--sc-red); }
+#status { font-family:'Montserrat'; font-size:11px; font-weight:600; text-align:center; letter-spacing:1.5px; margin-top:4px; color:var(--sc-green); position:relative; z-index:1; }
+#countdown { font-family:'Inter'; font-size:10px; text-align:center; opacity:0.5; margin-top:2px; }
+.history-strip { display:flex; gap:5px; overflow-x:auto; padding:8px 0; scrollbar-width:none; }
+.history-strip::-webkit-scrollbar { display:none; }
+.history-badge { padding:4px 10px; font-family:'Space Mono'; font-size:11px; font-weight:700; border:1px solid var(--sc-border); border-radius:6px; white-space:nowrap; background:var(--sc-card); }
+.history-badge.win { color:var(--sc-green); background:rgba(59,165,93,0.08); border-color:rgba(59,165,93,0.2); }
+.history-badge.high { color:var(--sc-gold); background:var(--sc-gold-glow); border-color:var(--sc-border-gold); }
+.history-badge.crashed { opacity:0.4; }
+.bet-row { display:flex; gap:6px; align-items:center; margin:8px 0; }
+.bet-row input { flex:1; font-family:'Space Mono'; font-size:15px; font-weight:700; text-align:center; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-input-bg); color:var(--sc-text); padding:12px; outline:none; }
+.bet-row input:focus { border-color:var(--sc-gold); }
+.bet-row button { width:44px; height:44px; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-card); color:var(--sc-muted); font-weight:700; font-size:18px; cursor:pointer; transition:all 0.15s; }
+.bet-row button:active { transform:scale(0.9); }
+.auto-row { display:flex; align-items:center; gap:8px; font-size:11px; margin-bottom:8px; font-weight:500; color:var(--sc-muted); }
+.auto-row input[type="number"] { width:60px; border:1px solid var(--sc-border); border-radius:6px; background:var(--sc-input-bg); color:var(--sc-text); font-family:'Space Mono'; font-size:12px; padding:6px; text-align:center; }
+.play-btn { width:100%; font-family:'Montserrat'; font-weight:700; font-size:14px; letter-spacing:1px; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--sc-gold),var(--sc-gold-dim)); color:#0A0A0A; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 16px rgba(214,173,99,0.15); }
+.play-btn:disabled { opacity:0.3; cursor:default; box-shadow:none; }
+.play-btn:active:not(:disabled) { transform:scale(0.97); }
+.play-btn.cashout { background:linear-gradient(135deg,var(--sc-green),#2D8A4E); color:#fff; box-shadow:0 4px 16px rgba(59,165,93,0.15); }
 
 /* ===== BOXES GAME ===== */
-.boxes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
-.box-card { border: 1px solid var(--sc-border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--sc-card); }
-.box-card:active { transform: scale(0.95); }
-.box-card:hover { background: var(--sc-card-hover); border-color: rgba(214,174,99,0.15); }
-.box-svg { width: 52px; height: 52px; stroke: var(--sc-text); display: block; margin: 0 auto; }
-.box-reward { font-family: 'Montserrat'; font-size: 11px; font-weight: 700; color: var(--sc-gold); margin-top: 6px; }
-.box-cost { font-family: 'Inter'; font-size: 10px; color: var(--sc-muted); margin-top: 2px; }
+.boxes-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+.box-card { border:1px solid var(--sc-border); border-radius:12px; padding:14px 8px 10px; text-align:center; cursor:pointer; transition:all 0.2s; background:var(--sc-card); }
+.box-card:active { transform:scale(0.95); }
+.box-card:hover { background:var(--sc-card-hover); border-color:var(--sc-border-gold); }
+.box-card.selected { border-color:var(--sc-gold); background:var(--sc-card-hover); }
+.box-svg { width:52px; height:52px; display:block; margin:0 auto; }
+.box-label { font-family:'Montserrat'; font-size:11px; font-weight:700; color:var(--sc-text); margin-top:6px; }
+.box-reward { font-family:'Montserrat'; font-size:10px; font-weight:700; color:var(--sc-gold); margin-top:2px; }
+.box-cost { font-family:'Inter'; font-size:10px; color:var(--sc-muted); margin-top:2px; }
 
 /* ===== MINES GAME ===== */
-.mines-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin: 8px 0; }
-.mine-cell { aspect-ratio: 1; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-card); display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-.mine-cell:active { transform: scale(0.9); }
-.mine-cell:hover { background: var(--sc-card-hover); border-color: rgba(214,174,99,0.15); }
-.mine-cell.opened { background: rgba(46,204,113,0.08); border-color: rgba(46,204,113,0.2); cursor: default; color: var(--sc-green); }
-.mine-cell.mine-explode { background: var(--sc-red); color: #fff; border-color: var(--sc-red); animation: mineExplode 0.4s; }
-.mines-setup-row { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
-.mines-setup-row input { flex: 1; font-family: 'Space Mono'; font-size: 14px; font-weight: 700; text-align: center; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-input-bg); color: var(--sc-text); padding: 8px; outline: none; }
-.mines-setup-row button { width: 38px; height: 38px; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-card); color: var(--sc-gold); font-weight: 700; font-size: 16px; cursor: pointer; }
+.mines-preset-label { font-family:'Inter'; font-size:12px; font-weight:500; color:var(--sc-muted); margin-bottom:8px; }
+.mines-preset-row { display:flex; gap:6px; margin-bottom:12px; }
+.mine-preset { flex:1; padding:10px 4px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:14px; cursor:pointer; border:1px solid var(--sc-border); border-radius:10px; background:transparent; color:var(--sc-muted); transition:all 0.2s; }
+.mine-preset.active { background:var(--sc-gold); color:#0A0A0A; border-color:var(--sc-gold); }
+.mine-preset:active { transform:scale(0.95); }
+.mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin:8px 0; }
+.mine-cell { aspect-ratio:1; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-card); display:flex; align-items:center; justify-content:center; font-family:'Montserrat'; font-weight:700; font-size:16px; cursor:pointer; transition:all 0.2s; color:var(--sc-muted); }
+.mine-cell:active { transform:scale(0.9); }
+.mine-cell:hover { background:var(--sc-card-hover); border-color:var(--sc-border-gold); }
+.mine-cell.opened { background:rgba(59,165,93,0.08); border-color:rgba(59,165,93,0.2); cursor:default; color:var(--sc-green); }
+.mine-cell.mine-explode { background:var(--sc-red); color:#fff; border-color:var(--sc-red); animation:mineExplode 0.4s; }
+.mines-setup-row { display:flex; gap:6px; align-items:center; margin:8px 0; }
+.mines-setup-row input { flex:1; font-family:'Space Mono'; font-size:14px; font-weight:700; text-align:center; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-input-bg); color:var(--sc-text); padding:10px; outline:none; }
+.mines-setup-row button { width:38px; height:38px; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-card); color:var(--sc-muted); font-weight:700; font-size:16px; cursor:pointer; }
 
 /* ===== PLINKO GAME ===== */
-.plinko-controls { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
-.plinko-controls input { flex: 1; font-family: 'Space Mono'; font-size: 14px; font-weight: 700; text-align: center; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-input-bg); color: var(--sc-text); padding: 8px; outline: none; }
-.plinko-controls button { width: 38px; height: 38px; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-card); color: var(--sc-gold); font-weight: 700; font-size: 16px; cursor: pointer; }
-.risk-selector { display: flex; gap: 3px; margin-bottom: 8px; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 8px; padding: 3px; }
-.risk-btn { flex: 1; padding: 7px 4px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; letter-spacing: 0.5px; cursor: pointer; border: none; border-radius: 6px; background: transparent; color: var(--sc-muted); transition: all 0.2s; }
-.risk-btn.active { background: var(--sc-gold); color: #0A0A0A; }
-.plinko-board { position: relative; width: 100%; aspect-ratio: 1/1.1; border: 1px solid var(--sc-border); border-radius: 12px; overflow: hidden; margin-bottom: 8px; background: var(--sc-card); }
-.plinko-peg { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--sc-gold); transform: translate(-50%,-50%); opacity: 0.25; }
-.plinko-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--sc-gold); transform: translate(-50%,-50%); z-index: 5; display: none; transition: left 0.12s ease-out, top 0.12s ease-in; box-shadow: 0 0 8px var(--sc-gold-glow); }
-.plinko-buckets { display: flex; position: absolute; bottom: 0; left: 0; right: 0; height: 28px; }
-.plinko-bucket { flex: 1; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono'; font-size: 9px; font-weight: 700; border-top: 1px solid var(--sc-line); border-right: 1px solid var(--sc-line); }
-.plinko-bucket:last-child { border-right: none; }
-.plinko-bucket.hit { background: var(--sc-gold-glow); color: var(--sc-gold); }
-.plinko-result { text-align: center; font-family: 'Space Mono'; font-size: 20px; font-weight: 700; min-height: 28px; }
+.plinko-controls { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
+.plinko-controls input { flex:1; font-family:'Space Mono'; font-size:14px; font-weight:700; text-align:center; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-input-bg); color:var(--sc-text); padding:10px; outline:none; }
+.plinko-controls button { width:38px; height:38px; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-card); color:var(--sc-muted); font-weight:700; font-size:16px; cursor:pointer; }
+.risk-selector { display:flex; gap:4px; margin-bottom:10px; background:var(--sc-card); border:1px solid var(--sc-border); border-radius:10px; padding:3px; }
+.risk-btn { flex:1; padding:8px 4px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:12px; cursor:pointer; border:none; border-radius:8px; background:transparent; color:var(--sc-muted); transition:all 0.2s; }
+.risk-btn.active { background:var(--sc-gold); color:#0A0A0A; }
+.plinko-board { position:relative; width:100%; aspect-ratio:1/1.1; border:1px solid var(--sc-border); border-radius:14px; overflow:hidden; margin-bottom:8px; background:var(--sc-card); }
+.plinko-peg { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--sc-gold); transform:translate(-50%,-50%); opacity:0.5; box-shadow:0 0 4px rgba(214,173,99,0.3); }
+.plinko-ball { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--sc-gold); transform:translate(-50%,-50%); z-index:5; display:none; transition:left 0.12s ease-out,top 0.12s ease-in; box-shadow:0 0 10px rgba(214,173,99,0.4); }
+.plinko-buckets { display:flex; position:absolute; bottom:0; left:0; right:0; height:28px; }
+.plinko-bucket { flex:1; display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-size:9px; font-weight:700; border-top:1px solid var(--sc-border); border-right:1px solid var(--sc-border); }
+.plinko-bucket:last-child { border-right:none; }
+.plinko-bucket.hit { background:var(--sc-gold-glow); color:var(--sc-gold); }
+.plinko-result { text-align:center; font-family:'Space Mono'; font-size:20px; font-weight:700; min-height:28px; }
 
 /* ===== LIVE FEED ===== */
-.live-feed-wrap { margin: 10px 0; max-height: 110px; overflow-y: auto; border: 1px solid var(--sc-border); border-radius: 10px; background: var(--sc-card); }
-.live-feed-header { font-family: 'Montserrat'; font-size: 11px; font-weight: 700; letter-spacing: 2px; padding: 8px 10px; border-bottom: 1px solid var(--sc-border); color: var(--sc-gold); display: flex; align-items: center; gap: 6px; }
-.live-feed-header::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-red); animation: livePulse 1.5s infinite; }
+.live-feed-wrap { margin:12px 0; max-height:110px; overflow-y:auto; border:1px solid var(--sc-border); border-radius:12px; background:var(--sc-card); }
+.live-feed-header { font-family:'Montserrat'; font-size:11px; font-weight:700; letter-spacing:2px; padding:8px 12px; border-bottom:1px solid var(--sc-border); color:var(--sc-gold); display:flex; align-items:center; gap:6px; }
+.live-feed-header::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--sc-red); animation:livePulse 1.5s infinite; }
 @keyframes livePulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-.feed-item { display: flex; justify-content: space-between; padding: 5px 10px; font-size: 10px; border-bottom: 1px solid var(--sc-border); font-weight: 500; }
-.feed-item:last-child { border-bottom: none; }
-.feed-item.win span:last-child { color: var(--sc-green); }
-.feed-item.loss span:last-child { color: var(--sc-red); }
-.feed-item.flying span:last-child { color: var(--sc-gold); }
+.feed-item { display:flex; justify-content:space-between; padding:5px 12px; font-size:10px; border-bottom:1px solid var(--sc-border); font-weight:500; }
+.feed-item:last-child { border-bottom:none; }
+.feed-item.win span:last-child { color:var(--sc-green); }
+.feed-item.loss span:last-child { color:var(--sc-red); }
+.feed-item.flying span:last-child { color:var(--sc-gold); }
 
 /* ===== BOTTOM NAV ===== */
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; display: flex; background: var(--sc-nav-bg); border-top: 1px solid var(--sc-border); padding: 2px 4px calc(2px + env(safe-area-inset-bottom, 0px)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px; font-family: 'Montserrat'; font-size: 9px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; border: none; background: transparent; color: var(--sc-muted); transition: color 0.2s; }
-.nav-btn.active { color: var(--sc-gold); }
-.nav-btn svg { width: 18px; height: 18px; }
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:200; display:flex; background:var(--sc-nav-bg); border-top:1px solid var(--sc-border); padding:2px 4px calc(2px + env(safe-area-inset-bottom,0px)); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 2px; font-family:'Montserrat'; font-size:9px; font-weight:600; letter-spacing:0.5px; cursor:pointer; border:none; background:transparent; color:var(--sc-inactive); transition:color 0.2s; }
+.nav-btn.active { color:var(--sc-gold); }
+.nav-btn svg { width:20px; height:20px; }
 
-/* ===== MAIN CONTENT ===== */
-.app { padding: 8px 16px 76px; max-width: 480px; margin: 0 auto; }
-.section-game { display: block; }
-.section-panel { display: none; }
-.section-panel.active { display: block; }
+/* ===== PANELS ===== */
+.panel { padding:8px 0; }
+.panel h3 { font-family:'Montserrat'; font-size:14px; font-weight:700; letter-spacing:1.5px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--sc-border); color:var(--sc-gold); }
 
-/* ===== PANEL ===== */
-.panel { padding: 8px 0; }
-.panel h3 { font-family: 'Montserrat'; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--sc-line); color: var(--sc-gold); }
+/* ===== PROFILE ===== */
+.profile-header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.profile-avatar-lg { width:64px; height:64px; border-radius:50%; border:2px solid var(--sc-gold); display:flex; align-items:center; justify-content:center; font-family:'Montserrat'; font-weight:800; font-size:24px; color:var(--sc-gold); background:var(--sc-card); flex-shrink:0; }
+.profile-info { }
+.profile-name { font-family:'Montserrat'; font-size:16px; font-weight:700; color:var(--sc-text); display:flex; align-items:center; gap:8px; }
+.profile-name .copy-icon { font-size:14px; cursor:pointer; opacity:0.5; }
+.profile-name .copy-icon:hover { opacity:1; }
+.profile-id { font-size:12px; color:var(--sc-muted); margin-top:2px; }
+.profile-balance-card { background:var(--sc-card); border:1px solid var(--sc-border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+.profile-balance-label { font-family:'Montserrat'; font-size:11px; font-weight:600; color:var(--sc-muted); letter-spacing:1px; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+.profile-balance-value { font-family:'Space Mono'; font-size:32px; font-weight:700; color:var(--sc-text); letter-spacing:-1px; }
+.profile-balance-actions { display:flex; gap:8px; margin-top:14px; }
+.profile-btn-gold { flex:1; font-family:'Montserrat'; font-weight:700; font-size:13px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--sc-gold),var(--sc-gold-dim)); color:#0A0A0A; padding:12px; cursor:pointer; transition:all 0.2s; }
+.profile-btn-outline { flex:1; font-family:'Montserrat'; font-weight:700; font-size:13px; border:1px solid var(--sc-border); border-radius:10px; background:transparent; color:var(--sc-text); padding:12px; cursor:pointer; transition:all 0.2s; }
+.profile-btn-gold:active,.profile-btn-outline:active { transform:scale(0.97); }
+.profile-menu { margin-top:4px; }
+.profile-menu-item { display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid var(--sc-border); cursor:pointer; transition:background 0.2s; }
+.profile-menu-item:hover { background:var(--sc-card); margin:0 -4px; padding:14px 8px; border-radius:8px; }
+.profile-menu-item:last-child { border-bottom:none; }
+.profile-menu-left { display:flex; align-items:center; gap:10px; font-family:'Montserrat'; font-weight:600; font-size:14px; }
+.profile-menu-left .menu-icon { font-size:16px; width:24px; text-align:center; }
+.profile-menu-arrow { color:var(--sc-muted); font-size:18px; }
+.profile-section-content { display:none; padding:10px 0 10px 34px; animation:fadeUp 0.2s; }
+.profile-section-content.open { display:block; }
 
 /* ===== LEADERBOARD ===== */
-.lb-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--sc-border); font-size: 12px; }
-.lb-rank { font-family: 'Montserrat'; font-weight: 800; font-size: 16px; width: 32px; text-align: center; }
-.lb-rank.gold { color: #FFD700; }
-.lb-rank.silver { color: #C0C0C0; }
-.lb-rank.bronze { color: #CD7F32; }
-.lb-name { flex: 1; font-weight: 600; margin-left: 10px; }
-.lb-profit { font-family: 'Space Mono'; font-weight: 700; color: var(--sc-green); }
+.lb-row { display:flex; align-items:center; padding:10px 0; border-bottom:1px solid var(--sc-border); font-size:12px; }
+.lb-rank { font-family:'Montserrat'; font-weight:800; font-size:16px; width:32px; text-align:center; }
+.lb-rank.gold { color:#FFD700; } .lb-rank.silver { color:#C0C0C0; } .lb-rank.bronze { color:#CD7F32; }
+.lb-name { flex:1; font-weight:600; margin-left:10px; }
+.lb-profit { font-family:'Space Mono'; font-weight:700; color:var(--sc-green); }
 
 /* ===== PROMO & REFERRAL ===== */
-.promo-row { display: flex; gap: 6px; margin: 8px 0; }
-.promo-row input { flex: 1; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-input-bg); color: var(--sc-text); font-family: 'Space Mono'; font-size: 12px; padding: 10px; letter-spacing: 1px; text-transform: uppercase; }
-.promo-row button { font-family: 'Montserrat'; font-weight: 700; font-size: 12px; border: none; border-radius: 8px; background: var(--sc-gold); color: #0A0A0A; padding: 10px 16px; cursor: pointer; }
-.ref-link-box { border: 1px solid var(--sc-border); border-radius: 8px; padding: 10px; font-size: 10px; word-break: break-all; margin: 8px 0; cursor: pointer; position: relative; background: var(--sc-card); }
-.ref-link-box::after { content: 'КОПИРОВАТЬ'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: 'Montserrat'; font-size: 9px; font-weight: 700; color: var(--sc-gold); opacity: 0.7; }
-.ref-stats { display: flex; gap: 12px; margin: 8px 0; font-size: 11px; font-weight: 600; }
+.promo-row { display:flex; gap:6px; margin:8px 0; }
+.promo-row input { flex:1; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-input-bg); color:var(--sc-text); font-family:'Space Mono'; font-size:12px; padding:10px; letter-spacing:1px; text-transform:uppercase; }
+.promo-row button { font-family:'Montserrat'; font-weight:700; font-size:12px; border:none; border-radius:10px; background:var(--sc-gold); color:#0A0A0A; padding:10px 16px; cursor:pointer; }
+.ref-link-box { border:1px solid var(--sc-border); border-radius:10px; padding:10px; font-size:10px; word-break:break-all; margin:8px 0; cursor:pointer; position:relative; background:var(--sc-card); }
+.ref-link-box::after { content:'КОПИРОВАТЬ'; position:absolute; right:8px; top:50%; transform:translateY(-50%); font-family:'Montserrat'; font-size:9px; font-weight:700; color:var(--sc-gold); opacity:0.7; }
+.ref-stats { display:flex; gap:12px; margin:8px 0; font-size:11px; font-weight:600; }
 
-/* ===== MODALS (renamed to .modal-box to avoid Bootstrap conflict) ===== */
-.modal-overlay { position: fixed; inset: 0; background: var(--sc-modal-bg); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.modal-overlay.open { display: flex; }
-.modal-box { background: var(--sc-bg); border: 1px solid var(--sc-border); border-radius: 14px; padding: 24px; width: 100%; max-width: 360px; max-height: 80vh; overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,0.3); }
-.modal-box h3 { font-family: 'Montserrat'; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 14px; color: var(--sc-gold); }
-.modal-close { background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 8px; padding: 10px 16px; font-family: 'Montserrat'; font-weight: 700; cursor: pointer; color: var(--sc-text); margin-top: 14px; width: 100%; transition: all 0.2s; }
-.modal-close:hover { background: var(--sc-card-hover); }
-.dep-tabs { display: flex; gap: 3px; margin-bottom: 14px; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 8px; padding: 3px; }
-.dep-tab { flex: 1; padding: 9px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 12px; cursor: pointer; border: none; border-radius: 6px; background: transparent; color: var(--sc-muted); transition: all 0.2s; }
-.dep-tab.active { background: var(--sc-gold); color: #0A0A0A; }
-.dep-input { width: 100%; border: 1px solid var(--sc-border); border-radius: 8px; background: var(--sc-input-bg); color: var(--sc-text); font-family: 'Space Mono'; font-size: 14px; padding: 12px; margin: 6px 0; outline: none; }
-.dep-input:focus { border-color: var(--sc-gold); }
-.dep-btn { width: 100%; font-family: 'Montserrat'; font-weight: 700; font-size: 14px; border: none; border-radius: 10px; background: var(--sc-gold); color: #0A0A0A; padding: 13px; cursor: pointer; letter-spacing: 1.5px; margin-top: 8px; transition: all 0.2s; }
-.dep-btn:active { transform: scale(0.97); }
-.wd-asset-row { display: flex; gap: 3px; margin: 8px 0; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 8px; padding: 3px; }
-.wd-asset { flex: 1; padding: 8px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; cursor: pointer; border: none; border-radius: 6px; background: transparent; color: var(--sc-muted); transition: all 0.2s; }
-.wd-asset.active { background: var(--sc-gold); color: #0A0A0A; }
+/* ===== MODALS ===== */
+.modal-overlay { position:fixed; inset:0; background:var(--sc-modal-bg); z-index:300; display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--sc-bg2); border:1px solid var(--sc-border); border-radius:16px; padding:24px; width:100%; max-width:360px; max-height:80vh; overflow-y:auto; box-shadow:0 16px 48px rgba(0,0,0,0.5); }
+.modal-box h3 { font-family:'Montserrat'; font-size:15px; font-weight:700; letter-spacing:1.5px; margin-bottom:14px; color:var(--sc-gold); }
+.modal-close { background:var(--sc-card); border:1px solid var(--sc-border); border-radius:10px; padding:10px 16px; font-family:'Montserrat'; font-weight:700; cursor:pointer; color:var(--sc-text); margin-top:14px; width:100%; transition:all 0.2s; }
+.modal-close:hover { background:var(--sc-card-hover); }
+.dep-tabs { display:flex; gap:3px; margin-bottom:14px; background:var(--sc-card); border:1px solid var(--sc-border); border-radius:10px; padding:3px; }
+.dep-tab { flex:1; padding:9px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:12px; cursor:pointer; border:none; border-radius:8px; background:transparent; color:var(--sc-muted); transition:all 0.2s; }
+.dep-tab.active { background:var(--sc-gold); color:#0A0A0A; }
+.dep-input { width:100%; border:1px solid var(--sc-border); border-radius:10px; background:var(--sc-input-bg); color:var(--sc-text); font-family:'Space Mono'; font-size:14px; padding:12px; margin:6px 0; outline:none; }
+.dep-input:focus { border-color:var(--sc-gold); }
+.dep-btn { width:100%; font-family:'Montserrat'; font-weight:700; font-size:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--sc-gold),var(--sc-gold-dim)); color:#0A0A0A; padding:14px; cursor:pointer; letter-spacing:1px; margin-top:8px; transition:all 0.2s; }
+.dep-btn:active { transform:scale(0.97); }
+.wd-asset-row { display:flex; gap:3px; margin:8px 0; background:var(--sc-card); border:1px solid var(--sc-border); border-radius:10px; padding:3px; }
+.wd-asset { flex:1; padding:8px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:11px; cursor:pointer; border:none; border-radius:8px; background:transparent; color:var(--sc-muted); transition:all 0.2s; }
+.wd-asset.active { background:var(--sc-gold); color:#0A0A0A; }
+.chances-tabs { display:flex; gap:0; margin-bottom:10px; flex-wrap:wrap; background:var(--sc-card); border:1px solid var(--sc-border); border-radius:10px; padding:3px; }
+.chances-tab { flex:1; min-width:calc(33% - 2px); padding:7px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:11px; cursor:pointer; border:none; background:transparent; color:var(--sc-muted); border-radius:8px; transition:all 0.2s; }
+.chances-tab.active { background:var(--sc-gold); color:#0A0A0A; }
 
 /* ===== ADMIN ===== */
-.admin-section { border: 1px solid var(--sc-border); border-radius: 10px; margin-bottom: 8px; background: var(--sc-card); overflow: hidden; }
-.admin-section-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-family: 'Montserrat'; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; cursor: pointer; }
-.admin-section.collapsed .admin-section-content { display: none; }
-.admin-section-content { padding: 10px 12px; border-top: 1px solid var(--sc-border); }
-.admin-input { width: 100%; border: 1px solid var(--sc-border); border-radius: 6px; background: var(--sc-input-bg); color: var(--sc-text); font-family: 'Space Mono'; font-size: 12px; padding: 8px; margin: 4px 0; }
-.admin-btn { font-family: 'Montserrat'; font-weight: 700; border: none; border-radius: 8px; padding: 10px; cursor: pointer; width: 100%; font-size: 12px; letter-spacing: 0.5px; margin: 4px 0; transition: all 0.15s; }
-.admin-btn-black { background: var(--sc-text); color: var(--sc-bg); }
-.admin-btn-green { background: var(--sc-green); color: #0A0A0A; }
-.admin-card { border: 1px solid var(--sc-border); border-radius: 8px; padding: 10px; margin: 6px 0; background: var(--sc-input-bg); }
-.admin-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
-.admin-details { font-size: 10px; color: var(--sc-muted); margin-bottom: 8px; word-break: break-all; }
-.admin-actions { display: flex; gap: 6px; }
-.admin-actions button { flex: 1; padding: 8px; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
-.ticket-card { border: 1px solid var(--sc-border); border-radius: 8px; padding: 10px; margin: 6px 0; background: var(--sc-input-bg); }
-.ticket-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; margin-bottom: 6px; }
-.ticket-msg { padding: 8px; margin: 4px 0; font-size: 11px; border: none; border-radius: 6px; background: var(--sc-card); }
-.ticket-msg.admin { border-left: 3px solid var(--sc-green); }
-.ticket-msg.user { border-left: 3px solid var(--sc-gold); }
+.admin-section { border:1px solid var(--sc-border); border-radius:12px; margin-bottom:8px; background:var(--sc-card); overflow:hidden; }
+.admin-section-header { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; font-family:'Montserrat'; font-weight:700; font-size:12px; cursor:pointer; }
+.admin-section.collapsed .admin-section-content { display:none; }
+.admin-section-content { padding:10px 12px; border-top:1px solid var(--sc-border); }
+.admin-input { width:100%; border:1px solid var(--sc-border); border-radius:8px; background:var(--sc-input-bg); color:var(--sc-text); font-family:'Space Mono'; font-size:12px; padding:8px; margin:4px 0; }
+.admin-btn { font-family:'Montserrat'; font-weight:700; border:none; border-radius:10px; padding:10px; cursor:pointer; width:100%; font-size:12px; margin:4px 0; transition:all 0.15s; }
+.admin-btn-black { background:var(--sc-text); color:var(--sc-bg); }
+.admin-btn-green { background:var(--sc-green); color:#fff; }
+.admin-card { border:1px solid var(--sc-border); border-radius:10px; padding:10px; margin:6px 0; background:var(--sc-input-bg); }
+.admin-header { display:flex; justify-content:space-between; font-weight:700; font-size:12px; margin-bottom:4px; }
+.admin-details { font-size:10px; color:var(--sc-muted); margin-bottom:8px; word-break:break-all; }
+.admin-actions { display:flex; gap:6px; }
+.admin-actions button { flex:1; padding:8px; font-family:'Montserrat'; font-weight:700; font-size:11px; border:none; border-radius:8px; cursor:pointer; }
+.ticket-card { border:1px solid var(--sc-border); border-radius:10px; padding:10px; margin:6px 0; background:var(--sc-input-bg); }
+.ticket-header { display:flex; justify-content:space-between; font-weight:700; font-size:12px; margin-bottom:6px; }
+.ticket-msg { padding:8px; margin:4px 0; font-size:11px; border:none; border-radius:8px; background:var(--sc-card); }
+.ticket-msg.admin { border-left:3px solid var(--sc-green); }
+.ticket-msg.user { border-left:3px solid var(--sc-gold); }
 
 /* ===== TOAST ===== */
-#toastContainer { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-#toastContainer .toast { background: var(--sc-card) !important; color: var(--sc-text) !important; padding: 10px 18px; font-family: 'Montserrat'; font-size: 12px; font-weight: 700; pointer-events: auto; transition: opacity 0.2s; border-radius: 10px; border: 1px solid var(--sc-border) !important; box-shadow: 0 4px 20px rgba(0,0,0,0.2); display: block !important; }
-#toastContainer .toast.error { background: var(--sc-red) !important; color: #fff !important; border-color: var(--sc-red) !important; }
-#toastContainer .toast.success { background: var(--sc-green) !important; color: #0A0A0A !important; border-color: var(--sc-green) !important; }
-
-/* ===== CHANCES MODAL ===== */
-.chances-tabs { display: flex; gap: 0; margin-bottom: 10px; flex-wrap: wrap; background: var(--sc-card); border: 1px solid var(--sc-border); border-radius: 8px; padding: 3px; }
-.chances-tab { flex: 1; min-width: calc(33% - 2px); padding: 7px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 11px; cursor: pointer; border: none; background: transparent; color: var(--sc-muted); border-radius: 6px; transition: all 0.2s; }
-.chances-tab.active { background: var(--sc-gold); color: #0A0A0A; }
+#toastContainer { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+#toastContainer .toast { background:var(--sc-card)!important; color:var(--sc-text)!important; padding:10px 18px; font-family:'Montserrat'; font-size:12px; font-weight:700; pointer-events:auto; transition:opacity 0.2s; border-radius:10px; border:1px solid var(--sc-border)!important; box-shadow:0 4px 20px rgba(0,0,0,0.3); display:block!important; }
+#toastContainer .toast.error { background:var(--sc-red)!important; color:#fff!important; border-color:var(--sc-red)!important; }
+#toastContainer .toast.success { background:var(--sc-green)!important; color:#fff!important; border-color:var(--sc-green)!important; }
 
 /* ===== EFFECTS ===== */
-.glitch-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: 0; }
-.glitch-overlay.active { animation: flashOverlay 0.25s ease-out; }
+.glitch-overlay { position:fixed; inset:0; pointer-events:none; z-index:1000; opacity:0; }
+.glitch-overlay.active { animation:flashOverlay 0.25s ease-out; }
 @keyframes flashOverlay { 0%{opacity:0.1;background:var(--sc-gold)} 100%{opacity:0} }
-.glitch-scan::after { display: none; }
-.glitch-tear { animation: softShake 0.3s ease-out; }
+.glitch-scan::after { display:none; }
+.glitch-tear { animation:softShake 0.3s ease-out; }
 @keyframes softShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 75%{transform:translateX(2px)} }
-.glitch-heavy { animation: softShake 0.2s ease-out; }
-.glitch-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Montserrat'; font-size: 42px; font-weight: 800; color: var(--sc-red); opacity: 0; animation: textFade 0.8s forwards; z-index: 10; }
+.glitch-heavy { animation:softShake 0.2s ease-out; }
+.glitch-text { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:'Montserrat'; font-size:42px; font-weight:800; color:var(--sc-red); opacity:0; animation:textFade 0.8s forwards; z-index:10; }
 @keyframes textFade { 0%{opacity:1;transform:translate(-50%,-50%) scale(1.3)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1)} }
-.glitch-btn { animation: btnPress 0.15s; }
+.glitch-btn { animation:btnPress 0.15s; }
 @keyframes btnPress { 0%{transform:scale(1)} 50%{transform:scale(0.96)} 100%{transform:scale(1)} }
-.tile-explode { animation: tileExplode 0.35s; }
+.tile-explode { animation:tileExplode 0.35s; }
 @keyframes tileExplode { 0%{transform:scale(1)} 50%{transform:scale(1.2)} 100%{transform:scale(1)} }
-.digital-dust { position: absolute; width: 4px; height: 4px; background: var(--sc-gold); pointer-events: none; animation: dustFloat 0.6s ease-out forwards; border-radius: 50%; }
+.digital-dust { position:absolute; width:4px; height:4px; background:var(--sc-gold); pointer-events:none; animation:dustFloat 0.6s ease-out forwards; border-radius:50%; }
 @keyframes dustFloat { to{transform:translate(var(--dx),var(--dy));opacity:0;} }
-.explosion-particle { position: absolute; width: 5px; height: 5px; pointer-events: none; animation: particleBurst 0.7s ease-out forwards; border-radius: 50%; }
+.explosion-particle { position:absolute; width:5px; height:5px; pointer-events:none; animation:particleBurst 0.7s ease-out forwards; border-radius:50%; }
 @keyframes particleBurst { to{transform:translate(var(--tx),var(--ty));opacity:0;} }
-@keyframes mineExplode { 0%{transform:scale(1);border-radius:8px} 50%{transform:scale(1.3);border-radius:4px} 100%{transform:scale(1);border-radius:8px} }
-.win-pulse { animation: winPulse 0.6s ease-out; }
-@keyframes winPulse { 0%,100%{box-shadow:var(--sc-shadow)} 50%{box-shadow:0 0 20px rgba(46,204,113,0.2)} }
-.lose-pulse { animation: losePulse 0.6s ease-out; }
-@keyframes losePulse { 0%,100%{box-shadow:var(--sc-shadow)} 50%{box-shadow:0 0 20px rgba(231,76,60,0.2)} }
-.muted { color: var(--sc-muted); }
-.positive { color: var(--sc-green); }
-.negative { color: var(--sc-red); }
-.history-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--sc-border); font-size: 12px; font-weight: 500; }
-.footer { text-align: center; padding: 16px 0; font-size: 9px; opacity: 0.25; letter-spacing: 2px; font-family: 'Montserrat'; font-weight: 600; color: var(--sc-gold); }
+@keyframes mineExplode { 0%{transform:scale(1);border-radius:10px} 50%{transform:scale(1.3);border-radius:4px} 100%{transform:scale(1);border-radius:10px} }
+.win-pulse { animation:winPulse 0.6s ease-out; }
+@keyframes winPulse { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 20px rgba(59,165,93,0.2)} }
+.lose-pulse { animation:losePulse 0.6s ease-out; }
+@keyframes losePulse { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 20px rgba(212,76,76,0.2)} }
+.muted { color:var(--sc-muted); }
+.positive { color:var(--sc-green); }
+.negative { color:var(--sc-red); }
+.history-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--sc-border); font-size:12px; font-weight:500; }
+.footer { text-align:center; padding:16px 0; font-size:9px; opacity:0.2; letter-spacing:2px; font-family:'Montserrat'; font-weight:600; color:var(--sc-gold); }
 </style>
 </head>
 <body>
@@ -314,12 +341,14 @@ body {
  <symbol id="ico-diamond" viewBox="0 0 24 24"><polygon points="12,2 2,9 12,22 22,9"/></symbol>
  <symbol id="ico-bomb" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><line x1="12" y1="6" x2="12" y2="2" stroke-width="2"/><circle cx="12" cy="2" r="2"/></symbol>
  <symbol id="ico-rocket" viewBox="0 0 24 24"><path d="M12 2c-3 4-4 8-4 12h8c0-4-1-8-4-12zM8 14l-3 4h3v4l3-4M16 14l3 4h-3v4l-3-4"/></symbol>
- <symbol id="ico-box" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="1" stroke-width="2" fill="none"/><path d="M3 10l9-8 9 8" stroke-width="2" fill="none"/></symbol>
+ <symbol id="ico-box" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="12" rx="1" stroke-width="2" fill="none"/><path d="M3 10l9-8 9 8" stroke-width="2" fill="none"/><path d="M3 10Q12 14 21 10" stroke-width="2" fill="none"/></symbol>
  <symbol id="ico-trophy" viewBox="0 0 24 24"><path d="M7 4h10v7a5 5 0 01-10 0V4z" fill="none" stroke-width="2"/><path d="M7 7H4a2 2 0 000 4h1M17 7h3a2 2 0 010 4h-1" stroke-width="2" fill="none"/><line x1="12" y1="16" x2="12" y2="20" stroke-width="2"/><line x1="8" y1="20" x2="16" y2="20" stroke-width="2"/></symbol>
  <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke-width="2"/><path d="M4 22c0-5 4-8 8-8s8 3 8 8" fill="none" stroke-width="2"/></symbol>
  <symbol id="ico-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><polyline points="12,7 12,12 16,14" stroke-width="2" fill="none"/></symbol>
- <symbol id="ico-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3" fill="none" stroke-width="2"/><circle cx="8" cy="12" r="2"/><line x1="15" y1="10" x2="15" y2="14" stroke-width="2"/><line x1="13" y1="12" x2="17" y2="12" stroke-width="2"/></symbol>
+ <symbol id="ico-game" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" fill="none" stroke-width="2"/><circle cx="8" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="15" y1="10" x2="15" y2="14" stroke-width="2"/><line x1="13" y1="12" x2="17" y2="12" stroke-width="2"/></symbol>
  <symbol id="ico-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke-width="2"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke-width="2"/></symbol>
+ <symbol id="ico-heart" viewBox="0 0 24 24"><path d="M12 21l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21z" fill="none" stroke-width="2"/></symbol>
+ <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" fill="none" stroke-width="2"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke-width="2" fill="none"/></symbol>
 </defs>
 </svg>
 
@@ -327,12 +356,24 @@ body {
 
 <div class="app" id="mainApp">
 
- <div class="header">
-  <div class="brand">SOLANA CASINO</div>
-  <div class="header-right">
-   <button class="theme-toggle" onclick="toggleTheme()"><svg class="icon icon-stroke" style="width:14px;height:14px;"><use href="#ico-diamond"/></svg></button>
-   <div class="avatar" id="avatar">?</div>
+ <!-- HEADER -->
+ <div class="header" id="mainHeader">
+  <div class="brand-wrap">
+   <button class="back-btn" id="backToHome">&#8249;</button>
+   <div class="brand-icon">S</div>
+   <div class="brand"><b>SOLANA</b><small>CASINO</small></div>
   </div>
+  <div class="header-right">
+   <svg class="header-icon" style="fill:none;stroke:currentColor;stroke-width:2;"><use href="#ico-heart"/></svg>
+   <svg class="header-icon" style="fill:none;stroke:currentColor;stroke-width:2;"><use href="#ico-bell"/></svg>
+  </div>
+ </div>
+
+ <!-- HIDDEN BALANCE (JS updates this) -->
+ <div class="balance-panel" id="balancePanel">
+  <div id="balance">0</div>
+  <button id="depositBtn" style="display:none;"></button>
+  <button id="withdrawBtn" style="display:none;"></button>
  </div>
 
  <div class="daily-bar" id="dailyBar" style="display:none;">
@@ -343,31 +384,76 @@ body {
   <button class="daily-claim-btn" id="dailyClaimBtn" disabled>ЗАГРУЗКА</button>
  </div>
 
- <div class="balance-panel" id="balancePanel">
-  <div class="balance-label">БАЛАНС SOLA</div>
-  <div class="balance-value" id="balance">0</div>
-  <div class="balance-actions">
-   <button class="action" id="depositBtn">ПОПОЛНИТЬ</button>
-   <button class="action" id="withdrawBtn">ВЫВЕСТИ</button>
+ <!-- HOME SCREEN -->
+ <div class="home-screen" id="homeScreen">
+  <div class="hero-banner">
+   <div class="hero-text">
+    <h1>КАЗИНО</h1>
+    <h2>4 ЛИЦЕЯ</h2>
+    <p>Играй. Рискуй. Забирай.</p>
+   </div>
+   <div class="hero-rocket-wrap">
+    <svg class="hero-rocket-svg" viewBox="0 0 200 320">
+     <defs>
+      <linearGradient id="rgBody" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8B6914"/><stop offset="40%" stop-color="#D6AD63"/><stop offset="100%" stop-color="#8B6914"/></linearGradient>
+      <linearGradient id="rgFlame" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D6AD63"/><stop offset="60%" stop-color="#D44C4C"/><stop offset="100%" stop-color="transparent"/></linearGradient>
+      <linearGradient id="rgWin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#171A1D"/><stop offset="100%" stop-color="#111416"/></linearGradient>
+     </defs>
+     <path d="M100 15 Q85 70 78 120 L122 120 Q115 70 100 15Z" fill="url(#rgBody)" stroke="#D6AD63" stroke-width="1" opacity="0.95"/>
+     <rect x="78" y="120" width="44" height="70" rx="2" fill="url(#rgBody)" stroke="#D6AD63" stroke-width="0.5" opacity="0.9"/>
+     <circle cx="100" cy="145" r="12" fill="url(#rgWin)" stroke="#D6AD63" stroke-width="1.5"/>
+     <circle cx="100" cy="145" r="6" fill="#D6AD63" opacity="0.3"/>
+     <path d="M78 170 L58 210 L78 195Z" fill="url(#rgBody)" stroke="#D6AD63" stroke-width="0.5" opacity="0.85"/>
+     <path d="M122 170 L142 210 L122 195Z" fill="url(#rgBody)" stroke="#D6AD63" stroke-width="0.5" opacity="0.85"/>
+     <path d="M88 190 Q100 270 112 190" fill="url(#rgFlame)" opacity="0.7"/>
+     <path d="M93 190 Q100 240 107 190" fill="#D6AD63" opacity="0.4"/>
+    </svg>
+   </div>
+  </div>
+  <div class="hero-indicator"><div class="hero-indicator-bar"></div></div>
+  <div class="home-grid">
+   <div class="home-card" data-game="0">
+    <div class="home-card-icon">🚀</div>
+    <div class="home-card-name">Ракета</div>
+    <div class="home-card-desc">×1000</div>
+   </div>
+   <div class="home-card" data-game="1">
+    <div class="home-card-icon">📦</div>
+    <div class="home-card-name">Боксы</div>
+    <div class="home-card-desc">До 1 000 000</div>
+   </div>
+   <div class="home-card" data-game="2">
+    <div class="home-card-icon">💣</div>
+    <div class="home-card-name">Мины</div>
+    <div class="home-card-desc">До ×25</div>
+   </div>
+   <div class="home-card" data-game="3">
+    <div class="home-card-icon">🎯</div>
+    <div class="home-card-name">Плинко</div>
+    <div class="home-card-desc">До ×1000</div>
+   </div>
   </div>
  </div>
 
+ <!-- GAME SECTION -->
  <div class="section-game" id="sectionGame">
   <div class="game-switcher">
-   <button class="game-tab active" id="tab-rocket">РАКЕТА</button>
-   <button class="game-tab" id="tab-boxes">БОКСЫ</button>
-   <button class="game-tab" id="tab-mines">МИНЫ</button>
-   <button class="game-tab" id="tab-plinko">ПЛИНКО</button>
+   <button class="game-tab active" id="tab-rocket">🚀 Ракета</button>
+   <button class="game-tab" id="tab-boxes">📦 Боксы</button>
+   <button class="game-tab" id="tab-mines">💣 Мины</button>
+   <button class="game-tab" id="tab-plinko">🎯 Плинко</button>
   </div>
 
   <div class="games-container" id="gamesContainer">
    <div class="games-track" id="gamesTrack">
 
+    <!-- ROCKET -->
     <div class="game-screen active-screen">
      <div class="arena glitch-scan" id="arena">
-      <svg viewBox="0 0 400 210" style="width:100%;display:block;">
-       <path id="flightPathLine" d="" stroke="var(--sc-text)" stroke-width="2" fill="none" stroke-dasharray="6,4"/>
-       <g id="rocketGroup"><polygon points="-6,0 0,-14 6,0" fill="var(--sc-gold)" stroke="var(--sc-text)" stroke-width="1"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--sc-gold)" stroke-width="2"/></g>
+      <svg class="arena-mountains" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L40 25 L80 45 L130 15 L180 35 L230 10 L280 30 L330 18 L370 40 L400 28 L400 60Z" fill="rgba(30,34,38,0.6)"/><path d="M0 60 L50 35 L100 50 L160 28 L210 45 L260 20 L310 38 L360 25 L400 40 L400 60Z" fill="rgba(20,24,28,0.8)"/></svg>
+      <svg viewBox="0 0 400 210" style="width:100%;display:block;position:relative;z-index:1;">
+       <path id="flightPathLine" d="" stroke="var(--sc-gold)" stroke-width="2" fill="none" stroke-dasharray="6,4" opacity="0.6"/>
+       <g id="rocketGroup"><polygon points="-6,0 0,-14 6,0" fill="var(--sc-gold)" stroke="#8B6914" stroke-width="1"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--sc-gold)" stroke-width="2" opacity="0.6"/></g>
       </svg>
       <div class="mult" id="mult"><span>1.00x</span></div>
       <div id="status">ЗАГРУЗКА</div>
@@ -380,17 +466,19 @@ body {
       <button id="plus">+</button>
      </div>
      <div class="auto-row">
-      <label><input type="checkbox" id="autoToggle"> АВТО</label>
+      <label><input type="checkbox" id="autoToggle"> Автовывод</label>
       <input type="number" id="autoTarget" value="2.0" step="0.1" min="1.01" disabled>
      </div>
      <button class="play-btn" id="play">ЗАГРУЗКА</button>
     </div>
 
+    <!-- BOXES -->
     <div class="game-screen">
      <div class="boxes-grid" id="boxesGrid"></div>
-     <button class="action" id="showChancesBtn" style="width:100%;font-size:11px;margin-top:4px;">ШАНСЫ</button>
+     <button class="play-btn" id="showChancesBtn" style="margin-top:4px;background:var(--sc-card);color:var(--sc-text);border:1px solid var(--sc-border);box-shadow:none;font-size:12px;">ШАНСЫ</button>
     </div>
 
+    <!-- MINES -->
     <div class="game-screen">
      <div id="minesSetup">
       <div class="mines-setup-row">
@@ -398,21 +486,29 @@ body {
        <input type="number" id="minesBet" value="50" min="10">
        <button id="minesPlus">+</button>
       </div>
-      <div class="mines-setup-row">
-       <span style="font-size:11px;font-weight:700;">МИНЫ:</span>
+      <div class="mines-preset-label">Кол-во мин</div>
+      <div class="mines-preset-row">
+       <button class="mine-preset active" data-mines="3">3</button>
+       <button class="mine-preset" data-mines="5">5</button>
+       <button class="mine-preset" data-mines="10">10</button>
+       <button class="mine-preset" data-mines="20">20</button>
+      </div>
+      <!-- Hidden: original count controls for JS compatibility -->
+      <div style="display:none;">
        <button id="minesCountMinus">−</button>
-       <input type="number" id="minesCount" value="3" min="1" max="24" style="width:50px;">
+       <input type="number" id="minesCount" value="3" min="1" max="24">
        <button id="minesCountPlus">+</button>
       </div>
-      <button class="play-btn" id="minesStartBtn" style="margin-top:8px;">НАЧАТЬ</button>
+      <button class="play-btn" id="minesStartBtn" style="margin-top:8px;">Начать игру</button>
      </div>
      <div id="minesActive" style="display:none;">
-      <div style="text-align:center;font-family:'Montserrat';font-weight:700;font-size:20px;margin-bottom:4px;" id="minesMultBadge">x1.00</div>
+      <div style="text-align:center;font-family:'Montserrat';font-weight:700;font-size:22px;margin-bottom:6px;" id="minesMultBadge">x1.00</div>
       <div class="mines-grid" id="minesGrid"></div>
       <button class="play-btn cashout" id="minesCashoutBtn" style="margin-top:8px;">ЗАБРАТЬ</button>
      </div>
     </div>
 
+    <!-- PLINKO -->
     <div class="game-screen">
      <div class="plinko-controls">
       <button id="plinkoMinus">−</button>
@@ -420,16 +516,16 @@ body {
       <button id="plinkoPlus">+</button>
      </div>
      <div class="risk-selector">
-      <button class="risk-btn" data-risk="low">LOW</button>
-      <button class="risk-btn active" data-risk="medium">MED</button>
-      <button class="risk-btn" data-risk="high">HIGH</button>
+      <button class="risk-btn" data-risk="low">Low</button>
+      <button class="risk-btn active" data-risk="medium">Med</button>
+      <button class="risk-btn" data-risk="high">High</button>
      </div>
      <div class="plinko-board" id="plinkoBoard">
       <div class="plinko-ball" id="plinkoBall"></div>
       <div class="plinko-buckets" id="plinkoBuckets"></div>
      </div>
      <div class="plinko-result" id="plinkoResult"></div>
-     <button class="play-btn" id="plinkoPlayBtn">БРОСИТЬ</button>
+     <button class="play-btn" id="plinkoPlayBtn">&#9654; Бросить</button>
     </div>
 
    </div>
@@ -445,15 +541,15 @@ body {
   <div class="panel" id="panel"></div>
  </div>
 
- <div class="footer">SOLANA CASINO © 2024</div>
+ <div class="footer">SOLANA CASINO &copy; 2024</div>
 </div>
 
 <div class="bottom-nav" id="bottomNav">
- <button class="nav-btn active" data-nav="game"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-game"/></svg>ИГРЫ</button>
- <button class="nav-btn" data-nav="leaderboard"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-trophy"/></svg>ТОП</button>
- <button class="nav-btn" data-nav="history"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-history"/></svg>ИСТОРИЯ</button>
- <button class="nav-btn" data-nav="profile"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-user"/></svg>ПРОФИЛЬ</button>
- <button class="nav-btn" data-nav="admin" id="nav-admin" style="display:none;"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-settings"/></svg>АДМИН</button>
+ <button class="nav-btn active" data-nav="game"><svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-game"/></svg>Игры</button>
+ <button class="nav-btn" data-nav="leaderboard"><svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-trophy"/></svg>Топ</button>
+ <button class="nav-btn" data-nav="history"><svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-history"/></svg>История</button>
+ <button class="nav-btn" data-nav="profile"><svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-user"/></svg>Профиль</button>
+ <button class="nav-btn" data-nav="admin" id="nav-admin" style="display:none;"><svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><use href="#ico-settings"/></svg>Админ</button>
 </div>
 
 <div class="modal-overlay" id="depositModal">
@@ -506,7 +602,7 @@ body {
 
 <div class="modal-overlay" id="rouletteModal">
  <div class="modal-box" style="text-align:center;">
-  <div style="overflow:hidden;position:relative;height:50px;border:2px solid var(--sc-border);margin-bottom:8px;border-radius:8px;">
+  <div style="overflow:hidden;position:relative;height:50px;border:2px solid var(--sc-border);margin-bottom:8px;border-radius:10px;">
    <div style="position:absolute;left:50%;top:0;width:2px;height:100%;background:var(--sc-gold);z-index:2;"></div>
    <div id="rouletteTrack" style="display:flex;align-items:center;height:100%;"></div>
   </div>
@@ -543,21 +639,22 @@ body {
  const Glitch={trigger(type,element){if(type==='transition'){const app=document.querySelector('.app');app.classList.add('glitch-heavy');setTimeout(()=>{app.classList.remove('glitch-heavy');app.style.transform='translate(1px,-1px)';setTimeout(()=>{app.style.transform='';},50);},50);}else if(type==='impact'){const o=document.getElementById('glitch-overlay');o.classList.remove('active');void o.offsetWidth;o.classList.add('active');const app=document.querySelector('.app');app.classList.add('glitch-heavy');setTimeout(()=>app.classList.remove('glitch-heavy'),400);}else if(type==='crash'){this.trigger('impact');const arena=document.getElementById('arena');arena.classList.add('glitch-tear');const gt=document.createElement('div');gt.className='glitch-text';gt.innerText='CRASH';arena.appendChild(gt);for(let i=0;i<10;i++){const d=document.createElement('div');d.className='digital-dust';d.style.left='50%';d.style.top='50%';d.style.setProperty('--dx',(Math.random()-0.5)*100+'px');d.style.setProperty('--dy',(Math.random()-0.5)*100+'px');arena.appendChild(d);setTimeout(()=>d.remove(),600);}setTimeout(()=>{arena.classList.remove('glitch-tear');if(gt.parentNode)gt.remove();},1000);}else if(type==='button'&&element){element.classList.add('glitch-btn');setTimeout(()=>element.classList.remove('glitch-btn'),200);}else if(type==='explosion'&&element){element.classList.add('tile-explode');setTimeout(()=>element.classList.remove('tile-explode'),400);}}};
  document.addEventListener('click',e=>{const btn=e.target.closest('button');if(btn)Glitch.trigger('button',btn);});
 
- const savedTheme=localStorage.getItem('solana_theme');const systemPrefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
- const initialTheme=savedTheme||(systemPrefersDark?'dark':'light');document.documentElement.setAttribute('data-bs-theme',initialTheme);
- window.toggleTheme=()=>{const c=document.documentElement.getAttribute('data-bs-theme');const n=c==='light'?'dark':'light';document.documentElement.setAttribute('data-bs-theme',n);localStorage.setItem('solana_theme',n);if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred('light');if(tg){try{tg.setHeaderColor(n==='dark'?'#08090B':'#F5F5F0');tg.setBackgroundColor(n==='dark'?'#08090B':'#F5F5F0');}catch(e){}}};
+ const savedTheme=localStorage.getItem('solana_theme');
+ const initialTheme=savedTheme||'dark';
+ document.documentElement.setAttribute('data-bs-theme',initialTheme);
+ window.toggleTheme=()=>{const c=document.documentElement.getAttribute('data-bs-theme');const n=c==='light'?'dark':'light';document.documentElement.setAttribute('data-bs-theme',n);localStorage.setItem('solana_theme',n);if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred('light');if(tg){try{tg.setHeaderColor(n==='dark'?'#08090A':'#F5F5F0');tg.setBackgroundColor(n==='dark'?'#08090A':'#F5F5F0');}catch(e){}}};
 
  window.onerror=function(m,s,l,c,e){console.error(m,s,l,c,e);};
  const API_BASE='https://orbit-api-p83r.onrender.com';
  const tg=window.Telegram?.WebApp;
- if(tg){try{tg.ready();tg.expand();tg.setHeaderColor(initialTheme==='dark'?'#08090B':'#F5F5F0');tg.setBackgroundColor(initialTheme==='dark'?'#08090B':'#F5F5F0');}catch(e){}}
+ if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#08090A');tg.setBackgroundColor('#08090A');}catch(e){}}
 
  const $=id=>document.getElementById(id);
  const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
  const initData=tg?.initData||'';
- const LILY='<svg class="icon icon-fill"><use href="#ico-lily"/></svg>';
+ const LILY='<svg class="icon icon-fill" style="width:12px;height:12px;"><use href="#ico-lily"/></svg>';
 
- if(!initData){document.body.innerHTML='<div style="padding:60px 20px;text-align:center;font-weight:700;">ОТКРОЙ В TELEGRAM</div>';return;}
+ if(!initData){document.body.innerHTML='<div style="padding:60px 20px;text-align:center;font-weight:700;color:#F2F0EB;">ОТКРОЙ В TELEGRAM</div>';return;}
 
  let isAdmin=false;
  fetch(API_BASE+'/api/admin/diagnostics',{headers:{'Authorization':'tma '+initData}}).then(r=>{if(r.ok){isAdmin=true;$('nav-admin').style.display='flex';}}).catch(()=>{});
@@ -586,6 +683,39 @@ body {
    balanceAnimationId=requestAnimationFrame(update);
  }
 
+ // ===== HOME SCREEN NAVIGATION =====
+ function showHome(){
+   $('homeScreen').style.display='block';
+   $('sectionGame').style.display='none';
+   $('sectionPanel').classList.remove('active');
+   $('backToHome').style.display='none';
+   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+   document.querySelector('[data-nav="game"]').classList.add('active');
+ }
+ function showGameView(tabIdx){
+   $('homeScreen').style.display='none';
+   $('sectionGame').style.display='block';
+   $('sectionPanel').classList.remove('active');
+   $('backToHome').style.display='block';
+   const tabIds=['tab-rocket','tab-boxes','tab-mines','tab-plinko'];
+   const tabPcts=[0,25,50,75];
+   switchGameTab(tabIds[tabIdx],tabPcts[tabIdx]);
+   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+   document.querySelector('[data-nav="game"]').classList.add('active');
+ }
+ document.querySelectorAll('.home-card').forEach(c=>c.onclick=()=>{
+   const idx=parseInt(c.dataset.game);
+   showGameView(idx);
+   if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
+ });
+ $('backToHome').onclick=()=>showHome();
+
+ // Mine presets
+ document.querySelectorAll('.mine-preset').forEach(b=>b.onclick=()=>{
+   document.querySelectorAll('.mine-preset').forEach(x=>x.classList.toggle('active',x===b));
+   $('minesCount').value=b.dataset.mines;
+ });
+
  // ROCKET
  function getBezierPoint(t){const mt=1-t;return{x:mt*mt*mt*P0.x+3*mt*mt*t*P1.x+3*mt*t*t*P2.x+t*t*t*P3.x,y:mt*mt*mt*P0.y+3*mt*mt*t*P1.y+3*mt*t*t*P2.y+t*t*t*P3.y};}
  function getBezierAngle(t){const mt=1-t;const dx=3*mt*mt*(P1.x-P0.x)+6*mt*t*(P2.x-P1.x)+3*t*t*(P3.x-P2.x);const dy=3*mt*mt*(P1.y-P0.y)+6*mt*t*(P2.y-P1.y)+3*t*t*(P3.y-P2.y);return Math.atan2(dy,dx)*180/Math.PI;}
@@ -593,24 +723,35 @@ body {
  function setPlay(text,disabled,cashout=false){const btn=$('play');btn.innerHTML=text;btn.disabled=disabled;btn.classList.toggle('cashout',cashout);}
 
  function renderIdle(){isRunning=false;lastStatus='idle';$('mult').firstChild.textContent='1.00x';$('status').textContent='ОЖИДАНИЕ';$('countdown').textContent='';setPlay('ОЖИДАНИЕ',true);resetArena();predictedStartTime=0;}
- function renderWaiting(r,b){if(r.remaining<=0)return;isRunning=false;if(lastStatus!=='waiting'){resetArena();lastStatus='waiting';}$('mult').firstChild.textContent='1.00x';$('status').textContent='ОЖИДАНИЕ СТАВОК';$('countdown').innerHTML='ЗАПУСК ЧЕРЕЗ '+Math.max(0,Math.ceil(r.remaining))+' СЕК';if(r.starts_at)predictedStartTime=new Date(r.starts_at).getTime();if(b){hasActiveBet=true;if(!['...',''].includes($('play').textContent))setPlay('СТАВКА: '+fmt(b.amount)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('СДЕЛАТЬ СТАВКУ',false);}}
- function renderRunning(r,b){if(!isRunning){isRunning=true;localStartTime=new Date(r.start_time).getTime();}lastStatus='running';$('status').textContent='В ПОЛЕТЕ';$('countdown').innerHTML='ЗАБИРАЙ ДО КРАША!';if(b&&b.status==='active'){hasActiveBet=true;currentBetAmt=b.amount;if(!['...',''].includes($('play').textContent)&&!$('play').textContent.includes('ВЫ ЗАБРАЛИ'))setPlay('ЗАБРАТЬ',false,true);}else if(b&&b.status==='cashed'){hasActiveBet=true;if(!['...',''].includes($('play').textContent)&&!$('play').textContent.includes('ВЫ ЗАБРАЛИ'))setPlay('ВЫ ЗАБРАЛИ: '+fmt(b.payout)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('ОЖИДАНИЕ',true);}}
+ function renderWaiting(r,b){if(r.remaining<=0)return;isRunning=false;if(lastStatus!=='waiting'){resetArena();lastStatus='waiting';}$('mult').firstChild.textContent='1.00x';$('status').textContent='ОЖИДАНИЕ СТАВОК';$('countdown').innerHTML='ЗАПУСК ЧЕРЕЗ '+Math.max(0,Math.ceil(r.remaining))+' СЕК';if(r.starts_at)predictedStartTime=new Date(r.starts_at).getTime();if(b){hasActiveBet=true;if(!['...',''].includes($('play').textContent))setPlay('СТАВКА: '+fmt(b.amount)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('Поставить '+fmt($('bet').value)+' SOLA',false);}}
+ function renderRunning(r,b){if(!isRunning){isRunning=true;localStartTime=new Date(r.start_time).getTime();}lastStatus='running';$('status').textContent='ПОЛЁТ...';$('status').style.color='var(--sc-green)';$('countdown').innerHTML='';if(b&&b.status==='active'){hasActiveBet=true;currentBetAmt=b.amount;if(!['...',''].includes($('play').textContent)&&!$('play').textContent.includes('ЗАБРАЛИ'))setPlay('ЗАБРАТЬ',false,true);}else if(b&&b.status==='cashed'){hasActiveBet=true;if(!['...',''].includes($('play').textContent)&&!$('play').textContent.includes('ЗАБРАЛИ'))setPlay('ВЫ ЗАБРАЛИ: '+fmt(b.payout)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('ОЖИДАНИЕ',true);}}
 
- function triggerExplosion(cv,pt){if(lastStatus==='crashed')return;isRunning=false;lastStatus='crashed';predictedStartTime=0;$('rocketGroup').style.opacity='0';const arena=$('arena');const rect=arena.getBoundingClientRect();const px=(pt.x/400)*rect.width;const py=(pt.y/210)*rect.height;Glitch.trigger('crash');for(let i=0;i<15;i++){const p=document.createElement('div');p.className='explosion-particle';p.style.left=px+'px';p.style.top=py+'px';const a=Math.random()*Math.PI*2;const d=30+Math.random()*50;p.style.setProperty('--tx',Math.cos(a)*d+'px');p.style.setProperty('--ty',Math.sin(a)*d+'px');p.style.backgroundColor=i%2===0?'var(--sc-red)':'var(--sc-text)';arena.appendChild(p);setTimeout(()=>p.remove(),800);}$('mult').className='mult crashed';$('mult').firstChild.textContent=Number(cv).toFixed(2)+'x';$('status').textContent='КРАШ';$('countdown').textContent='';setPlay('ОЖИДАНИЕ',true);}
+ function triggerExplosion(cv,pt){if(lastStatus==='crashed')return;isRunning=false;lastStatus='crashed';predictedStartTime=0;$('rocketGroup').style.opacity='0';$('status').style.color='var(--sc-muted)';const arena=$('arena');const rect=arena.getBoundingClientRect();const px=(pt.x/400)*rect.width;const py=(pt.y/210)*rect.height;Glitch.trigger('crash');for(let i=0;i<15;i++){const p=document.createElement('div');p.className='explosion-particle';p.style.left=px+'px';p.style.top=py+'px';const a=Math.random()*Math.PI*2;const d=30+Math.random()*50;p.style.setProperty('--tx',Math.cos(a)*d+'px');p.style.setProperty('--ty',Math.sin(a)*d+'px');p.style.backgroundColor=i%2===0?'var(--sc-red)':'var(--sc-gold)';arena.appendChild(p);setTimeout(()=>p.remove(),800);}$('mult').className='mult crashed';$('mult').firstChild.textContent=Number(cv).toFixed(2)+'x';$('status').textContent='КРАШ';$('countdown').textContent='';setPlay('ОЖИДАНИЕ',true);}
 
  function updateHistoryStrip(){if(!historyData.length)return;$('historyStrip').innerHTML=historyData.slice(0,10).map(h=>{let c='crashed';const v=isNaN(h.mult)?1:Number(h.mult);if(h.status==='win'||v>=10)c='win';else if(v>=2)c='high';return`<div class="history-badge ${c}">${v.toFixed(2)}x</div>`;}).join('');}
 
- function animate(){const now=Date.now();if(!isRunning&&predictedStartTime>0&&now>=predictedStartTime){isRunning=true;localStartTime=predictedStartTime;$('status').textContent='В ПОЛЕТЕ';$('countdown').innerHTML='ЗАБИРАЙ ДО КРАША!';$('mult').classList.remove('crashed');if(hasActiveBet)setPlay('ЗАБРАТЬ',false,true);else setPlay('ОЖИДАНИЕ',true);}if(isRunning){const el=(now-localStartTime)/1000;const m=1+(Math.floor(el*(100/6))*0.01);$('mult').firstChild.textContent=m.toFixed(2)+'x';const t=Math.min(1,Math.log2(Math.max(1,m))/5);const pt=getBezierPoint(t);const ang=getBezierAngle(t);let d=`M ${P0.x} ${P0.y} `;for(let i=1;i<=30;i++){const tt=(i/30)*t;const p=getBezierPoint(tt);d+=`L ${p.x} ${p.y} `;}$('flightPathLine').setAttribute('d',d);$('rocketGroup').setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang})`);if(lastStatus==='running'&&hasActiveBet&&$('play').textContent.includes('ЗАБРАТЬ')){$('play').innerHTML='ЗАБРАТЬ · '+fmt(Math.floor(currentBetAmt*m))+' '+LILY;}}requestAnimationFrame(animate);}
+ function animate(){const now=Date.now();if(!isRunning&&predictedStartTime>0&&now>=predictedStartTime){isRunning=true;localStartTime=predictedStartTime;$('status').textContent='ПОЛЁТ...';$('status').style.color='var(--sc-green)';$('countdown').innerHTML='';$('mult').classList.remove('crashed');if(hasActiveBet)setPlay('ЗАБРАТЬ',false,true);else setPlay('ОЖИДАНИЕ',true);}if(isRunning){const el=(now-localStartTime)/1000;const m=1+(Math.floor(el*(100/6))*0.01);$('mult').firstChild.textContent=m.toFixed(2)+'x';const t=Math.min(1,Math.log2(Math.max(1,m))/5);const pt=getBezierPoint(t);const ang=getBezierAngle(t);let d=`M ${P0.x} ${P0.y} `;for(let i=1;i<=30;i++){const tt=(i/30)*t;const p=getBezierPoint(tt);d+=`L ${p.x} ${p.y} `;}$('flightPathLine').setAttribute('d',d);$('rocketGroup').setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang})`);if(lastStatus==='running'&&hasActiveBet&&$('play').textContent.includes('ЗАБРАТЬ')){$('play').innerHTML='ЗАБРАТЬ · '+fmt(Math.floor(currentBetAmt*m))+' '+LILY;}}requestAnimationFrame(animate);}
 
  async function placeBet(){const bet=Math.floor(Number($('bet').value));const isAuto=$('autoToggle').checked;const auto=isAuto?parseFloat($('autoTarget').value):null;if(!Number.isFinite(bet)||bet<10){showToast('МИН 10','error');return;}if(isAuto&&(!Number.isFinite(auto)||auto<1.01)){showToast('АВТОВЫВОД >= 1.01','error');return;}if(bet>balance){showToast('НЕДОСТАТОЧНО','error');return;}try{setPlay('...',true);const res=await api('/api/bet',{method:'POST',body:JSON.stringify({amount:bet,auto_cashout:auto})});balance=res.balance;renderBalance('lose');currentBetAmt=bet;hasActiveBet=true;setPlay('СТАВКА: '+fmt(bet)+' '+LILY,true);}catch(e){showToast('ОШИБКА: '+e.message,'error');poll();}}
  async function doCashout(){try{setPlay('...',true);const res=await api('/api/cashout',{method:'POST'});balance=res.balance;renderBalance('win');hasActiveBet=true;setPlay('ЗАБРАНО: '+fmt(res.payout)+' '+LILY,true);}catch(e){showToast('ОШИБКА: '+e.message,'error');poll();}}
- $('play').addEventListener('click',()=>{const t=$('play').textContent;if(t==='СДЕЛАТЬ СТАВКУ')placeBet();else if(t.includes('ЗАБРАТЬ'))doCashout();});
+ $('play').addEventListener('click',()=>{const t=$('play').textContent;if(t.includes('Поставить')||t==='СДЕЛАТЬ СТАВКУ')placeBet();else if(t.includes('ЗАБРАТЬ'))doCashout();});
  $('plus').onclick=()=>{$('bet').value=Math.max(10,Number($('bet').value||0)+Math.floor(Math.random()*3)+5);};
  $('minus').onclick=()=>{$('bet').value=Math.max(10,Number($('bet').value||0)-5);};
 
  // BOXES
- const getBoxSVG=t=>`<svg class="box-svg" viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="40" rx="4" stroke-width="3" fill="none"/><path d="M15 40L50 20L85 40L50 50Z" stroke-width="3" stroke-linejoin="round" fill="none"/><path d="M15 40Q50 50 85 40" stroke-width="3" fill="none"/><text x="50" y="65" font-family="Montserrat" font-size="20" font-weight="bold" text-anchor="middle" fill="var(--sc-text)">#${t}</text></svg>`;
- function renderBoxes(){$('boxesGrid').innerHTML=boxesData.map(b=>`<div class="box-card" onclick="openRoulette(${b.id},${b.cost})">${getBoxSVG(b.id)}<div class="box-reward">ДО ${fmt(b.max_reward)}</div><div class="box-cost">${fmt(b.cost)} ${LILY}</div></div>`).join('');}
+ const getBoxSVG=t=>{
+   const colors=['#8B6914','#9A7520','#7A5C10','#A68530','#6B4C08','#B89540'];
+   const c=colors[(t-1)%6];
+   return `<svg class="box-svg" viewBox="0 0 100 100">
+     <defs><linearGradient id="bxg${t}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c}"/><stop offset="50%" stop-color="#D6AD63"/><stop offset="100%" stop-color="${c}"/></linearGradient></defs>
+     <rect x="22" y="38" width="56" height="42" rx="3" fill="url(#bxg${t})" stroke="#D6AD63" stroke-width="1.5" opacity="0.85"/>
+     <path d="M18 38L50 18L82 38" fill="none" stroke="#D6AD63" stroke-width="1.5" stroke-linejoin="round"/>
+     <path d="M18 38Q50 48 82 38" fill="url(#bxg${t})" stroke="#D6AD63" stroke-width="1" opacity="0.7"/>
+     <rect x="45" y="50" width="10" height="8" rx="2" fill="#08090A" stroke="#D6AD63" stroke-width="1"/>
+     <circle cx="50" cy="54" r="2" fill="#D6AD63"/>
+   </svg>`;
+ };
+ function renderBoxes(){$('boxesGrid').innerHTML=boxesData.map(b=>`<div class="box-card" onclick="openRoulette(${b.id},${b.cost})">${getBoxSVG(b.id)}<div class="box-label">Бокс #${b.id}</div><div class="box-reward">До ${fmt(b.max_reward)}</div><div class="box-cost">${fmt(b.cost)}</div></div>`).join('');}
 
  let spinning=false,currentBoxId=1,currentBoxCost=100,spinT1=null,spinT2=null;
  const BOX_POOLS={1:[0,20,50,100,250,500],2:[0,100,200,500,1000,3000],3:[0,200,500,1500,5000,10000],4:[0,500,1500,5000,20000,50000],5:[0,1000,3000,10000,50000,150000],6:[0,3000,10000,30000,150000,1000000]};
@@ -618,7 +759,7 @@ body {
  window.openRoulette=(boxId,cost)=>{if(spinning)return;if(balance<cost){showToast('НЕДОСТАТОЧНО','error');return;}clearTimeout(spinT1);clearTimeout(spinT2);spinning=false;currentBoxId=boxId;currentBoxCost=cost;$('rouletteResult').style.opacity='0';$('rouletteResult').innerHTML='0';$('spinBtn').style.display='flex';$('spinBtn').disabled=false;$('spinBtn').innerHTML='ВСКРЫТЬ ЗА '+fmt(cost)+' '+LILY;$('closeRouletteBtn').style.display='none';const pool=BOX_POOLS[boxId]||BOX_POOLS[1];let h='';for(let i=0;i<30;i++)h+=`<div style="width:80px;flex-shrink:0;text-align:center;font-weight:700;">${pool[Math.floor(Math.random()*pool.length)]}</div>`;$('rouletteTrack').innerHTML=h;$('rouletteTrack').style.transition='none';$('rouletteTrack').style.transform='translateX(0)';$('rouletteModal').classList.add('open');setTimeout(()=>{const cw=$('rouletteTrack').parentElement.clientWidth||300;$('rouletteTrack').style.transform=`translateX(${cw/2-40-(10*80)}px)`;},10);};
  $('closeRouletteBtn').onclick=()=>{spinning=false;clearTimeout(spinT1);clearTimeout(spinT2);$('rouletteModal').classList.remove('open');};
 
- $('spinBtn').onclick=async()=>{if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('spinBtn').textContent='...';try{const res=await api('/api/boxes/spin',{method:'POST',body:JSON.stringify({box_id:currentBoxId})});balance=res.balance;renderBalance(res.reward>0?'win':'lose');const w=res.reward;const pool=BOX_POOLS[currentBoxId]||BOX_POOLS[1];let h='';for(let i=0;i<50;i++){if(i===45)h+=`<div style="width:80px;flex-shrink:0;text-align:center;font-weight:900;color:var(--sc-red);font-size:18px;">${w}</div>`;else h+=`<div style="width:80px;flex-shrink:0;text-align:center;font-weight:700;">${pool[Math.floor(Math.random()*pool.length)]}</div>`;}$('rouletteTrack').style.transition='none';$('rouletteTrack').style.transform='translateX(0)';$('rouletteTrack').innerHTML=h;spinT1=setTimeout(()=>{const cw=$('rouletteTrack').parentElement.clientWidth||300;$('rouletteTrack').style.transition='transform 3s cubic-bezier(0.1,0.8,0.2,1)';$('rouletteTrack').style.transform=`translateX(${-(45*80)+(cw/2-40)}px)`;spinT2=setTimeout(()=>{spinning=false;$('rouletteResult').innerHTML=w>0?`+${fmt(w)}`:`0`;$('rouletteResult').style.color=w>0?'var(--sc-green)':'var(--sc-red)';$('rouletteResult').style.opacity='1';$('spinBtn').style.display='none';$('closeRouletteBtn').style.display='flex';},3100);},100);}catch(e){showToast('ОШИБКА: '+e.message,'error');spinning=false;$('spinBtn').style.display='none';$('closeRouletteBtn').style.display='flex';}};
+ $('spinBtn').onclick=async()=>{if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('spinBtn').textContent='...';try{const res=await api('/api/boxes/spin',{method:'POST',body:JSON.stringify({box_id:currentBoxId})});balance=res.balance;renderBalance(res.reward>0?'win':'lose');const w=res.reward;const pool=BOX_POOLS[currentBoxId]||BOX_POOLS[1];let h='';for(let i=0;i<50;i++){if(i===45)h+=`<div style="width:80px;flex-shrink:0;text-align:center;font-weight:900;color:var(--sc-gold);font-size:18px;">${w}</div>`;else h+=`<div style="width:80px;flex-shrink:0;text-align:center;font-weight:700;">${pool[Math.floor(Math.random()*pool.length)]}</div>`;}$('rouletteTrack').style.transition='none';$('rouletteTrack').style.transform='translateX(0)';$('rouletteTrack').innerHTML=h;spinT1=setTimeout(()=>{const cw=$('rouletteTrack').parentElement.clientWidth||300;$('rouletteTrack').style.transition='transform 3s cubic-bezier(0.1,0.8,0.2,1)';$('rouletteTrack').style.transform=`translateX(${-(45*80)+(cw/2-40)}px)`;spinT2=setTimeout(()=>{spinning=false;$('rouletteResult').innerHTML=w>0?`+${fmt(w)}`:`0`;$('rouletteResult').style.color=w>0?'var(--sc-green)':'var(--sc-red)';$('rouletteResult').style.opacity='1';$('spinBtn').style.display='none';$('closeRouletteBtn').style.display='flex';},3100);},100);}catch(e){showToast('ОШИБКА: '+e.message,'error');spinning=false;$('spinBtn').style.display='none';$('closeRouletteBtn').style.display='flex';}};
 
  $('showChancesBtn').onclick=()=>{$('chancesModal').classList.add('open');updateChancesUI(1);};
  $('chancesClose').onclick=()=>$('chancesModal').classList.remove('open');
@@ -626,11 +767,11 @@ body {
  document.querySelectorAll('[data-cbox]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-cbox]').forEach(x=>x.classList.toggle('active',x===b));updateChancesUI(Number(b.dataset.cbox));});
 
  // MINES
- function renderMinesGrid(){const grid=$('minesGrid');if(!minesGame)return;if(grid.children.length!==25){grid.innerHTML='';for(let i=0;i<25;i++){const c=document.createElement('div');c.className='mine-cell';c.dataset.i=i;c.onclick=()=>revealMine(i,c);grid.appendChild(c);}}for(let i=0;i<25;i++){const c=grid.children[i];c.className='mine-cell';c.innerHTML='';if(minesGame.opened_cells.includes(i)){c.classList.add('opened');c.innerHTML='X';}}}
+ function renderMinesGrid(){const grid=$('minesGrid');if(!minesGame)return;if(grid.children.length!==25){grid.innerHTML='';for(let i=0;i<25;i++){const c=document.createElement('div');c.className='mine-cell';c.dataset.i=i;c.textContent='?';c.onclick=()=>revealMine(i,c);grid.appendChild(c);}}for(let i=0;i<25;i++){const c=grid.children[i];c.className='mine-cell';c.innerHTML='?';if(minesGame.opened_cells.includes(i)){c.classList.add('opened');c.innerHTML='✦';}}}
  function showMinesSetup(){$('minesSetup').style.display='block';$('minesActive').style.display='none';$('minesMultBadge').textContent='x1.00';$('minesGrid').innerHTML='';}
  function showMinesActive(){$('minesSetup').style.display='none';$('minesActive').style.display='block';$('minesMultBadge').textContent='x'+Number(minesGame.multiplier).toFixed(2);$('minesCashoutBtn').innerHTML='ЗАБРАТЬ · '+fmt(Math.floor(minesGame.bet*minesGame.multiplier));renderMinesGrid();}
 
- async function revealMine(index,cell){if(!minesGame||isMinesRevealing||cell.classList.contains('opened'))return;isMinesRevealing=true;cell.classList.add('opened');cell.innerHTML='?';try{const res=await api('/api/mines/reveal',{method:'POST',body:JSON.stringify({cell_index:index})});if(res.is_mine){Glitch.trigger('explosion',cell);cell.innerHTML='B';cell.classList.add('mine-explode');balance=res.balance;renderBalance('lose');minesGame=null;setTimeout(showMinesSetup,1500);}else{cell.innerHTML='OK';if(res.balance){balance=res.balance;renderBalance('win');}if(res.auto_win){minesGame=null;setTimeout(showMinesSetup,1500);}else{minesGame.opened_cells.push(index);minesGame.multiplier=res.multiplier;$('minesMultBadge').textContent='x'+Number(res.multiplier).toFixed(2);$('minesCashoutBtn').innerHTML='ЗАБРАТЬ · '+fmt(Math.floor(minesGame.bet*res.multiplier));}}}catch(e){cell.classList.remove('opened');cell.innerHTML='';showToast(e.message,'error');}isMinesRevealing=false;}
+ async function revealMine(index,cell){if(!minesGame||isMinesRevealing||cell.classList.contains('opened'))return;isMinesRevealing=true;cell.classList.add('opened');cell.innerHTML='?';try{const res=await api('/api/mines/reveal',{method:'POST',body:JSON.stringify({cell_index:index})});if(res.is_mine){Glitch.trigger('explosion',cell);cell.innerHTML='💣';cell.classList.add('mine-explode');balance=res.balance;renderBalance('lose');minesGame=null;setTimeout(showMinesSetup,1500);}else{cell.innerHTML='✦';if(res.balance){balance=res.balance;renderBalance('win');}if(res.auto_win){minesGame=null;setTimeout(showMinesSetup,1500);}else{minesGame.opened_cells.push(index);minesGame.multiplier=res.multiplier;$('minesMultBadge').textContent='x'+Number(res.multiplier).toFixed(2);$('minesCashoutBtn').innerHTML='ЗАБРАТЬ · '+fmt(Math.floor(minesGame.bet*res.multiplier));}}}catch(e){cell.classList.remove('opened');cell.innerHTML='?';showToast(e.message,'error');}isMinesRevealing=false;}
 
  $('minesPlus').onclick=()=>{$('minesBet').value=Math.max(10,Number($('minesBet').value||0)+Math.floor(Math.random()*3)+5);};
  $('minesMinus').onclick=()=>{$('minesBet').value=Math.max(10,Number($('minesBet').value||0)-5);};
@@ -645,13 +786,13 @@ body {
 
  function initPlinkoBoard(){const board=$('plinkoBoard');board.querySelectorAll('.plinko-peg').forEach(p=>p.remove());const w=board.clientWidth;const h=board.clientHeight-28;const topPad=20;const rowH=(h-topPad)/(PLINKO_ROWS+1);for(let row=0;row<PLINKO_ROWS;row++){const n=row+3;const sp=w/(n+1);for(let col=0;col<n;col++){const peg=document.createElement('div');peg.className='plinko-peg';peg.style.left=(sp*(col+1))+'px';peg.style.top=(topPad+rowH*(row+1))+'px';board.insertBefore(peg,board.firstChild);}}updatePlinkoBuckets();}
 
- function updatePlinkoBuckets(){const mults=PLINKO_MULTS[plinkoRisk];$('plinkoBuckets').innerHTML=mults.map((m,i)=>{let s='';if(m>=3)s='color:var(--sc-green);font-weight:900;';else if(m>=1.5)s='color:var(--sc-green);';else if(m<0.5)s='color:var(--sc-red);';return`<div class="plinko-bucket" data-bi="${i}" style="${s}">${m}x</div>`;}).join('');}
+ function updatePlinkoBuckets(){const mults=PLINKO_MULTS[plinkoRisk];$('plinkoBuckets').innerHTML=mults.map((m,i)=>{let bg='',clr='';if(m>=5){bg='var(--sc-green)';clr='#fff';}else if(m>=3){bg='rgba(59,165,93,0.3)';clr='var(--sc-green)';}else if(m>=1.2){bg='rgba(214,173,99,0.15)';clr='var(--sc-gold)';}else if(m<0.5){bg='rgba(212,76,76,0.2)';clr='var(--sc-red)';}return`<div class="plinko-bucket" data-bi="${i}" style="background:${bg};color:${clr||'var(--sc-muted)'};">${m}x</div>`;}).join('');}
 
  function generatePlinkoPath(bi){const path=new Array(PLINKO_ROWS).fill(0);const idx=[];for(let i=0;i<PLINKO_ROWS;i++)idx.push(i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}for(let i=0;i<bi;i++)path[idx[i]]=1;return path;}
 
  async function animatePlinkoBall(bi){const board=$('plinkoBoard');const ball=$('plinkoBall');const w=board.clientWidth;const h=board.clientHeight-28;const topPad=20;const rowH=(h-topPad)/(PLINKO_ROWS+1);const path=generatePlinkoPath(bi);let xPos=w/2;let yPos=topPad/2;ball.style.transition='none';ball.style.left=xPos+'px';ball.style.top=yPos+'px';ball.style.display='block';await new Promise(r=>setTimeout(r,50));for(let row=0;row<PLINKO_ROWS;row++){const n=row+3;const sp=w/(n+1);const dir=path[row]?1:-1;xPos+=dir*(sp*0.5);yPos=topPad+rowH*(row+1);ball.style.transition='left 0.12s ease-out, top 0.12s ease-in';ball.style.left=xPos+'px';ball.style.top=yPos+'px';await new Promise(r=>setTimeout(r,140));}yPos=h-14;ball.style.transition='top 0.15s ease-in';ball.style.top=yPos+'px';await new Promise(r=>setTimeout(r,180));const buckets=$('plinkoBuckets').children;if(buckets[bi])buckets[bi].classList.add('hit');await new Promise(r=>setTimeout(r,600));ball.style.display='none';if(buckets[bi])buckets[bi].classList.remove('hit');}
 
- $('plinkoPlayBtn').onclick=async()=>{if(plinkoAnimating)return;const bet=Math.floor(Number($('plinkoBet').value));if(!Number.isFinite(bet)||bet<10){showToast('МИН 10','error');return;}if(bet>balance){showToast('НЕДОСТАТОЧНО','error');return;}plinkoAnimating=true;$('plinkoPlayBtn').disabled=true;$('plinkoPlayBtn').textContent='...';$('plinkoResult').innerHTML='';try{const res=await api('/api/plinko/play',{method:'POST',body:JSON.stringify({bet,risk:plinkoRisk})});balance=res.balance;await animatePlinkoBall(res.bucket_index);renderBalance(res.payout>=bet?'win':'lose');if(res.payout>0)$('plinkoResult').innerHTML=`<span style="color:var(--sc-green);">+${fmt(res.payout)} ${LILY}</span> <span style="font-size:14px;opacity:0.6;">(${res.multiplier}x)</span>`;else $('plinkoResult').innerHTML=`<span style="color:var(--sc-red);">0 ${LILY}</span> <span style="font-size:14px;opacity:0.6;">(${res.multiplier}x)</span>`;}catch(e){showToast('ОШИБКА: '+e.message,'error');}plinkoAnimating=false;$('plinkoPlayBtn').disabled=false;$('plinkoPlayBtn').textContent='БРОСИТЬ';};
+ $('plinkoPlayBtn').onclick=async()=>{if(plinkoAnimating)return;const bet=Math.floor(Number($('plinkoBet').value));if(!Number.isFinite(bet)||bet<10){showToast('МИН 10','error');return;}if(bet>balance){showToast('НЕДОСТАТОЧНО','error');return;}plinkoAnimating=true;$('plinkoPlayBtn').disabled=true;$('plinkoPlayBtn').textContent='...';$('plinkoResult').innerHTML='';try{const res=await api('/api/plinko/play',{method:'POST',body:JSON.stringify({bet,risk:plinkoRisk})});balance=res.balance;await animatePlinkoBall(res.bucket_index);renderBalance(res.payout>=bet?'win':'lose');if(res.payout>0)$('plinkoResult').innerHTML=`<span style="color:var(--sc-green);">+${fmt(res.payout)}</span> <span style="font-size:14px;opacity:0.6;">(${res.multiplier}x)</span>`;else $('plinkoResult').innerHTML=`<span style="color:var(--sc-red);">0</span> <span style="font-size:14px;opacity:0.6;">(${res.multiplier}x)</span>`;}catch(e){showToast('ОШИБКА: '+e.message,'error');}plinkoAnimating=false;$('plinkoPlayBtn').disabled=false;$('plinkoPlayBtn').innerHTML='&#9654; Бросить';};
  $('plinkoPlus').onclick=()=>{$('plinkoBet').value=Math.max(10,Number($('plinkoBet').value||0)+Math.floor(Math.random()*3)+5);};
  $('plinkoMinus').onclick=()=>{$('plinkoBet').value=Math.max(10,Number($('plinkoBet').value||0)-5);};
  document.querySelectorAll('.risk-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.risk-btn').forEach(x=>x.classList.toggle('active',x===b));plinkoRisk=b.dataset.risk;updatePlinkoBuckets();});
@@ -662,10 +803,10 @@ body {
 
  // FEED
  let lastFeedHtml='';
- async function fetchLiveFeed(){try{const res=await fetch(API_BASE+'/api/feed?t='+Date.now());const data=await res.json();let html='';if(data.feed&&data.feed.length>0){html=data.feed.map(f=>{const name=f.first_name||'Игрок';if(f.status==='pending')return`<div class="feed-item"><span>${name}</span><span>${f.bet} ${LILY}</span><span>ЖДЕТ</span></div>`;else if(f.status==='active')return`<div class="feed-item flying"><span>${name}</span><span>${f.bet} ${LILY}</span><span>В ПОЛЕТЕ</span></div>`;else if(f.status==='cashed'){const m=Number(f.cashout_multiplier).toFixed(2);return`<div class="feed-item win"><span>${name}</span><span>${f.bet} ${LILY}</span><span>+${f.payout} ${LILY} (${m}x)</span></div>`;}else return`<div class="feed-item loss"><span>${name}</span><span>${f.bet} ${LILY}</span><span>−${f.bet} ${LILY}</span></div>`;}).join('');}else html='<div class="muted" style="text-align:center;padding:8px;">НЕТ СТАВОК</div>';if(html!==lastFeedHtml){$('liveFeed').innerHTML=html;lastFeedHtml=html;}}catch(e){}}
+ async function fetchLiveFeed(){try{const res=await fetch(API_BASE+'/api/feed?t='+Date.now());const data=await res.json();let html='';if(data.feed&&data.feed.length>0){html=data.feed.map(f=>{const name=f.first_name||'Игрок';if(f.status==='pending')return`<div class="feed-item"><span>${name}</span><span>${f.bet}</span><span>ЖДЕТ</span></div>`;else if(f.status==='active')return`<div class="feed-item flying"><span>${name}</span><span>${f.bet}</span><span>В ПОЛЕТЕ</span></div>`;else if(f.status==='cashed'){const m=Number(f.cashout_multiplier).toFixed(2);return`<div class="feed-item win"><span>${name}</span><span>${f.bet}</span><span>+${f.payout} (${m}x)</span></div>`;}else return`<div class="feed-item loss"><span>${name}</span><span>${f.bet}</span><span>−${f.bet}</span></div>`;}).join('');}else html='<div class="muted" style="text-align:center;padding:8px;">НЕТ СТАВОК</div>';if(html!==lastFeedHtml){$('liveFeed').innerHTML=html;lastFeedHtml=html;}}catch(e){}}
 
  // POLL
- async function poll(){try{const s=await api('/api/state');balance=s.balance;hasDeposited=!!s.has_deposited;renderBalance();const r=s.round;const b=s.bet;if(s.mines&&!minesGame){minesGame=s.mines;showMinesActive();renderMinesGrid();}else if(!s.mines&&minesGame){minesGame=null;showMinesSetup();}if(!r){renderIdle();return;}if(r.status==='waiting'){if(r.remaining>0)renderWaiting(r,b);else{if(b){hasActiveBet=true;if(!['...',''].includes($('play').textContent))setPlay('СТАВКА: '+fmt(b.amount)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('СДЕЛАТЬ СТАВКУ',false);}}}else if(r.status==='running'){if(!isRunning){isRunning=true;localStartTime=new Date(r.start_time).getTime();}renderRunning(r,b);}else if(r.status==='crashed'){if(lastRoundId!==r.id){lastRoundId=r.id;historyData.unshift({mult:r.crash_point,status:'crashed'});historyData=historyData.slice(0,20);updateHistoryStrip();}const t=Math.min(1,Math.log2(Math.max(1,Number(r.crash_point)))/5);const pt=getBezierPoint(t);triggerExplosion(r.crash_point,pt);}}catch(e){$('status').textContent='ОШИБКА СЕТИ';$('countdown').textContent=e.message==='AbortError'?'СЕРВЕР СПИТ...':'ОШИБКА: '+e.message;}pollTimer=setTimeout(poll,1000);}
+ async function poll(){try{const s=await api('/api/state');balance=s.balance;hasDeposited=!!s.has_deposited;renderBalance();const r=s.round;const b=s.bet;if(s.mines&&!minesGame){minesGame=s.mines;showMinesActive();renderMinesGrid();}else if(!s.mines&&minesGame){minesGame=null;showMinesSetup();}if(!r){renderIdle();return;}if(r.status==='waiting'){if(r.remaining>0)renderWaiting(r,b);else{if(b){hasActiveBet=true;if(!['...',''].includes($('play').textContent))setPlay('СТАВКА: '+fmt(b.amount)+' '+LILY,true);}else{hasActiveBet=false;if(!['...',''].includes($('play').textContent))setPlay('Поставить '+fmt($('bet').value)+' SOLA',false);}}}else if(r.status==='running'){if(!isRunning){isRunning=true;localStartTime=new Date(r.start_time).getTime();}renderRunning(r,b);}else if(r.status==='crashed'){if(lastRoundId!==r.id){lastRoundId=r.id;historyData.unshift({mult:r.crash_point,status:'crashed'});historyData=historyData.slice(0,20);updateHistoryStrip();}const t=Math.min(1,Math.log2(Math.max(1,Number(r.crash_point)))/5);const pt=getBezierPoint(t);triggerExplosion(r.crash_point,pt);}}catch(e){$('status').textContent='ОШИБКА СЕТИ';$('countdown').textContent=e.message==='AbortError'?'СЕРВЕР СПИТ...':'ОШИБКА: '+e.message;}pollTimer=setTimeout(poll,1000);}
  let pollTimer=null;
 
  // GAME TABS
@@ -682,18 +823,50 @@ body {
 
  // BOTTOM NAV
  document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=async()=>{Glitch.trigger('transition');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));const nav=b.dataset.nav;const panel=$('panel');
-   if(nav==='game'){$('sectionGame').style.display='block';$('sectionPanel').classList.remove('active');return;}
-   $('sectionGame').style.display='none';$('sectionPanel').classList.add('active');
 
-   if(nav==='leaderboard'){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ЗАГРУЗКА...</div>';try{const data=await api('/api/leaderboard');const rows=data.leaderboard||[];if(!rows.length){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ПОКА ПУСТО</div>';return;}let h='<h3>ЛИДЕРЫ ПО ПРОФИТУ</h3>';rows.forEach((r,i)=>{let rc='';if(i===0)rc='gold';else if(i===1)rc='silver';else if(i===2)rc='bronze';h+=`<div class="lb-row"><div class="lb-rank ${rc}">${i+1}</div><div class="lb-name">${r.first_name||'Игрок'}</div><div class="lb-profit">+${fmt(r.total_earned)} ${LILY}</div></div>`;});panel.innerHTML=h;}catch(e){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ОШИБКА</div>';}}
+   if(nav==='game'){showHome();return;}
 
-   else if(nav==='history'){panel.innerHTML='<h3>ИСТОРИЯ</h3><div class="muted">ЗАГРУЗКА...</div>';try{const me=await api('/api/me');const rows=(me.history||[]).map(h=>{const isW=h.status==='cashed';const isL=h.status==='lost'||h.status==='crashed';const cls=isW?'positive':isL?'negative':'';const m=h.cashout_multiplier||h.crash_point||'';let res='';if(isW){let p=h.payout;if(!p&&h.cashout_multiplier)p=Math.floor(h.bet*h.cashout_multiplier);res='+'+fmt(p);}else if(isL)res='−'+fmt(h.bet);else res=h.status;return`<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res} ${LILY}</b></div>`;}).join('');const boxR=(me.boxes||[]).map(b=>b.reward>0?`<div class="history-item"><span>БОКС #${b.box_type}</span><b class="positive">+${fmt(b.reward)} ${LILY}</b></div>`:`<div class="history-item"><span>БОКС #${b.box_type}</span><b class="negative">−${fmt(b.cost)} ${LILY}</b></div>`).join('');const plR=(me.plinko||[]).map(p=>p.payout>0?`<div class="history-item"><span>ПЛИНКО ${p.risk} ${p.multiplier}x</span><b class="positive">+${fmt(p.payout)} ${LILY}</b></div>`:`<div class="history-item"><span>ПЛИНКО ${p.risk} ${p.multiplier}x</span><b class="negative">−${fmt(p.bet)} ${LILY}</b></div>`).join('');panel.innerHTML=`<h3>РАКЕТКА</h3>${rows||'<div class="muted">ПУСТО</div>'}<h3>БОКСЫ</h3>${boxR||'<div class="muted">ПУСТО</div>'}<h3>ПЛИНКО</h3>${plR||'<div class="muted">ПУСТО</div>'}`;}catch(e){panel.innerHTML='<h3>ОШИБКА</h3>';}}
+   $('homeScreen').style.display='none';
+   $('sectionGame').style.display='none';
+   $('backToHome').style.display='none';
+   $('sectionPanel').classList.add('active');
 
-   else if(nav==='profile'){panel.innerHTML='<h3>ПРОФИЛЬ</h3><div class="muted">ЗАГРУЗКА...</div>';try{const me=await api('/api/me');let h=`<h3>ПРОФИЛЬ</h3><div class="muted" style="margin-bottom:12px;">БАЛАНС: <b>${fmt(balance)} SOLA</b></div>`;h+=`<h3>ПРОМОКОД</h3><div class="promo-row"><input type="text" id="promoInput" placeholder="ВВЕДИТЕ КОД"><button id="promoBtn">OK</button></div>`;h+=`<h3>РЕФЕРАЛЫ</h3><div id="refSection"><div class="muted">ЗАГРУЗКА...</div></div>`;if(me.total_earned<2000){const pct=Math.min(100,(me.total_earned/2000)*100);h+=`<div style="margin:12px 0;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">ДО ВЫВОДА: ${fmt(me.total_earned)} / 2000</div><div style="width:100%;height:10px;background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:5px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--sc-gold);border-radius:5px;"></div></div></div>`;}else h+=`<div class="muted" style="margin:12px 0;color:var(--sc-green);font-weight:700;text-align:center;">ВЫВОД РАЗБЛОКИРОВАН</div>`;h+=`<h3>ЗАЯВКИ</h3>`;const wd=me.withdrawals||[];if(!wd.length)h+='<div class="muted">НЕТ ЗАЯВОК</div>';else wd.forEach(w=>{let st=w.status==='pending'?'В ОБРАБОТКЕ':w.status==='paid'?'ВЫПЛАЧЕНО':'ОТКЛОНЕНО';h+=`<div style="border-bottom:1px dashed var(--sc-muted);padding:10px 0;"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px;"><span>${w.ticket_number||'SLN-?'}</span><span>${st}</span></div><div style="font-size:11px;margin-bottom:6px;">${fmt(w.amount_debit)} → ${Number(w.amount_out).toFixed(4)} ${w.currency}</div><button class="action" style="width:100%;font-size:11px;padding:6px;" onclick="openSupport(${w.id})">ПОДДЕРЖКА</button></div>`;});panel.innerHTML=h;$('promoBtn').onclick=async()=>{const code=$('promoInput').value.trim();if(!code){showToast('Введите код','error');return;}try{const res=await api('/api/promo/activate',{method:'POST',body:JSON.stringify({code})});balance=res.balance;renderBalance('win');showToast('ПРОМОКОД: +'+res.amount+' SOLA!','success');$('promoInput').value='';}catch(e){showToast(e.message,'error');}};try{const ref=await api('/api/referral/info');let rh=`<div class="ref-link-box" onclick="copyRef(this)" data-link="${ref.referral_link}">${ref.referral_link}</div><div class="ref-stats"><span>РЕФЕРАЛОВ: ${ref.referral_count}</span><span>ЗАРАБОТАНО: ${ref.total_earned_from_refs} ${LILY}</span></div><div class="muted" style="font-size:10px;">Вы получаете ${ref.percent}% от пополнений</div>`;$('refSection').innerHTML=rh;}catch(e){$('refSection').innerHTML='<div class="muted">ОШИБКА</div>';}}catch(e){panel.innerHTML='<h3>ОШИБКА</h3>';}}
+   if(nav==='leaderboard'){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ЗАГРУЗКА...</div>';try{const data=await api('/api/leaderboard');const rows=data.leaderboard||[];if(!rows.length){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ПОКА ПУСТО</div>';return;}let h='<h3>ЛИДЕРЫ ПО ПРОФИТУ</h3>';rows.forEach((r,i)=>{let rc='';if(i===0)rc='gold';else if(i===1)rc='silver';else if(i===2)rc='bronze';h+=`<div class="lb-row"><div class="lb-rank ${rc}">${i+1}</div><div class="lb-name">${r.first_name||'Игрок'}</div><div class="lb-profit">+${fmt(r.total_earned)}</div></div>`;});panel.innerHTML=h;}catch(e){panel.innerHTML='<h3>ЛИДЕРЫ</h3><div class="muted">ОШИБКА</div>';}}
 
-   else if(nav==='admin'){panel.innerHTML='<h3>АДМИН</h3><div class="muted">ЗАГРУЗКА...</div>';try{const diag=await api('/api/admin/diagnostics');const wd=await api('/api/admin/withdrawals');const sup=await api('/api/admin/support');let h='';h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ДИАГНОСТИКА</span><span>▼</span></div><div class="admin-section-content"><div class="muted" style="font-size:11px;line-height:1.6;">${diag.admin_id}<br>${diag.db}<br>${diag.webhook}<br>${diag.cryptopay}<br>ОЖИДАЮТ: ${diag.pending}<br>ИГРОКИ: ${diag.total_players||'?'}<br>ПРОМО: ${diag.total_promos||'?'}</div></div></div>`;h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>УПРАВЛЕНИЕ</span><span>▼</span></div><div class="admin-section-content"><input class="admin-input" id="adminTargetId" type="number" placeholder="Telegram ID"><select class="admin-input" id="adminActionType"><option value="check">CHECK</option><option value="add">ADD</option><option value="set">SET</option></select><input class="admin-input" id="adminAmount" type="number" placeholder="Сумма" value="0"><button class="admin-btn admin-btn-black" id="adminUserActionBtn">ВЫПОЛНИТЬ</button><div id="adminUserResult" class="muted" style="font-size:11px;margin-top:6px;"></div></div></div>`;const pw=(wd.withdrawals||[]).filter(w=>w.status==='pending');h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ВЫВОД (${pw.length})</span><span>▼</span></div><div class="admin-section-content">${!pw.length?'<div class="muted">НЕТ</div>':pw.map(w=>`<div class="admin-card"><div class="admin-header"><span>${w.ticket_number||w.id}</span><span>${fmt(w.amount_debit)} SOLA</span></div><div class="admin-details">USER: ${w.first_name||w.telegram_id}<br>ADDR: ${w.address}</div><div class="admin-actions"><button style="background:var(--sc-green);color:#0A0A0A;border-color:var(--sc-green);" onclick="approveWd(${w.id})">OK</button><button style="background:var(--sc-red);color:#fff;border-color:var(--sc-red);" onclick="rejectWd(${w.id})">X</button></div></div>`).join('')}</div></div>`;const ot=(sup.tickets||[]).filter(t=>t.status==='new'||t.status==='answered');h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ПОДДЕРЖКА (${ot.length})</span><span>▼</span></div><div class="admin-section-content">${!ot.length?'<div class="muted">НЕТ</div>':ot.map(t=>`<div class="ticket-card"><div class="ticket-header"><span>${t.ticket_number}</span><span>${t.reason}</span></div>${(t.messages||[]).map(m=>`<div class="ticket-msg ${m.is_admin?'admin':'user'}"><div style="font-size:10px;opacity:0.7;">${m.is_admin?'АДМИН':'ЮЗЕР'}:</div>${m.message}</div>`).join('')}<input class="admin-input" id="reply_${t.id}" placeholder="ОТВЕТ..."><button class="admin-btn admin-btn-green" onclick="replyTicket(${t.id})">ОТВЕТИТЬ</button></div>`).join('')}</div></div>`;panel.innerHTML=h;$('adminUserActionBtn').onclick=async()=>{const target=Number($('adminTargetId').value);const amount=Number($('adminAmount').value)||0;const action=$('adminActionType').value;if(!target)return showToast('ID','error');try{const res=await api('/api/admin/user_action',{method:'POST',body:JSON.stringify({target_id:target,amount,action})});$('adminUserResult').innerText=res.msg;}catch(e){showToast(e.message,'error');};};}catch(e){panel.innerHTML='<h3>ОШИБКА</h3><div class="muted">'+e.message+'</div>';}}
+   else if(nav==='history'){panel.innerHTML='<h3>ИСТОРИЯ</h3><div class="muted">ЗАГРУЗКА...</div>';try{const me=await api('/api/me');const rows=(me.history||[]).map(h=>{const isW=h.status==='cashed';const isL=h.status==='lost'||h.status==='crashed';const cls=isW?'positive':isL?'negative':'';const m=h.cashout_multiplier||h.crash_point||'';let res='';if(isW){let p=h.payout;if(!p&&h.cashout_multiplier)p=Math.floor(h.bet*h.cashout_multiplier);res='+'+fmt(p);}else if(isL)res='−'+fmt(h.bet);else res=h.status;return`<div class="history-item"><span>${m?Number(m).toFixed(2)+'x':''}</span><b class="${cls}">${res}</b></div>`;}).join('');const boxR=(me.boxes||[]).map(b=>b.reward>0?`<div class="history-item"><span>БОКС #${b.box_type}</span><b class="positive">+${fmt(b.reward)}</b></div>`:`<div class="history-item"><span>БОКС #${b.box_type}</span><b class="negative">−${fmt(b.cost)}</b></div>`).join('');const plR=(me.plinko||[]).map(p=>p.payout>0?`<div class="history-item"><span>ПЛИНКО ${p.risk} ${p.multiplier}x</span><b class="positive">+${fmt(p.payout)}</b></div>`:`<div class="history-item"><span>ПЛИНКО ${p.risk} ${p.multiplier}x</span><b class="negative">−${fmt(p.bet)}</b></div>`).join('');panel.innerHTML=`<h3>РАКЕТКА</h3>${rows||'<div class="muted">ПУСТО</div>'}<h3>БОКСЫ</h3>${boxR||'<div class="muted">ПУСТО</div>'}<h3>ПЛИНКО</h3>${plR||'<div class="muted">ПУСТО</div>'}`;}catch(e){panel.innerHTML='<h3>ОШИБКА</h3>';}}
+
+   else if(nav==='profile'){panel.innerHTML='<div class="muted" style="text-align:center;padding:20px;">ЗАГРУЗКА...</div>';try{const me=await api('/api/me');const initial=tg?.initDataUnsafe?.user?.first_name?.[0]?.toUpperCase()||'?';const userId=tg?.initDataUnsafe?.user?.id||'?';const firstName=tg?.initDataUnsafe?.user?.first_name||'Игрок';const ticketNum='SLN-'+String(userId).slice(-6).toUpperCase();
+
+   let h=`<div class="profile-header"><div class="profile-avatar-lg">${initial}</div><div class="profile-info"><div class="profile-name">${ticketNum} <span class="copy-icon" onclick="navigator.clipboard.writeText('${ticketNum}')">📋</span></div><div class="profile-id">ID: ${userId}</div></div></div>`;
+
+   h+=`<div class="profile-balance-card"><div class="profile-balance-label"><svg style="width:16px;height:16px;fill:var(--sc-gold);"><use href="#ico-lily"/></svg> Баланс SOLA</div><div class="profile-balance-value">${fmt(balance)}</div><div class="profile-balance-actions"><button class="profile-btn-gold" onclick="document.getElementById('depositModal').classList.add('open')">Пополнить</button><button class="profile-btn-outline" onclick="document.getElementById('withdrawModal').classList.add('open')">Вывести</button></div></div>`;
+
+   h+=`<div class="profile-menu">`;
+   h+=`<div class="profile-menu-item" onclick="toggleProfileSection('promo-sec')"><div class="profile-menu-left"><span class="menu-icon">🎫</span>Промокод</div><span class="profile-menu-arrow">›</span></div><div class="profile-section-content" id="promo-sec"><div class="promo-row"><input type="text" id="promoInput" placeholder="ВВЕДИТЕ КОД"><button id="promoBtn">OK</button></div></div>`;
+
+   h+=`<div class="profile-menu-item" onclick="toggleProfileSection('ref-sec')"><div class="profile-menu-left"><span class="menu-icon">👥</span>Рефералы</div><span class="profile-menu-arrow">›</span></div><div class="profile-section-content" id="ref-sec"><div id="refSection"><div class="muted">ЗАГРУЗКА...</div></div></div>`;
+
+   h+=`<div class="profile-menu-item" onclick="toggleProfileSection('wd-sec')"><div class="profile-menu-left"><span class="menu-icon">📋</span>Заявки</div><span class="profile-menu-arrow">›</span></div><div class="profile-section-content" id="wd-sec">`;
+   const wd=me.withdrawals||[];
+   if(!wd.length)h+='<div class="muted">НЕТ ЗАЯВОК</div>';
+   else wd.forEach(w=>{let st=w.status==='pending'?'В ОБРАБОТКЕ':w.status==='paid'?'ВЫПЛАЧЕНО':'ОТКЛОНЕНО';h+=`<div style="border-bottom:1px dashed var(--sc-border);padding:10px 0;"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px;"><span>${w.ticket_number||'SLN-?'}</span><span>${st}</span></div><div style="font-size:11px;margin-bottom:6px;">${fmt(w.amount_debit)} → ${Number(w.amount_out).toFixed(4)} ${w.currency}</div><button class="play-btn" style="font-size:11px;padding:8px;" onclick="openSupport(${w.id})">ПОДДЕРЖКА</button></div>`;});
+   h+=`</div>`;
+
+   h+=`<div class="profile-menu-item" onclick="toggleProfileSection('support-sec')"><div class="profile-menu-left"><span class="menu-icon">💬</span>Поддержка</div><span class="profile-menu-arrow">›</span></div><div class="profile-section-content" id="support-sec"><button class="play-btn" style="font-size:12px;padding:10px;" onclick="document.getElementById('supportModal').classList.add('open')">Написать в поддержку</button></div>`;
+   h+=`</div>`;
+
+   if(me.total_earned<2000){const pct=Math.min(100,(me.total_earned/2000)*100);h+=`<div style="margin:16px 0;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;color:var(--sc-muted);">ДО ВЫВОДА: ${fmt(me.total_earned)} / 2000</div><div style="width:100%;height:8px;background:var(--sc-card);border:1px solid var(--sc-border);border-radius:4px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--sc-gold);border-radius:4px;"></div></div></div>`;}else h+=`<div style="margin:16px 0;text-align:center;font-weight:700;font-size:12px;color:var(--sc-green);">ВЫВОД РАЗБЛОКИРОВАН ✓</div>`;
+
+   panel.innerHTML=h;
+
+   setTimeout(()=>{const pb=$('promoBtn');if(pb)pb.onclick=async()=>{const code=$('promoInput').value.trim();if(!code){showToast('Введите код','error');return;}try{const res=await api('/api/promo/activate',{method:'POST',body:JSON.stringify({code})});balance=res.balance;renderBalance('win');showToast('ПРОМОКОД: +'+res.amount+' SOLA!','success');$('promoInput').value='';}catch(e){showToast(e.message,'error');}};},50);
+
+   try{const ref=await api('/api/referral/info');let rh=`<div class="ref-link-box" onclick="copyRef(this)" data-link="${ref.referral_link}">${ref.referral_link}</div><div class="ref-stats"><span>Рефералов: ${ref.referral_count}</span><span>Заработано: ${ref.total_earned_from_refs}</span></div><div class="muted" style="font-size:10px;">Вы получаете ${ref.percent}% от пополнений</div>`;const rs=$('refSection');if(rs)rs.innerHTML=rh;}catch(e){const rs=$('refSection');if(rs)rs.innerHTML='<div class="muted">ОШИБКА</div>';}}catch(e){panel.innerHTML='<h3>ОШИБКА</h3>';}}
+
+   else if(nav==='admin'){panel.innerHTML='<h3>АДМИН</h3><div class="muted">ЗАГРУЗКА...</div>';try{const diag=await api('/api/admin/diagnostics');const wd=await api('/api/admin/withdrawals');const sup=await api('/api/admin/support');let h='';h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ДИАГНОСТИКА</span><span>▼</span></div><div class="admin-section-content"><div class="muted" style="font-size:11px;line-height:1.6;">${diag.admin_id}<br>${diag.db}<br>${diag.webhook}<br>${diag.cryptopay}<br>ОЖИДАЮТ: ${diag.pending}<br>ИГРОКИ: ${diag.total_players||'?'}<br>ПРОМО: ${diag.total_promos||'?'}</div></div></div>`;h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>УПРАВЛЕНИЕ</span><span>▼</span></div><div class="admin-section-content"><input class="admin-input" id="adminTargetId" type="number" placeholder="Telegram ID"><select class="admin-input" id="adminActionType"><option value="check">CHECK</option><option value="add">ADD</option><option value="set">SET</option></select><input class="admin-input" id="adminAmount" type="number" placeholder="Сумма" value="0"><button class="admin-btn admin-btn-black" id="adminUserActionBtn">ВЫПОЛНИТЬ</button><div id="adminUserResult" class="muted" style="font-size:11px;margin-top:6px;"></div></div></div>`;const pw=(wd.withdrawals||[]).filter(w=>w.status==='pending');h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ВЫВОД (${pw.length})</span><span>▼</span></div><div class="admin-section-content">${!pw.length?'<div class="muted">НЕТ</div>':pw.map(w=>`<div class="admin-card"><div class="admin-header"><span>${w.ticket_number||w.id}</span><span>${fmt(w.amount_debit)} SOLA</span></div><div class="admin-details">USER: ${w.first_name||w.telegram_id}<br>ADDR: ${w.address}</div><div class="admin-actions"><button style="background:var(--sc-green);color:#fff;" onclick="approveWd(${w.id})">OK</button><button style="background:var(--sc-red);color:#fff;" onclick="rejectWd(${w.id})">X</button></div></div>`).join('')}</div></div>`;const ot=(sup.tickets||[]).filter(t=>t.status==='new'||t.status==='answered');h+=`<div class="admin-section"><div class="admin-section-header" onclick="this.parentElement.classList.toggle('collapsed')"><span>ПОДДЕРЖКА (${ot.length})</span><span>▼</span></div><div class="admin-section-content">${!ot.length?'<div class="muted">НЕТ</div>':ot.map(t=>`<div class="ticket-card"><div class="ticket-header"><span>${t.ticket_number}</span><span>${t.reason}</span></div>${(t.messages||[]).map(m=>`<div class="ticket-msg ${m.is_admin?'admin':'user'}"><div style="font-size:10px;opacity:0.7;">${m.is_admin?'АДМИН':'ЮЗЕР'}:</div>${m.message}</div>`).join('')}<input class="admin-input" id="reply_${t.id}" placeholder="ОТВЕТ..."><button class="admin-btn admin-btn-green" onclick="replyTicket(${t.id})">ОТВЕТИТЬ</button></div>`).join('')}</div></div>`;panel.innerHTML=h;$('adminUserActionBtn').onclick=async()=>{const target=Number($('adminTargetId').value);const amount=Number($('adminAmount').value)||0;const action=$('adminActionType').value;if(!target)return showToast('ID','error');try{const res=await api('/api/admin/user_action',{method:'POST',body:JSON.stringify({target_id:target,amount,action})});$('adminUserResult').innerText=res.msg;}catch(e){showToast(e.message,'error');};};}catch(e){panel.innerHTML='<h3>ОШИБКА</h3><div class="muted">'+e.message+'</div>';}}
  });
 
+ window.toggleProfileSection=id=>{const el=document.getElementById(id);if(el){el.classList.toggle('open');const item=el.previousElementSibling;if(item){const arrow=item.querySelector('.profile-menu-arrow');if(arrow)arrow.textContent=el.classList.contains('open')?'⌄':'›';}}};
  window.approveWd=async id=>{await api('/api/admin/withdrawals/approve',{method:'POST',body:JSON.stringify({w_id:id})});document.querySelector('[data-nav="admin"]').click();};
  window.rejectWd=async id=>{await api('/api/admin/withdrawals/reject',{method:'POST',body:JSON.stringify({w_id:id})});document.querySelector('[data-nav="admin"]').click();};
  window.replyTicket=async id=>{const msg=$('reply_'+id).value;if(!msg)return;await api('/api/admin/support/reply',{method:'POST',body:JSON.stringify({ticket_id:id,message:msg})});document.querySelector('[data-nav="admin"]').click();};
