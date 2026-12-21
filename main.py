@@ -21,29 +21,30 @@ TG_WEBHOOK_SECRET = os.environ.get("TG_WEBHOOK_SECRET", "")
 CRYPTOPAY_TOKEN = os.environ.get("CRYPTOPAY_TOKEN", "")
 CRYPTOPAY_API = "https://pay.crypt.bot/api"
 
-SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "400"))
-STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "10"))
-FALLBACK_RATES = {"USDT": 400, "TRX": 60}
+# ===== НОВАЯ ЭКОНОМИКА =====
+SOLA_PER_USDT = int(os.environ.get("SOLA_PER_USDT", "80"))
+STARS_TO_ORBIT = int(os.environ.get("STARS_TO_ORBIT", "4"))
+FALLBACK_RATES = {"USDT": 80, "TRX": 12}
 RATES_CACHE = {"data": FALLBACK_RATES, "last_updated": 0}
 
-# === НОВОЕ: настройки наценки и сбора ===
-UAH_MARKUP = float(os.environ.get("UAH_MARKUP", "3.0"))      # наценка к курсу, грн на USD
-DEPOSIT_FEE_UAH = float(os.environ.get("DEPOSIT_FEE_UAH", "5.0"))  # фикс. сбор, грн
-UAH_RATE_TTL = 900  # 15 минут
+UAH_MARKUP = float(os.environ.get("UAH_MARKUP", "3.0"))
+DEPOSIT_FEE_UAH = float(os.environ.get("DEPOSIT_FEE_UAH", "5.0"))
+UAH_RATE_TTL = 900
 UAH_RATE_CACHE = {"data": None, "last_updated": 0}
 
-START_BALANCE = 1000
-MIN_BET = 10
-MAX_BET = 100000
+START_BALANCE = 200
+MIN_BET = 1
+MAX_BET = 20000
 MAX_INITDATA_AGE = 86400
 MIN_STARS = 1
 MAX_STARS = 10000
-MIN_CRYPTO_ORBIT = 100
-MAX_CRYPTO_ORBIT = 1_000_000
-MIN_WITHDRAW_ORBIT = 500
-WITHDRAW_UNLOCK_SOLA = 2000
+MIN_CRYPTO_ORBIT = 20
+MAX_CRYPTO_ORBIT = 200_000
+MIN_WITHDRAW_ORBIT = 100
+WITHDRAW_UNLOCK_SOLA = 400
 
-DAILY_STREAK_REWARDS = [50, 75, 100, 125, 150, 200, 500]
+DAILY_STREAK_REWARDS = [10, 15, 20, 25, 30, 40, 100]
+DAILY_DEPOSIT_THRESHOLD_STARS = 20
 REFERRAL_PERCENT = 5
 
 PLINKO_MULTIPLIERS = {
@@ -52,17 +53,20 @@ PLINKO_MULTIPLIERS = {
     "high":   [10.0, 3.0, 1.5, 0.5, 0.0, 0.5, 1.5, 3.0, 10.0],
 }
 
-BOX_1_CHANCES = [{"reward": 0, "chance": 0.25}, {"reward": 20, "chance": 0.30}, {"reward": 50, "chance": 0.25}, {"reward": 100, "chance": 0.15}, {"reward": 250, "chance": 0.04}, {"reward": 500, "chance": 0.01}]
-BOX_2_CHANCES = [{"reward": 0, "chance": 0.30}, {"reward": 100, "chance": 0.30}, {"reward": 200, "chance": 0.25}, {"reward": 500, "chance": 0.10}, {"reward": 1000, "chance": 0.04}, {"reward": 3000, "chance": 0.01}]
-BOX_3_CHANCES = [{"reward": 0, "chance": 0.40}, {"reward": 200, "chance": 0.25}, {"reward": 500, "chance": 0.20}, {"reward": 1500, "chance": 0.10}, {"reward": 5000, "chance": 0.04}, {"reward": 10000, "chance": 0.01}]
-BOX_4_CHANCES = [{"reward": 0, "chance": 0.35}, {"reward": 500, "chance": 0.25}, {"reward": 1500, "chance": 0.20}, {"reward": 5000, "chance": 0.10}, {"reward": 20000, "chance": 0.09}, {"reward": 50000, "chance": 0.01}]
-BOX_5_CHANCES = [{"reward": 0, "chance": 0.40}, {"reward": 1000, "chance": 0.20}, {"reward": 3000, "chance": 0.20}, {"reward": 10000, "chance": 0.10}, {"reward": 50000, "chance": 0.09}, {"reward": 150000, "chance": 0.01}]
-BOX_6_CHANCES = [{"reward": 0, "chance": 0.50}, {"reward": 3000, "chance": 0.20}, {"reward": 10000, "chance": 0.15}, {"reward": 30000, "chance": 0.10}, {"reward": 150000, "chance": 0.04}, {"reward": 1000000, "chance": 0.01}]
+BOX_1_CHANCES = [{"reward": 0, "chance": 0.25}, {"reward": 4, "chance": 0.30}, {"reward": 10, "chance": 0.25}, {"reward": 20, "chance": 0.15}, {"reward": 50, "chance": 0.04}, {"reward": 100, "chance": 0.01}]
+BOX_2_CHANCES = [{"reward": 0, "chance": 0.30}, {"reward": 20, "chance": 0.30}, {"reward": 40, "chance": 0.25}, {"reward": 100, "chance": 0.10}, {"reward": 200, "chance": 0.04}, {"reward": 600, "chance": 0.01}]
+BOX_3_CHANCES = [{"reward": 0, "chance": 0.40}, {"reward": 40, "chance": 0.25}, {"reward": 100, "chance": 0.20}, {"reward": 300, "chance": 0.10}, {"reward": 1000, "chance": 0.04}, {"reward": 2000, "chance": 0.01}]
+BOX_4_CHANCES = [{"reward": 0, "chance": 0.35}, {"reward": 100, "chance": 0.25}, {"reward": 300, "chance": 0.20}, {"reward": 1000, "chance": 0.10}, {"reward": 4000, "chance": 0.09}, {"reward": 10000, "chance": 0.01}]
+BOX_5_CHANCES = [{"reward": 0, "chance": 0.40}, {"reward": 200, "chance": 0.20}, {"reward": 600, "chance": 0.20}, {"reward": 2000, "chance": 0.10}, {"reward": 10000, "chance": 0.09}, {"reward": 30000, "chance": 0.01}]
+BOX_6_CHANCES = [{"reward": 0, "chance": 0.50}, {"reward": 600, "chance": 0.20}, {"reward": 2000, "chance": 0.15}, {"reward": 6000, "chance": 0.10}, {"reward": 30000, "chance": 0.04}, {"reward": 200000, "chance": 0.01}]
 
 BOXES_CONFIG = {
-    1: {"cost": 50, "chances": BOX_1_CHANCES}, 2: {"cost": 200, "chances": BOX_2_CHANCES},
-    3: {"cost": 500, "chances": BOX_3_CHANCES}, 4: {"cost": 1500, "chances": BOX_4_CHANCES},
-    5: {"cost": 3000, "chances": BOX_5_CHANCES}, 6: {"cost": 10000, "chances": BOX_6_CHANCES}
+    1: {"cost": 10, "chances": BOX_1_CHANCES},
+    2: {"cost": 40, "chances": BOX_2_CHANCES},
+    3: {"cost": 100, "chances": BOX_3_CHANCES},
+    4: {"cost": 300, "chances": BOX_4_CHANCES},
+    5: {"cost": 600, "chances": BOX_5_CHANCES},
+    6: {"cost": 2000, "chances": BOX_6_CHANCES}
 }
 
 app = FastAPI(title="ORBIT API")
@@ -83,8 +87,6 @@ app.add_middleware(
 
 pool = ConnectionPool(DATABASE_URL, min_size=2, max_size=20, kwargs={"row_factory": dict_row}, open=True, timeout=10)
 def db(): return pool.connection()
-
-# ==================== HELPERS ====================
 
 def send_admin_msg(text):
     ids = ADMIN_IDS if ADMIN_IDS else ([ADMIN_ID] if ADMIN_ID else [])
@@ -152,14 +154,8 @@ def generate_ticket_number(conn):
         num = "SLN-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
         if not conn.execute("SELECT 1 FROM withdrawals WHERE ticket_number=%s", (num,)).fetchone(): return num
 
-# ==================== AUDIT: balance_change ====================
-
 def balance_change(conn, uid: int, delta: int, reason: str, ref_id: str | None = None,
                    total_earned_delta: int = 0, admin_id: int | None = None) -> int:
-    """
-    Атомарно меняет баланс игрока и пишет запись в balance_log.
-    Возвращает новый баланс.
-    """
     row = conn.execute(
         "UPDATE players SET balance=balance+%s, total_earned=total_earned+%s "
         "WHERE telegram_id=%s RETURNING balance",
@@ -192,8 +188,6 @@ def ensure_user(conn, user):
     if not p:
         create_player(conn, user["id"], user.get("username"), user.get("first_name", ""))
 
-# ==================== RATES ====================
-
 def get_dynamic_rates():
     now_ts = time.time()
     if now_ts - RATES_CACHE["last_updated"] < 300: return RATES_CACHE["data"]
@@ -211,18 +205,10 @@ def get_dynamic_rates():
     except: return RATES_CACHE["data"]
 
 def get_uah_rate(force: bool = False) -> dict:
-    """
-    ИИ-модуль курса: опрашивает несколько источников, берёт медиану,
-    добавляет наценку UAH_MARKUP и фикс. сбор DEPOSIT_FEE_UAH.
-    Кэш — 15 минут.
-    """
     now_ts = time.time()
     if not force and UAH_RATE_CACHE["data"] and (now_ts - UAH_RATE_CACHE["last_updated"]) < UAH_RATE_TTL:
         return UAH_RATE_CACHE["data"]
-
     sources = []
-
-    # 1) Monobank
     try:
         r = requests.get("https://api.monobank.ua/bank/currency", timeout=3)
         if r.status_code == 200:
@@ -230,20 +216,13 @@ def get_uah_rate(force: bool = False) -> dict:
                 if item.get("currencyCodeA") == 840 and item.get("currencyCodeB") == 980:
                     v = item.get("rateBuy") or item.get("rateSell")
                     if v: sources.append(("monobank", float(v))); break
-    except Exception as e:
-        log.debug(f"monobank rate failed: {e}")
-
-    # 2) НБУ
+    except Exception as e: log.debug(f"monobank rate failed: {e}")
     try:
         r = requests.get("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json", timeout=3)
         if r.status_code == 200:
             data = r.json()
-            if data and data[0].get("rate"):
-                sources.append(("nbu", float(data[0]["rate"])))
-    except Exception as e:
-        log.debug(f"nbu rate failed: {e}")
-
-    # 3) ПриватБанк
+            if data and data[0].get("rate"): sources.append(("nbu", float(data[0]["rate"])))
+    except Exception as e: log.debug(f"nbu rate failed: {e}")
     try:
         r = requests.get("https://api.privatbank.ua/p24api/pubinfo?exchange&json&coursid=11", timeout=3)
         if r.status_code == 200:
@@ -251,16 +230,13 @@ def get_uah_rate(force: bool = False) -> dict:
                 if item.get("ccy") == "USD" and item.get("base_ccy") == "UAH":
                     v = float(item.get("buy") or item.get("sale") or 0)
                     if v: sources.append(("privat", v)); break
-    except Exception as e:
-        log.debug(f"privat rate failed: {e}")
-
+    except Exception as e: log.debug(f"privat rate failed: {e}")
     if sources:
         vals = sorted(s[1] for s in sources)
         median = vals[len(vals) // 2]
     else:
         median = 42.0
         sources = [("fallback", 42.0)]
-
     result = {
         "uah_per_usd": round(median, 2),
         "uah_per_usd_marked": round(median + UAH_MARKUP, 2),
@@ -274,7 +250,6 @@ def get_uah_rate(force: bool = False) -> dict:
     return result
 
 async def rate_refresh_loop():
-    """Фоновая задача: обновляет курс каждые 15 мин."""
     await asyncio.sleep(5)
     while True:
         try:
@@ -283,8 +258,6 @@ async def rate_refresh_loop():
         except Exception as e:
             log.warning(f"rate refresh error: {e}")
         await asyncio.sleep(UAH_RATE_TTL)
-
-# ==================== GAME LOOP ====================
 
 def plinko_simulate(risk: str) -> int:
     buckets = PLINKO_MULTIPLIERS.get(risk, PLINKO_MULTIPLIERS["medium"])
@@ -354,7 +327,6 @@ async def reminder_loop():
             log.exception(f"Reminder loop error: {e}"); await asyncio.sleep(600)
 
 async def audit_loop():
-    """Раз в час проверяет глобальные аномалии и шлёт админу."""
     await asyncio.sleep(60)
     while True:
         try:
@@ -374,12 +346,10 @@ async def audit_loop():
         except Exception as e:
             log.exception(f"audit_loop: {e}")
 
-# ==================== STARTUP ====================
-
 @app.on_event("startup")
 async def startup():
     with db() as conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS players (telegram_id BIGINT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', balance BIGINT NOT NULL DEFAULT 1000, total_earned BIGINT DEFAULT 0, reward_claimed BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
+        conn.execute("CREATE TABLE IF NOT EXISTS players (telegram_id BIGINT PRIMARY KEY, username TEXT, first_name TEXT NOT NULL DEFAULT '', balance BIGINT NOT NULL DEFAULT 200, total_earned BIGINT DEFAULT 0, reward_claimed BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())")
         conn.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS total_earned BIGINT DEFAULT 0")
         conn.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS reward_claimed BOOLEAN DEFAULT FALSE")
         conn.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS has_deposited BOOLEAN DEFAULT FALSE")
@@ -402,34 +372,10 @@ async def startup():
         conn.execute("CREATE TABLE IF NOT EXISTS support_tickets (id BIGSERIAL PRIMARY KEY, ticket_number TEXT UNIQUE NOT NULL, withdrawal_id BIGINT REFERENCES withdrawals(id), telegram_id BIGINT NOT NULL, reason TEXT NOT NULL, message TEXT, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())")
         conn.execute("CREATE TABLE IF NOT EXISTS support_messages (id BIGSERIAL PRIMARY KEY, ticket_id BIGINT REFERENCES support_tickets(id), sender_id BIGINT NOT NULL, is_admin BOOLEAN DEFAULT FALSE, message TEXT NOT NULL, delivered BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ DEFAULT NOW())")
 
-        conn.execute("""CREATE TABLE IF NOT EXISTS promo_codes (
-            id BIGSERIAL PRIMARY KEY,
-            code TEXT UNIQUE NOT NULL,
-            amount BIGINT NOT NULL,
-            max_uses INT NOT NULL DEFAULT 1,
-            used_count INT NOT NULL DEFAULT 0,
-            created_by BIGINT,
-            created_at TIMESTAMPTZ DEFAULT NOW()
-        )""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS promo_uses (
-            id BIGSERIAL PRIMARY KEY,
-            promo_id BIGINT REFERENCES promo_codes(id),
-            telegram_id BIGINT NOT NULL,
-            created_at TIMESTAMPTZ DEFAULT NOW(),
-            UNIQUE(promo_id, telegram_id)
-        )""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS plinko_games (
-            id BIGSERIAL PRIMARY KEY,
-            telegram_id BIGINT NOT NULL REFERENCES players(telegram_id),
-            bet BIGINT NOT NULL,
-            risk TEXT NOT NULL,
-            bucket_index INT NOT NULL,
-            multiplier NUMERIC(10,2) NOT NULL,
-            payout BIGINT NOT NULL,
-            created_at TIMESTAMPTZ DEFAULT NOW()
-        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS promo_codes (id BIGSERIAL PRIMARY KEY, code TEXT UNIQUE NOT NULL, amount BIGINT NOT NULL, max_uses INT NOT NULL DEFAULT 1, used_count INT NOT NULL DEFAULT 0, created_by BIGINT, created_at TIMESTAMPTZ DEFAULT NOW())""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS promo_uses (id BIGSERIAL PRIMARY KEY, promo_id BIGINT REFERENCES promo_codes(id), telegram_id BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW(), UNIQUE(promo_id, telegram_id))""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS plinko_games (id BIGSERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL REFERENCES players(telegram_id), bet BIGINT NOT NULL, risk TEXT NOT NULL, bucket_index INT NOT NULL, multiplier NUMERIC(10,2) NOT NULL, payout BIGINT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())""")
 
-        # === НОВОЕ: balance_log для аудита ===
         conn.execute("""CREATE TABLE IF NOT EXISTS balance_log (
             id BIGSERIAL PRIMARY KEY,
             telegram_id BIGINT NOT NULL,
@@ -452,7 +398,24 @@ async def startup():
         conn.execute("CREATE INDEX IF NOT EXISTS idx_support_tickets_telegram_id ON support_tickets(telegram_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_plinko_telegram_id ON plinko_games(telegram_id)")
 
-        # === Seed: для игроков без логов — зафиксировать текущий баланс как seed ===
+        # ===== МИГРАЦИЯ ЭКОНОМИКИ /5 (одноразово) =====
+        conn.execute("CREATE TABLE IF NOT EXISTS economy_migrations (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT NOW())")
+        mig = conn.execute("SELECT 1 FROM economy_migrations WHERE key='scale_v2'").fetchone()
+        if not mig:
+            log.info("🔧 Миграция экономики: масштабирование /5")
+            conn.execute("DELETE FROM balance_log")
+            conn.execute("UPDATE players SET balance = CASE WHEN balance > 0 THEN GREATEST(1, ROUND(balance / 5.0))::BIGINT ELSE 0 END")
+            conn.execute("UPDATE players SET total_earned = ROUND(total_earned / 5.0)::BIGINT")
+            conn.execute("UPDATE bets SET amount = GREATEST(1, ROUND(amount / 5.0))::BIGINT, payout = CASE WHEN payout IS NOT NULL THEN ROUND(payout / 5.0)::BIGINT ELSE NULL END")
+            conn.execute("UPDATE box_openings SET cost = GREATEST(1, ROUND(cost / 5.0))::BIGINT, reward = ROUND(reward / 5.0)::BIGINT")
+            conn.execute("UPDATE plinko_games SET bet = GREATEST(1, ROUND(bet / 5.0))::BIGINT, payout = ROUND(payout / 5.0)::BIGINT")
+            conn.execute("UPDATE mines_games SET bet = GREATEST(1, ROUND(bet / 5.0))::BIGINT, payout = ROUND(payout / 5.0)::BIGINT")
+            conn.execute("UPDATE deposits SET amount_credit = ROUND(amount_credit / 5.0)::BIGINT, rate_snapshot = rate_snapshot / 5.0")
+            conn.execute("UPDATE withdrawals SET amount_debit = GREATEST(1, ROUND(amount_debit / 5.0))::BIGINT")
+            conn.execute("UPDATE promo_codes SET amount = GREATEST(1, ROUND(amount / 5.0))::BIGINT")
+            conn.execute("INSERT INTO economy_migrations(key) VALUES('scale_v2')")
+            log.info("✅ Миграция экономики завершена")
+
         seed_rows = conn.execute("""
             SELECT p.telegram_id, p.balance FROM players p
             WHERE NOT EXISTS (SELECT 1 FROM balance_log l WHERE l.telegram_id = p.telegram_id)
@@ -474,8 +437,6 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown(): pool.close()
-
-# ==================== PUBLIC ====================
 
 @app.get("/health")
 def health(): return {"ok": True}
@@ -565,8 +526,6 @@ def acknowledge_unlock(authorization: str | None = Header(default=None)):
         conn.execute("UPDATE players SET reward_claimed = TRUE WHERE telegram_id = %s", (user["id"],))
     return {"ok": True}
 
-# ==================== DAILY BONUS ====================
-
 @app.get("/api/daily/status")
 def daily_status(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
@@ -597,7 +556,7 @@ def daily_claim(authorization: str | None = Header(default=None)):
         ensure_user(conn, user)
         p = conn.execute("SELECT has_deposited, daily_streak, last_daily_claim FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         if not p["has_deposited"]:
-            raise HTTPException(400, "Для ежедневного бонуса сначала пополните баланс минимум на $1 или 25 звёзд")
+            raise HTTPException(400, "Для ежедневного бонуса сначала пополните баланс минимум на $1 или 20 звёзд")
         td = today_utc()
         last_claim = p["last_daily_claim"]
         if last_claim and last_claim == td:
@@ -611,8 +570,6 @@ def daily_claim(authorization: str | None = Header(default=None)):
         new_bal = balance_change(conn, user["id"], reward, "daily_bonus", ref_id=f"daily:{td}")
         conn.execute("UPDATE players SET daily_streak=%s, last_daily_claim=%s WHERE telegram_id=%s", (new_streak, td, user["id"]))
     return {"ok": True, "reward": reward, "streak": new_streak, "balance": new_bal}
-
-# ==================== REFERRAL ====================
 
 @app.get("/api/referral/info")
 def referral_info(authorization: str | None = Header(default=None)):
@@ -641,8 +598,6 @@ def leaderboard():
         """).fetchall()
     return {"leaderboard": rows}
 
-# ==================== PLINKO ====================
-
 class PlinkoIn(BaseModel):
     bet: int = Field(ge=MIN_BET, le=MAX_BET)
     risk: str = "medium"
@@ -656,26 +611,19 @@ def plinko_play(data: PlinkoIn, authorization: str | None = Header(default=None)
         ensure_user(conn, user)
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         if data.bet > p["balance"]: raise HTTPException(400, "Недостаточно ◈")
-
         bucket_index = plinko_simulate(data.risk)
         multiplier = PLINKO_MULTIPLIERS[data.risk][bucket_index]
         payout = int(data.bet * multiplier)
         profit = max(0, payout - data.bet)
-
-        # списываем ставку
         balance_change(conn, user["id"], -data.bet, "plinko_bet", ref_id=f"plinko:{bucket_index}")
-        # начисляем выигрыш (если есть)
         if payout > 0:
             new_bal = balance_change(conn, user["id"], payout, "plinko_win",
                                      ref_id=f"plinko:{bucket_index}", total_earned_delta=profit)
         else:
             new_bal = conn.execute("SELECT balance FROM players WHERE telegram_id=%s", (user["id"],)).fetchone()["balance"]
-
         conn.execute("INSERT INTO plinko_games (telegram_id, bet, risk, bucket_index, multiplier, payout) VALUES (%s,%s,%s,%s,%s,%s)",
                      (user["id"], data.bet, data.risk, bucket_index, multiplier, payout))
     return {"ok": True, "bucket_index": bucket_index, "multiplier": multiplier, "payout": payout, "balance": new_bal, "buckets": PLINKO_MULTIPLIERS[data.risk]}
-
-# ==================== PROMO ====================
 
 class PromoActivateIn(BaseModel):
     code: str
@@ -696,8 +644,6 @@ def promo_activate(data: PromoActivateIn, authorization: str | None = Header(def
         new_bal = balance_change(conn, user["id"], promo["amount"], "promo", ref_id=f"promo:{code}")
     return {"ok": True, "amount": promo["amount"], "balance": new_bal}
 
-# ==================== ROCKET ====================
-
 class BetIn(BaseModel):
     amount: int = Field(ge=MIN_BET, le=MAX_BET)
     auto_cashout: float | None = Field(default=None, ge=1.01, le=1000)
@@ -707,14 +653,12 @@ def place_bet(data: BetIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     with db() as conn:
         ensure_user(conn, user)
-        # FIX: блокируем раунд, чтобы не было гонки с transition
         r = conn.execute("SELECT * FROM rounds ORDER BY id DESC LIMIT 1 FOR UPDATE").fetchone()
         if not r or r["status"] != 'waiting': raise HTTPException(400, "Ставки закрыты. Ждите следующий раунд.")
         if conn.execute("SELECT id FROM bets WHERE round_id=%s AND telegram_id=%s", (r["id"], user["id"])).fetchone():
             raise HTTPException(400, "Вы уже сделали ставку.")
         p = conn.execute("SELECT balance FROM players WHERE telegram_id=%s FOR UPDATE", (user["id"],)).fetchone()
         if data.amount > p["balance"]: raise HTTPException(400, "Недостаточно ◈")
-
         bet_row = conn.execute("INSERT INTO bets (round_id, telegram_id, amount, auto_cashout, status) VALUES (%s, %s, %s, %s, 'pending') RETURNING id",
                                (r["id"], user["id"], data.amount, data.auto_cashout)).fetchone()
         new_bal = balance_change(conn, user["id"], -data.amount, "bet", ref_id=f"bet:{bet_row['id']}")
@@ -741,9 +685,12 @@ def cashout(authorization: str | None = Header(default=None)):
 @app.get("/api/boxes/info")
 def boxes_info():
     return {"boxes": [
-        {"id": 1, "cost": 50, "max_reward": 500}, {"id": 2, "cost": 200, "max_reward": 3000},
-        {"id": 3, "cost": 500, "max_reward": 10000}, {"id": 4, "cost": 1500, "max_reward": 50000},
-        {"id": 5, "cost": 3000, "max_reward": 150000}, {"id": 6, "cost": 10000, "max_reward": 1000000}
+        {"id": 1, "cost": 10, "max_reward": 100},
+        {"id": 2, "cost": 40, "max_reward": 600},
+        {"id": 3, "cost": 100, "max_reward": 2000},
+        {"id": 4, "cost": 300, "max_reward": 10000},
+        {"id": 5, "cost": 600, "max_reward": 30000},
+        {"id": 6, "cost": 2000, "max_reward": 200000}
     ]}
 
 class BoxSpinIn(BaseModel):
@@ -771,9 +718,7 @@ def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
                 pos_probs = [c["chance"] for c in pos_chances]
                 result = random.choices(pos_rewards, weights=pos_probs, k=1)[0]
         profit = max(0, result - cost)
-        # списание
         balance_change(conn, user["id"], -cost, "box_cost", ref_id=f"box:{data.box_id}")
-        # начисление
         if result > 0:
             new_balance = balance_change(conn, user["id"], result, "box_reward",
                                          ref_id=f"box:{data.box_id}", total_earned_delta=profit)
@@ -782,8 +727,6 @@ def spin_box(data: BoxSpinIn, authorization: str | None = Header(default=None)):
         conn.execute("INSERT INTO box_openings (telegram_id, box_type, cost, reward) VALUES (%s, %s, %s, %s)",
                      (user["id"], data.box_id, cost, result))
     return {"ok": True, "reward": result, "balance": new_balance}
-
-# ==================== MINES ====================
 
 class MinesStartIn(BaseModel):
     bet: int = Field(ge=MIN_BET, le=MAX_BET)
@@ -851,8 +794,6 @@ def mines_cashout(authorization: str | None = Header(default=None)):
         new_bal = balance_change(conn, user["id"], payout, "mines_cashout", ref_id=f"mines:{game['id']}", total_earned_delta=profit)
         return {"ok": True, "balance": new_bal, "payout": payout, "multiplier": new_mult}
 
-# ==================== DEPOSITS ====================
-
 class StarsIn(BaseModel):
     amount_stars: int = Field(ge=MIN_STARS, le=MAX_STARS)
 
@@ -897,10 +838,7 @@ def crypto_invoice(data: CryptoIn, authorization: str | None = Header(default=No
                             "description": f"ORBIT +{credit} ◈", "payload": ext_id}, timeout=10).json()
     if not r.get("ok"): raise HTTPException(502, f"CryptoPay failed: {r.get('error', 'Unknown')}")
     pay_url = r["result"]["bot_invoice_url"]
-    # FIX: возвращаем оба поля — фронт может искать invoice_url или pay_url
     return {"pay_url": pay_url, "invoice_url": pay_url, "credit": credit}
-
-# ==================== WITHDRAWALS ====================
 
 class WithdrawIn(BaseModel):
     amount_orbit: int = Field(ge=MIN_WITHDRAW_ORBIT)
@@ -942,8 +880,6 @@ def get_withdrawals(authorization: str | None = Header(default=None)):
             item["history"] = conn.execute("SELECT status, created_at FROM withdrawal_history WHERE withdrawal_id=%s ORDER BY id", (item["id"],)).fetchall()
     return {"withdrawals": w}
 
-# ==================== ADMIN: WITHDRAWALS ====================
-
 @app.get("/api/admin/withdrawals")
 def admin_withdrawals(authorization: str | None = Header(default=None)):
     user = current_user(authorization); check_admin(user)
@@ -971,7 +907,6 @@ def admin_approve(data: ApproveIn, authorization: str | None = Header(default=No
 @app.post("/api/admin/withdrawals/reject")
 def admin_reject(data: ApproveIn, authorization: str | None = Header(default=None)):
     user = current_user(authorization); check_admin(user)
-    # FIX: дефолтный комментарий для reject — человечный
     comment = data.comment if data.comment and data.comment != "Paid manually" else "Отклонено администратором"
     with db() as conn:
         w = conn.execute("SELECT * FROM withdrawals WHERE id=%s AND status='pending' FOR UPDATE", (data.w_id,)).fetchone()
@@ -983,8 +918,6 @@ def admin_reject(data: ApproveIn, authorization: str | None = Header(default=Non
             conn.execute("INSERT INTO withdrawal_history (withdrawal_id, status) VALUES (%s, 'rejected')", (data.w_id,))
             send_user_msg(w["telegram_id"], f"❌ <b>Заявка на вывод {w['ticket_number']} отклонена.</b>\n\nСумма: {w['amount_debit']} ◈ возвращена на ваш баланс.\nПричина: {comment}")
     return {"ok": True}
-
-# ==================== SUPPORT ====================
 
 class TicketCreate(BaseModel):
     withdrawal_id: int
@@ -1057,8 +990,6 @@ def admin_support_status(data: CloseTicketIn, authorization: str | None = Header
         conn.execute("UPDATE support_tickets SET status=%s, updated_at=NOW() WHERE id=%s", (data.status, data.ticket_id))
     return {"ok": True}
 
-# ==================== ADMIN: USER ACTIONS ====================
-
 class AdminUserAction(BaseModel):
     target_id: int
     amount: int = 0
@@ -1069,7 +1000,6 @@ def admin_user_action(data: AdminUserAction, authorization: str | None = Header(
     user = current_user(authorization); check_admin(user)
     with db() as conn:
         conn.execute("INSERT INTO players (telegram_id, username, first_name, balance) VALUES (%s, NULL, 'Player', 0) ON CONFLICT (telegram_id) DO NOTHING", (data.target_id,))
-        # ensure balance_log seed for new player created by admin
         if not conn.execute("SELECT 1 FROM balance_log WHERE telegram_id=%s LIMIT 1", (data.target_id,)).fetchone():
             conn.execute("INSERT INTO balance_log (telegram_id, delta, reason, balance_before, balance_after) VALUES (%s, 0, 'init', 0, 0)", (data.target_id,))
         p = conn.execute("SELECT telegram_id, username, first_name, balance FROM players WHERE telegram_id=%s", (data.target_id,)).fetchone()
@@ -1094,9 +1024,7 @@ def admin_leaderboard_clear(authorization: str | None = Header(default=None)):
     with db() as conn:
         cur = conn.execute("UPDATE players SET total_earned = 0 WHERE total_earned > 0")
         cleared = cur.rowcount
-    return {"ok": True, "cleared": cleared, "msg": f"Сброшено игроков: {cleared}\n⚠️ Разблокировка вывода (2000) тоже сброшена"}
-
-# ==================== ADMIN: DIAGNOSTICS ====================
+    return {"ok": True, "cleared": cleared, "msg": f"Сброшено игроков: {cleared}\n⚠️ Разблокировка вывода (400) тоже сброшена"}
 
 @app.get("/api/admin/diagnostics")
 def admin_diagnostics(authorization: str | None = Header(default=None)):
@@ -1128,35 +1056,27 @@ def admin_test_notify(authorization: str | None = Header(default=None)):
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
-# ==================== ADMIN: DASHBOARD + AUDIT ====================
-
 @app.get("/api/admin/dashboard")
 def admin_dashboard(authorization: str | None = Header(default=None)):
     user = current_user(authorization); check_admin(user)
     with db() as conn:
         total_balance = conn.execute("SELECT COALESCE(SUM(balance),0) as s FROM players").fetchone()["s"]
         total_players = conn.execute("SELECT COUNT(*) as c FROM players").fetchone()["c"]
-
         deposits_paid = conn.execute("SELECT COALESCE(SUM(amount_credit),0) as s FROM deposits WHERE status='paid'").fetchone()["s"]
         withdrawals_paid = conn.execute("SELECT COALESCE(SUM(amount_debit),0) as s FROM withdrawals WHERE status='paid'").fetchone()["s"]
         withdrawals_pending = conn.execute("SELECT COALESCE(SUM(amount_debit),0) as s FROM withdrawals WHERE status='pending'").fetchone()["s"]
-
         rocket_bet = conn.execute("SELECT COALESCE(SUM(amount),0) as s FROM bets").fetchone()["s"]
         rocket_payout = conn.execute("SELECT COALESCE(SUM(payout),0) as s FROM bets WHERE payout IS NOT NULL").fetchone()["s"]
-
         box_bet = conn.execute("SELECT COALESCE(SUM(cost),0) as s FROM box_openings").fetchone()["s"]
         box_payout = conn.execute("SELECT COALESCE(SUM(reward),0) as s FROM box_openings").fetchone()["s"]
-
         plinko_bet = conn.execute("SELECT COALESCE(SUM(bet),0) as s FROM plinko_games").fetchone()["s"]
         plinko_payout = conn.execute("SELECT COALESCE(SUM(payout),0) as s FROM plinko_games").fetchone()["s"]
-
         mines_bet = conn.execute("SELECT COALESCE(SUM(bet),0) as s FROM mines_games").fetchone()["s"]
         mines_payout = conn.execute("SELECT COALESCE(SUM(payout),0) as s FROM mines_games WHERE status='cashed'").fetchone()["s"]
 
     total_wager = rocket_bet + box_bet + plinko_bet + mines_bet
     total_payout = rocket_payout + box_payout + plinko_payout + mines_payout
     house_profit = total_wager - total_payout
-
     def _rtp(b, p): return round(p / b * 100, 2) if b else 0
 
     return {
@@ -1195,32 +1115,22 @@ def admin_audit_check(telegram_id: int, authorization: str | None = Header(defau
     with db() as conn:
         p = conn.execute("SELECT * FROM players WHERE telegram_id=%s", (telegram_id,)).fetchone()
         if not p: raise HTTPException(404, "Player not found")
-
         log_sum = conn.execute("SELECT COALESCE(SUM(delta),0) as s FROM balance_log WHERE telegram_id=%s", (telegram_id,)).fetchone()["s"]
         log_count = conn.execute("SELECT COUNT(*) as c FROM balance_log WHERE telegram_id=%s", (telegram_id,)).fetchone()["c"]
-
         expected_earned = 0
         expected_earned += conn.execute("SELECT COALESCE(SUM(GREATEST(payout - amount, 0)),0) as s FROM bets WHERE telegram_id=%s AND status='cashed'", (telegram_id,)).fetchone()["s"]
         expected_earned += conn.execute("SELECT COALESCE(SUM(GREATEST(reward - cost, 0)),0) as s FROM box_openings WHERE telegram_id=%s", (telegram_id,)).fetchone()["s"]
         expected_earned += conn.execute("SELECT COALESCE(SUM(GREATEST(payout - bet, 0)),0) as s FROM plinko_games WHERE telegram_id=%s", (telegram_id,)).fetchone()["s"]
         expected_earned += conn.execute("SELECT COALESCE(SUM(GREATEST(payout - bet, 0)),0) as s FROM mines_games WHERE telegram_id=%s AND status='cashed'", (telegram_id,)).fetchone()["s"]
-
         recent = conn.execute("SELECT * FROM balance_log WHERE telegram_id=%s ORDER BY id DESC LIMIT 20", (telegram_id,)).fetchall()
-
     return {
         "ok": p["balance"] == log_sum,
         "player": {"telegram_id": p["telegram_id"], "balance": p["balance"], "total_earned": p["total_earned"], "first_name": p["first_name"]},
-        "balance_audit": {
-            "log_sum": log_sum, "log_entries": log_count,
-            "diff": p["balance"] - log_sum,
-            "ok": p["balance"] == log_sum,
-            "note": "balance must equal sum(balance_log.delta) — включая seed/init",
-        },
-        "total_earned_audit": {
-            "actual": p["total_earned"], "expected_from_games": expected_earned,
-            "diff": p["total_earned"] - expected_earned,
-            "note": "diff > 0 может быть после admin_leaderboard_clear или promo/referral",
-        },
+        "balance_audit": {"log_sum": log_sum, "log_entries": log_count, "diff": p["balance"] - log_sum, "ok": p["balance"] == log_sum,
+                          "note": "balance must equal sum(balance_log.delta)"},
+        "total_earned_audit": {"actual": p["total_earned"], "expected_from_games": expected_earned,
+                               "diff": p["total_earned"] - expected_earned,
+                               "note": "diff > 0 может быть после admin_leaderboard_clear или promo/referral"},
         "recent_log": recent,
     }
 
@@ -1241,8 +1151,6 @@ def admin_audit_full(authorization: str | None = Header(default=None)):
             SELECT id, telegram_id, bet, created_at FROM mines_games
             WHERE status='active' AND created_at < NOW() - INTERVAL '24 hours' LIMIT 20
         """).fetchall()
-
-        # Проверка баланса для всех: сумма логов vs actual (только для тех, у кого есть логи)
         mismatched = conn.execute("""
             SELECT p.telegram_id, p.first_name, p.balance,
                    COALESCE((SELECT SUM(delta) FROM balance_log WHERE telegram_id = p.telegram_id), 0) as log_sum
@@ -1251,8 +1159,6 @@ def admin_audit_full(authorization: str | None = Header(default=None)):
             LIMIT 100
         """).fetchall()
         mismatched = [m for m in mismatched if m["balance"] != m["log_sum"]]
-
-        # Зависшие pending-выводы старше 7 дней
         old_wd_7d = conn.execute("""
             SELECT COUNT(*) as c FROM withdrawals
             WHERE status='pending' AND created_at < NOW() - INTERVAL '7 days'
@@ -1276,15 +1182,12 @@ def admin_audit_full(authorization: str | None = Header(default=None)):
         "balance_mismatch": mismatched[:20],
     }
 
-# ==================== TELEGRAM WEBHOOK ====================
-
 def _credit_deposit(conn, ext_id, raw_data):
     dep = conn.execute("SELECT * FROM deposits WHERE external_id=%s AND status='pending' FOR UPDATE", (ext_id,)).fetchone()
     if not dep: return
     conn.execute("UPDATE deposits SET status='paid', paid_at=NOW(), raw=%s WHERE id=%s", (Jsonb(raw_data), dep["id"]))
     balance_change(conn, dep["telegram_id"], dep["amount_credit"], "deposit", ref_id=f"dep:{dep['id']}")
     conn.execute("UPDATE players SET has_deposited=TRUE WHERE telegram_id=%s", (dep["telegram_id"],))
-
     player = conn.execute("SELECT referrer_id FROM players WHERE telegram_id=%s", (dep["telegram_id"],)).fetchone()
     if player and player["referrer_id"]:
         ref_bonus = int(dep["amount_credit"] * REFERRAL_PERCENT / 100)
@@ -1312,7 +1215,6 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
     msg = update.get("message")
     if msg and "text" in msg:
         text = msg["text"].strip(); chat_id = msg["chat"]["id"]; user_id = msg["from"]["id"]
-
         if text.startswith("/start"):
             parts = text.split()
             if len(parts) > 1 and parts[1].startswith("ref_"):
@@ -1371,8 +1273,6 @@ async def tg_webhook(request: Request, x_telegram_bot_api_secret_token: str = He
                     msg_text = f"✅ Баланс изменен на <b>{amount} ◈</b>."
             send_user_msg(chat_id, f"{msg_text}\nТекущий баланс: <b>{new_bal} ◈</b>"); return {"ok": True}
     return {"ok": True}
-
-# ==================== CRYPTOPAY WEBHOOK ====================
 
 def verify_cp_sig(body: bytes, sig: str) -> bool:
     secret = hashlib.sha256(CRYPTOPAY_TOKEN.encode()).digest()
